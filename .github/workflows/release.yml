@@ -1,0 +1,39 @@
+# A tag `v<x.y.z>` packs @ebilladdress/app-sdk and @ebilladdress/cli as tarballs, with SHA256SUMS, and attaches them to a GitHub release,
+# so that a project (ebill-apps) can pin them by URL until the packages are on npm. Nothing is published to npm. Both packages must be at
+# exactly the tag's version: scripts/release-pack.sh refuses otherwise, and proves the tarballs install and run in an empty project.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - name: Pack, check and prove the tarballs
+        run: scripts/release-pack.sh --version "${GITHUB_REF_NAME#v}" release
+      - name: Attach them to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/*.tgz release/SHA256SUMS \
+            --title "$GITHUB_REF_NAME" \
+            --notes "Tarballs of @ebilladdress/app-sdk and @ebilladdress/cli, with SHA256SUMS. Not on npm yet: see docs/docs/publish/releases.md." \
+            --verify-tag

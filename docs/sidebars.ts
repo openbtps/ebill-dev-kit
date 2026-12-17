@@ -18,7 +18,7 @@ const sidebars: SidebarsConfig = {
     {
       type: "category",
       label: "Publish",
-      items: ["publish/listing", "reference/generated/checks", "concepts/versions-and-review"],
+      items: ["publish/listing", "reference/generated/checks", "concepts/versions-and-review", "publish/releases"],
     },
     {
       type: "category",
