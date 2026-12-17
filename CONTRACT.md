@@ -263,8 +263,8 @@ Unknown keys are refused.
 
 | Key                                          | Rule                                                                         |
 | -------------------------------------------- | ---------------------------------------------------------------------------- |
-| `format`                                     | `1`                                                                          |
-| `kinds`                                      | `invoice` and or `receipt`                                                   |
+| `format`                                     | `1` or `2` (BTPS 1.2: format 2 adds payslips and letters, below)             |
+| `kinds`                                      | `invoice` and or `receipt` (a payslip's and a letter's are below)            |
 | `page.font`                                  | `geist`, `source-serif-4`, `atkinson-hyperlegible-next` or `geist-mono`      |
 | `page.size`, `page.density`                  | `small`, `normal` or `large`; `compact` or `comfortable`                     |
 | `page.background`, `text`, `muted`, `accent` | `#rrggbb`; text and muted contrast at least 4.5:1, the accent at least 3:1   |
@@ -282,6 +282,27 @@ Sections: `header`, `parties`, `details`, `lines`, `totals`, `payment`, `notes`,
 Your labels and text are printed on every document a sender draws with your template, so they may never say where to pay
 or whom to contact: no number of four or more digits, no web, email or BTPS address, and no hidden or direction-changing
 characters. Payment details are always the sender's own.
+
+#### Format 2: payslips and letters
+
+Format 2 (BTPS 1.2) is format 1 for invoices and receipts, word for word but for its number (`"format": 2`), and adds two more
+kinds. Which a template is for is its `kinds`: `["payslip"]`, `["letter"]`, `["agreement"]` or `["letter", "agreement"]`; a template
+is for one of the three families and never mixes them. Every rule above still holds: words only, nothing hidden, fetched or run,
+contrast, and at most 16 KB.
+
+- **A payslip's template** has an invoice's keys (`page`, `logo`, `sections`, `labels`, `lines`, `totals`, `text`) with the payslip's own
+  sections and labels. Sections: `header`, `parties`, `period`, `earnings`, `deductions`, `contributions`, `leave`, `totals`, `terms`,
+  `footer`; every one but `terms` and `footer` is required, each once. Labels: `title`, `employer`, `employee`, `employeeId`,
+  `payPeriod`, `payDate`, `payRate`, `earnings`, `deductions`, `contributions`, `leave`, `description`, `rate`, `quantity`, `amount`,
+  `balance`, `gross`, `taxWithheld`, `net`, `yearToDate`.
+- **A letter's template** (which also draws an agreement) has `page`, `logo`, a `letterhead` and an optional `footer`, and never a body,
+  which is the sender's own text: no `sections`, no `labels`. `letterhead.fields` lists `name`, `address`, `email`, `phone` and
+  `identifiers`, each once and all five, in the order to place them; `letterhead.align` is `start`, `center` or `end`. `footer.signOff`
+  is plain text up to 300 characters; `footer.signature.slots` lists at least one of `signature.drawn`, `signature.typed`,
+  `signature.name` and `signature.title`, each once, and `footer.signature.align` places them.
+
+`ebill app init --template` writes format 1's invoice starter; `--format 2` writes the same as format 2, and `--kind payslip` or
+`--kind letter` writes that kind's starter (both format 2). Examples: [`examples/format-2-templates`](examples/format-2-templates).
 
 ### What the CLI cannot check
 

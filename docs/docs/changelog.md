@@ -14,6 +14,9 @@ the payloads it was written for.
 
 ## Unreleased
 
+- Template format 2 (BTPS 1.2): `ebill app validate` checks payslip and letter templates (and an invoice's in format 2) with the same rules, paths
+  and words as eBill's own checks. `ebill app init --template` takes `--format 1|2` and `--kind invoice|payslip|letter`. A new check, `item-once`,
+  says a kind, a letterhead field or a signature slot is listed twice.
 - `listDocuments` and `documents` take `updatedSince`, and each document has `updatedAt`.
 - `sendPaymentEvent` sends a payment event (`payments:write`).
 - The `payment.updated` webhook topic (`payments:read`): a payment's status changed.

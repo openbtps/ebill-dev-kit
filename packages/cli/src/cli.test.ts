@@ -59,6 +59,26 @@ describe("ebill app init", () => {
     assert.match(bad.err, /not a valid handle/);
   });
 
+  test("--template takes --format and --kind: a payslip's or a letter's starter is format 2, and what cannot be is refused", async () => {
+    const payslip = await ebill("app", "init", "pay", "--template", "--kind", "payslip");
+    assert.equal(payslip.code, EXIT.ok);
+    assert.match(await readFile(join(root, "pay", "template.json"), "utf8"), /"payslip"/);
+    assert.deepEqual(await validateApp(join(root, "pay")), []);
+    const letter = await ebill("app", "init", "note", "--template", "--kind", "letter", "--format", "2");
+    assert.equal(letter.code, EXIT.ok);
+    const old = await ebill("app", "init", "old", "--template", "--kind", "payslip", "--format", "1");
+    assert.equal(old.code, EXIT.failed);
+    assert.match(old.err, /format 2/);
+    assert.match((await ebill("app", "init", "x1", "--template", "--format", "three")).err, /Use 1 or 2/);
+    assert.match((await ebill("app", "init", "x2", "--template", "--format", "3")).err, /not one eBill draws/);
+    assert.match((await ebill("app", "init", "x3", "--format", "2")).err, /add --template/);
+    assert.deepEqual(
+      (await readdir(root)).filter((name) => /^x\d|^old$/.test(name)),
+      [],
+      "nothing was written",
+    );
+  });
+
   test("derives a handle from the folder name", () => {
     assert.equal(handleFromName("Acme  Subscriptions!"), "acme-subscriptions");
     assert.equal(handleFromName("--x--"), "my-app");

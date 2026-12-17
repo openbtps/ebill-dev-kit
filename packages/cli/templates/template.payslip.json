@@ -1,0 +1,19 @@
+{
+  "format": 2,
+  "kinds": ["payslip"],
+  "page": {
+    "font": "geist",
+    "size": "normal",
+    "density": "comfortable",
+    "background": "#ffffff",
+    "text": "#1f2933",
+    "muted": "#52606d",
+    "accent": "#0b6e4f"
+  },
+  "logo": { "position": "top-left", "size": "small" },
+  "sections": ["header", "parties", "period", "earnings", "deductions", "contributions", "leave", "totals", "footer"],
+  "labels": { "title": "Pay advice", "net": "Take-home pay" },
+  "lines": { "style": "plain", "header": "accent" },
+  "totals": { "style": "boxed" },
+  "text": { "footer": "{{name}}" }
+}

@@ -1,0 +1,21 @@
+# listing.toml: example-letter-template's page in the eBillAddress Marketplace. It is an example: list your own, not this one.
+
+name = "Quill letter"
+tagline = "A letterhead for letters and agreements"
+category = "documents"
+keywords = ["letter", "template", "example", "format 2"]
+description = """
+A letterhead that places the sender's name, address, email, phone and identifiers, a sign-off and signature slots.
+
+It never touches the body, which is the sender's own text.
+"""
+release_notes = "First release."
+
+icon_url = "https://example.com/icon.png"
+cover_url = "https://example.com/cover.png"
+screenshot_urls = []
+
+support_url = "https://example.com/support"
+privacy_policy_url = "https://example.com/privacy"
+terms_url = "https://example.com/terms"
+developer_name = "eBillAddress examples"

@@ -1,0 +1,21 @@
+# listing.toml: example-payslip-template's page in the eBillAddress Marketplace. It is an example: list your own, not this one.
+
+name = "Ledger payslip"
+tagline = "A plain payslip layout"
+category = "documents"
+keywords = ["payslip", "template", "example", "format 2"]
+description = """
+A payslip with every section shown: the period, earnings, deductions, contributions, leave and the totals, with the take-home pay boxed.
+
+It changes only how a payslip looks: never an amount, who is paid, or how.
+"""
+release_notes = "First release."
+
+icon_url = "https://example.com/icon.png"
+cover_url = "https://example.com/cover.png"
+screenshot_urls = []
+
+support_url = "https://example.com/support"
+privacy_policy_url = "https://example.com/privacy"
+terms_url = "https://example.com/terms"
+developer_name = "eBillAddress examples"
