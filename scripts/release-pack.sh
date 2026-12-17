@@ -37,7 +37,7 @@ trap 'rm -rf "$work"' EXIT
   npm install --no-audit --no-fund --ignore-scripts "$out"/ebilladdress-app-sdk-*.tgz "$out"/ebilladdress-cli-*.tgz >/dev/null
   ./node_modules/.bin/ebill --version
   ./node_modules/.bin/ebill app init smoke >/dev/null
-  ./node_modules/.bin/ebill app validate smoke | head -1
+  ./node_modules/.bin/ebill app validate smoke >/dev/null
   node --input-type=module -e 'import("@ebilladdress/app-sdk").then((m) => { if (typeof m.verifyWebhook !== "function") process.exit(1); })'
 )
 echo "release-pack: both tarballs install and run in a clean project"
