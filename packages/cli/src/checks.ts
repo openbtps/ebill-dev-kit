@@ -124,6 +124,7 @@ export const CHECKS = {
   contrast: { where: "both", what: "A text colour doesn't contrast enough with the background.", fix: "Text and muted text need 4.5:1, the accent 3:1." },
   "section-once": { where: "both", what: "A section is listed twice.", fix: "List each section once." },
   "section-required": { where: "both", what: "A required section is missing.", fix: "List every section but `terms` and `footer`." },
+  "item-once": { where: "both", what: "A kind, a letterhead field or a signature slot is listed twice.", fix: "List each once." },
   "section-text": { where: "both", what: "`terms` or `footer` is listed with no text for it.", fix: "Add `text.terms` or `text.footer`, or drop the section." },
 } as const satisfies Record<string, CheckInfo>;
 

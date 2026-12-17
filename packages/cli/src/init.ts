@@ -1,7 +1,7 @@
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 import { APP_FILE, LISTING_FILE } from "./manifest.ts";
-import { TEMPLATE_FILE } from "./template.ts";
+import { TEMPLATE_FILE, TEMPLATE_FORMATS } from "./template.ts";
 
 export const INIT_FILES = [APP_FILE, LISTING_FILE, "server.ts", "README.md"] as const;
 /** A template app's: no server, and its template.json. */
@@ -9,6 +9,12 @@ export const TEMPLATE_INIT_FILES = [APP_FILE, LISTING_FILE, TEMPLATE_FILE, "READ
 
 const TEMPLATES = new URL("../templates/", import.meta.url);
 const TEMPLATE_APP_FILE = "template.ebill.app.toml";
+/** The kinds of template `init --template` starts: an invoice's (and receipt's), a payslip's, a letter's (and agreement's). */
+export const STARTER_KINDS = ["invoice", "payslip", "letter"] as const;
+export type StarterKind = (typeof STARTER_KINDS)[number];
+export type StarterFormat = (typeof TEMPLATE_FORMATS)[number];
+/** The starter template.json of each kind, in templates/. Payslips and letters are format 2 only. */
+const STARTER_FILES: Record<StarterKind, string> = { invoice: TEMPLATE_FILE, payslip: "template.payslip.json", letter: "template.letter.json" };
 const HANDLE = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/;
 
 export class InitConflictError extends Error {
@@ -54,6 +60,23 @@ export interface InitOptions {
   handle?: string;
   /** A template app: a starter template.json in place of the server. */
   template?: boolean;
+  /** A template's format: 1 (the default for an invoice's) or 2 (BTPS 1.2; the only one for a payslip's or a letter's). */
+  format?: number;
+  /** What the template draws: an invoice (and receipt, the default), a payslip, or a letter (and agreement). */
+  kind?: string;
+}
+
+/** The format and kind a template starts as, or why it cannot: a payslip and a letter are format 2's, and only a template has either. */
+function starterOf(options: InitOptions): { format: StarterFormat; kind: StarterKind } {
+  const kind = options.kind ?? "invoice";
+  if (!STARTER_KINDS.some((known) => known === kind)) throw new TypeError(`"${kind}" is not a kind of template: use ${STARTER_KINDS.join(", ")}.`);
+  const format = options.format ?? (kind === "invoice" ? 1 : 2);
+  if (!TEMPLATE_FORMATS.some((known) => known === format))
+    throw new TypeError(`Format ${String(format)} is not one eBill draws: use ${TEMPLATE_FORMATS.join(" or ")}.`);
+  if (options.template !== true && (options.format !== undefined || options.kind !== undefined))
+    throw new TypeError("--format and --kind are for a template: add --template.");
+  if (kind !== "invoice" && format !== 2) throw new TypeError(`A ${kind}'s template is format 2: it needs BTPS 1.2.`);
+  return { format: format as StarterFormat, kind: kind as StarterKind };
 }
 
 /** Write the starter files into `dir`. Writes nothing if any of them already exists. */
@@ -62,18 +85,26 @@ export async function initApp(dir: string, options: InitOptions = {}): Promise<{
   const handle = options.handle ?? handleFromName(basename(target));
   if (!HANDLE.test(handle)) throw new TypeError(`"${handle}" is not a valid handle: use 3 to 50 lowercase letters, digits or hyphens.`);
 
+  const starter = starterOf(options);
   const files: readonly string[] = options.template === true ? TEMPLATE_INIT_FILES : INIT_FILES;
   const existing: string[] = [];
   for (const file of files) if (await exists(join(target, file))) existing.push(file);
   if (existing.length > 0) throw new InitConflictError(existing);
 
   await mkdir(target, { recursive: true });
-  const values: Record<string, string> = { handle, name: displayName(handle), kind: options.template === true ? "template" : "integration" };
+  const values: Record<string, string> = {
+    handle,
+    name: displayName(handle),
+    kind: options.template === true ? "template" : "integration",
+  };
   for (const file of files) {
     // A template's manifest asks for nothing (template.ebill.app.toml); an integration's starts with an example of each.
-    const source = options.template === true && file === APP_FILE ? TEMPLATE_APP_FILE : file;
+    // A template's template.json is the starter of its kind (templates/template.<kind>.json).
+    const source = options.template === true && file === APP_FILE ? TEMPLATE_APP_FILE : file === TEMPLATE_FILE ? STARTER_FILES[starter.kind] : file;
     const template = await readFile(new URL(source, TEMPLATES), "utf8");
-    const content = template.replace(/\{\{(\w+)\}\}/g, (match, key: string) => values[key] ?? match);
+    // The invoice starter is written in format 1; format 2's is the same word for word but for its number.
+    const text = file === TEMPLATE_FILE && starter.kind === "invoice" ? template.replace('"format": 1,', `"format": ${String(starter.format)},`) : template;
+    const content = text.replace(/\{\{(\w+)\}\}/g, (match, key: string) => values[key] ?? match);
     await writeFile(join(target, file), content, { flag: "wx" });
   }
   return { dir: target, files: [...files] };

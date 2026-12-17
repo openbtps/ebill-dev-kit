@@ -1,0 +1,16 @@
+{
+  "format": 2,
+  "kinds": ["letter", "agreement"],
+  "page": {
+    "font": "source-serif-4",
+    "size": "normal",
+    "density": "comfortable",
+    "background": "#ffffff",
+    "text": "#1f2933",
+    "muted": "#52606d",
+    "accent": "#0b6e4f"
+  },
+  "logo": { "position": "top-right", "size": "medium" },
+  "letterhead": { "fields": ["name", "address", "email", "phone", "identifiers"], "align": "start" },
+  "footer": { "signOff": "Yours sincerely,", "signature": { "slots": ["signature.drawn", "signature.name", "signature.title"], "align": "start" } }
+}

@@ -20,7 +20,7 @@ and receipts sent once a payment arrives are all integrations.
 
 ## Templates
 
-A template changes how invoices and receipts look, and nothing else. It is one file, `template.json`: fonts from a fixed list,
+A template changes how invoices and receipts look, and in format 2 (BTPS 1.2) how payslips and letters look, and nothing else. It is one file, `template.json`: fonts from a fixed list,
 colours, the order of the sections, your words for the labels, and static terms and footer text.
 
 - It has no server and asks for no access. eBillAddress draws it on the reader's own device.
