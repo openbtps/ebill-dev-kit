@@ -39,6 +39,7 @@ test("every typed call is a route in the API's document, and every route but the
     json(200, {}),
     json(201, {}),
     json(202, {}),
+    json(202, {}),
     json(200, { data: [] }),
   ]);
   const api = new EbillClient({ accessToken: "tok", baseUrl: "https://api.test", fetch, retry: { maxRetries: 0 } });
@@ -50,6 +51,7 @@ test("every typed call is a route in the API's document, and every route but the
   await api.getPayment("d-1");
   await api.createDraft({ kind: "letter" } as Parameters<EbillClient["createDraft"]>[0]);
   await api.sendDocument("d-1", { idempotencyKey: "send-d-1-once" });
+  await api.sendPaymentEvent("d-1", { action: "mark_paid" });
   assert.deepEqual(await api.listContacts(), []);
 
   const called = calls.map((call) => routeOf(call.init.method ?? "GET", call.url));

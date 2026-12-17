@@ -45,6 +45,21 @@ export interface PaymentEventData {
   at: string;
 }
 
+/**
+ * A payment's status changed. Thin like the other payment topics: the document and its status before and after, never an amount or
+ * a word of the document. Read the payment for the rest: `GET /v1/documents/{documentId}/payment`. Not sent for an invoice whose
+ * address holds its own key: eBillAddress cannot read its payment.
+ */
+export interface PaymentUpdatedData {
+  documentId: string;
+  /** `incoming` for a bill the organisation received, `outgoing` for an invoice it sent. */
+  direction: "outgoing" | "incoming";
+  /** `unpaid`, `partly_paid`, `paid`, `disputed` or `refunded`. */
+  status: string;
+  /** What it was before. */
+  previousStatus: string;
+}
+
 export interface WebhookEventDataMap {
   "document.sent": DocumentEventData;
   "document.delivered": DocumentEventData;
@@ -53,6 +68,8 @@ export interface WebhookEventDataMap {
   "payment.proposed": PaymentEventData;
   /** An answer to a proposal: a response, or a refund answering a request. */
   "payment.answered": PaymentEventData;
+  /** The payment's status changed: see `PaymentUpdatedData`. */
+  "payment.updated": PaymentUpdatedData;
   "app.installed": Record<string, never>;
   /** The app must delete the data it synced for this organisation within 30 days. */
   "app.uninstalled": Record<string, never>;

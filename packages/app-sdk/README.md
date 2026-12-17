@@ -55,10 +55,11 @@ for await (const document of ebill.documents("incoming")) {
 | --------------------------------------------------------- | ----------------------------------------- | --------------------------------------------- |
 | `getInstallation()`                                       | `GET /v1/installation`                    | none                                          |
 | `getSettings()`                                           | `GET /v1/installation/settings`           | none                                          |
-| `listDocuments(direction, { limit, after })`, `documents` | `GET /v1/documents`                       | `documents:read` or `documents:received:read` |
+| `listDocuments(direction, { limit, after, updatedSince })`, `documents` | `GET /v1/documents`                       | `documents:read` or `documents:received:read` |
 | `getDocument(id)`                                         | `GET /v1/documents/{id}`                  | by its direction                              |
 | `downloadFile(id, position)`                              | `GET /v1/documents/{id}/files/{position}` | `files:read`                                  |
 | `getPayment(id)`                                          | `GET /v1/documents/{id}/payment`          | `payments:read`                               |
+| `sendPaymentEvent(id, action, { idempotencyKey })`| `POST /v1/documents/{id}/payment`         | `payments:write`                              |
 | `createDraft(draft)`                                      | `POST /v1/drafts`                         | `drafts:write`                                |
 | `sendDocument(id, { idempotencyKey })`                    | `POST /v1/documents/{id}/send`            | `documents:send`                              |
 | `listContacts()`                                          | `GET /v1/contacts`                        | `contacts:read`                               |

@@ -12,6 +12,12 @@ the payloads it was written for.
 | ------------------- | -------------- |
 | `2026-12`           | The first one. |
 
+## Unreleased
+
+- `listDocuments` and `documents` take `updatedSince`, and each document has `updatedAt`.
+- `sendPaymentEvent` sends a payment event (`payments:write`).
+- The `payment.updated` webhook topic (`payments:read`): a payment's status changed.
+
 ## 0.1.0
 
 The first preview of `@ebilladdress/app-sdk` and `@ebilladdress/cli`.

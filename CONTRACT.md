@@ -99,7 +99,49 @@ could do the work twice. 429 is always retried: the request was not processed.
 ### Lists
 
 List endpoints answer `{ data: T[], next: string | null }`. Pass `next` back as `?after=<next>` for the following page. `next: null` is the last
-page.
+page. Every row is reachable: a page never hides one.
+
+### Catching up after an outage
+
+`GET /v1/documents?direction=…&updated_since=<ISO 8601 time with its zone>` lists the documents that changed at or after that time, **oldest
+change first**, a page at a time, in place of newest first. Pass `updated_since` again with each `after`; a cursor from the newest-first list is
+refused (400 `invalid_request`), as is a time with no zone.
+
+Each document carries `updatedAt`, when it last changed in a way an app hears of: its state moving (sent, delivered, failed, received), its payment
+(status and amounts), and its being moved to or from the trash. Being seen, starred or archived is not a change. To catch up:
+
+1. Keep the greatest `updatedAt` you have handled, per direction.
+2. After an outage, read from a little before it (a few minutes) with `updated_since`, every page until `next` is `null`.
+3. Skip what you already have by `id` and `updatedAt`. A write that commits late can carry an `updatedAt` just behind one you read, so the overlap
+   is what keeps you from missing it; handling a document twice is harmless, missing one is not.
+
+A document that changes while you read is met again, later, by its new `updatedAt`. Encode `+` in a zone offset as `%2B` (the SDK does).
+
+### Paying: `POST /v1/documents/{id}/payment`
+
+Needs `payments:write`. Sends the same payment event the web sends, for either side of the invoice, and answers `202` with the payment as it
+stands (the same shape as `GET`), the new event queued. Delivery is in the background, and what counts is what the other party answers.
+
+```json
+{ "action": "mark_partly_paid", "amountMinor": 2500, "message": "First half" }
+```
+
+`action` is `mark_paid`, `mark_partly_paid` (`amountMinor`), `dispute` (`reason`: `rejected`, `amount_wrong` or `not_as_agreed`), `ask_refund`,
+`withdraw` (`answers`: the proposal still waiting) for the payer; `record_paid`, `refund` (`amountMinor`, `answers`: the request) for the biller;
+`accept` (`remainingDueDate` on a part payment) and `reject` (both with `answers`: the event answered) for either. `amountMinor` is whole minor
+units. `message` is up to 2000 characters. Unknown fields are refused.
+
+Refusals: `400 invalid_request` (the body, or an amount or reason that does not fit the invoice), `403 insufficient_scope`, `404 not_found`
+(an invoice that is not the organisation's), `409 payment_not_allowed` (that action is not offered now: read the payment's events),
+`409 payment_unavailable` (nothing to record a payment against: not delivered, or sent before eBill kept what an event names it by),
+`409 trust_required` (no permission in force between the two addresses), `503 sending_disabled`, and `409 own_key_payment`: **an invoice whose
+address holds its own key is never recorded here.** eBill cannot read it, and its event is signed in its owner's browser.
+
+**`Idempotency-Key` is required** (8 to 128 printable characters; without one, `400 invalid_idempotency_key`): a payment counted twice is a money
+bug, and apps retry. The same key with the same body, inside 24 hours, sends nothing a second time and answers `202` with the payment as it
+stands now; the same key with a different body is `409 idempotency_key_reused`. A refused action does not use up its key. Keep the key with
+what it is for, such as the invoice and the payment's own reference. The SDK's `sendPaymentEvent` makes one for each call when you give none,
+so its own retries are safe.
 
 ## Webhooks
 
@@ -136,6 +178,7 @@ clock. Answer 2xx quickly; do slow work after responding. `verifyWebhook` in the
 | `document.received`    | `documents:received:read` | `{ documentId, kind, direction, from, to, at }` |
 | `payment.proposed`     | `payments:read`           | `{ documentId, eventId, event, direction, at }` |
 | `payment.answered`     | `payments:read`           | `{ documentId, eventId, event, direction, at }` |
+| `payment.updated`      | `payments:read`           | `{ documentId, direction, status, previousStatus }` |
 | `app.installed`        | none                      | `{}`                                            |
 | `app.uninstalled`      | none                      | `{}`                                            |
 | `app.settings.updated` | none                      | `{ values }`                                    |
@@ -145,6 +188,11 @@ clock. Answer 2xx quickly; do slow work after responding. `verifyWebhook` in the
 Payment events are thin on purpose: what an event says (an amount, an answer's decision) can be sealed, so a webhook says only which event it
 was. `event` is `paid`, `partially_paid`, `disputed`, `refund_requested`, `refund` or `response`; `payment.proposed` is a new proposal and
 `payment.answered` is an answer to one. Read the payment, with its status and events, at `GET /v1/documents/{documentId}/payment`.
+
+`payment.updated` says a payment's status changed: `status` and `previousStatus` are `unpaid`, `partly_paid`, `paid`, `disputed` or `refunded`. It
+is as thin as the other payment topics: no amount, no address, no word of the document. It is sent when the invoice's payment is worked out
+again and the status is not what it was, so one change is one delivery. It is not sent for an invoice whose address holds its own key: eBill
+cannot read its payment, and its owner's browser works it out. Read the payment, at `GET /v1/documents/{documentId}/payment`, for the rest.
 
 An app hears only the topics listed in `[webhooks] topics`, and only while it holds each one's scope. A delivery that is not answered 2xx is
 tried again, with backoff, for about a day. An app whose deliveries have all failed for 24 hours is suspended: its deliveries are dropped until

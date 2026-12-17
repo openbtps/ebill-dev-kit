@@ -9,6 +9,7 @@ export {
   type Document,
   type DocumentDirection,
   type DocumentFile,
+  type DocumentListOptions,
   type DraftRequest,
   type EbillClientOptions,
   type HttpMethod,
@@ -17,6 +18,7 @@ export {
   type ListOptions,
   type Page,
   type Payment,
+  type PaymentAction,
   type RequestOptions,
 } from "./client.ts";
 export type { components, paths } from "./api-types.ts";
@@ -28,6 +30,7 @@ export {
   verifyWebhook,
   type DocumentEventData,
   type PaymentEventData,
+  type PaymentUpdatedData,
   type SignWebhookOptions,
   type VerifyWebhookOptions,
   type WebhookApiVersion,

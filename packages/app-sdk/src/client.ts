@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { components } from "./api-types.ts";
 import { Transport, type Query, type TransportOptions } from "./http.ts";
 
@@ -7,6 +8,8 @@ type Schemas = components["schemas"];
 export type Document = Schemas["Document"];
 export type DocumentFile = Schemas["File"];
 export type Payment = Schemas["Payment"];
+/** A payment action: what `sendPaymentEvent` sends, as the web sends it. */
+export type PaymentAction = Schemas["PaymentActionRequest"];
 export type Contact = Schemas["Contact"];
 /** A draft of any kind: `kind` says which (`invoice`, `receipt`, `letter` or `payslip`), and the rest is that kind's fields. */
 export type DraftRequest = Schemas["DraftRequest"];
@@ -43,10 +46,21 @@ export interface ListOptions {
   after?: string;
 }
 
+export interface DocumentListOptions extends ListOptions {
+  /**
+   * Only documents that changed at or after this time (a `Date`, or an ISO 8601 string with its zone), oldest change first, so an app can
+   * catch up after an outage. Each document's `updatedAt` says when it last changed. Go back a little before the last `updatedAt` you saw
+   * and skip what you already have: see CONTRACT.md, "Catching up".
+   */
+  updatedSince?: Date | string;
+}
+
 export interface Page<T> {
   data: T[];
   next: string | null;
 }
+
+const sinceOf = (since: Date | string | undefined): string | undefined => (since instanceof Date ? since.toISOString() : since);
 
 const SAFE_METHODS = new Set<HttpMethod>(["GET", "PUT", "DELETE"]);
 
@@ -76,14 +90,19 @@ export class EbillClient {
     return this.request<InstallationSettings>("GET", "/v1/installation/settings");
   }
 
-  /** One page of the organisation's documents of `direction`, newest first. Outgoing needs `documents:read`; incoming, `documents:received:read`. */
-  listDocuments(direction: DocumentDirection, options: ListOptions = {}): Promise<Page<Document>> {
-    return this.request<Page<Document>>("GET", "/v1/documents", { query: { direction, limit: options.limit, after: options.after } });
+  /**
+   * One page of the organisation's documents of `direction`, newest first, or with `updatedSince`, in the order they last changed.
+   * Outgoing needs `documents:read`; incoming, `documents:received:read`. Pass `updatedSince` again with `after`.
+   */
+  listDocuments(direction: DocumentDirection, options: DocumentListOptions = {}): Promise<Page<Document>> {
+    return this.request<Page<Document>>("GET", "/v1/documents", {
+      query: { direction, limit: options.limit, after: options.after, updated_since: sinceOf(options.updatedSince) },
+    });
   }
 
-  /** Every document of `direction`, newest first, a page at a time. */
-  documents(direction: DocumentDirection, options: Pick<ListOptions, "limit"> = {}): AsyncGenerator<Document, void, undefined> {
-    return this.paginate<Document>("/v1/documents", { direction, limit: options.limit });
+  /** Every document of `direction`, newest first (or, with `updatedSince`, oldest change first), a page at a time. */
+  documents(direction: DocumentDirection, options: Pick<DocumentListOptions, "limit" | "updatedSince"> = {}): AsyncGenerator<Document, void, undefined> {
+    return this.paginate<Document>("/v1/documents", { direction, limit: options.limit, updated_since: sinceOf(options.updatedSince) });
   }
 
   /** One document. A 404 unless the app may read documents of its direction. */
@@ -107,6 +126,22 @@ export class EbillClient {
   /** An invoice's payment, with its status and the events it is made of. Needs `payments:read`. */
   getPayment(documentId: string): Promise<Payment> {
     return this.request<Payment>("GET", `/v1/documents/${encodeURIComponent(documentId)}/payment`);
+  }
+
+  /**
+   * Sends a payment event on an invoice, as the web does: mark it paid, dispute it, ask for or give a refund, or answer the other party.
+   * Needs `payments:write`. Delivered in the background; the answer is the payment as it stands. Refused with 409 `own_key_payment` for
+   * an invoice whose address holds its own key: its events are signed in its owner's browser.
+   *
+   * It always carries an `Idempotency-Key`: the one you give, or one made for this call, so the SDK's own retries (429, 5xx, a lost
+   * connection) cannot send it twice. To make your own retry safe too, give the same key again with the same action: the answer is the
+   * payment as it stands. The same key with another action is 409 `idempotency_key_reused`. Keep the key with what it is for.
+   */
+  sendPaymentEvent(documentId: string, action: PaymentAction, options: { idempotencyKey?: string } = {}): Promise<Payment> {
+    return this.request<Payment>("POST", `/v1/documents/${encodeURIComponent(documentId)}/payment`, {
+      body: action,
+      idempotencyKey: options.idempotencyKey ?? randomUUID(),
+    });
   }
 
   /**

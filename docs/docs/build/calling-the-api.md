@@ -33,6 +33,43 @@ for await (const document of ebill.documents("incoming")) {
 
 Amounts are whole minor units (cents), and `fromAddress` must be one of the organisation's own addresses.
 
+## Catching up after an outage
+
+Each document has an `updatedAt`. Read the ones that changed since a time, oldest change first, with `updatedSince`:
+
+```ts check
+import { EbillClient } from "@ebilladdress/app-sdk";
+
+const ebill = new EbillClient({ accessToken: tokens.accessToken });
+
+// Go back a few minutes before the last `updatedAt` you handled, and skip what you already have.
+const since = new Date(Date.now() - 15 * 60 * 1000);
+for await (const document of ebill.documents("incoming", { updatedSince: since })) {
+  console.log(document.id, document.updatedAt);
+}
+```
+
+A write that commits late can land just behind one you read, so the overlap matters: handling a document twice is harmless, missing
+one is not. Moving a document to the trash is a change; being seen, starred or archived is not.
+
+## Paying an invoice
+
+With `payments:write`, send the same payment event the web sends:
+
+```ts check
+import { EbillClient } from "@ebilladdress/app-sdk";
+
+const ebill = new EbillClient({ accessToken: tokens.accessToken });
+
+const payment = await ebill.sendPaymentEvent("DOCUMENT_ID", { action: "mark_partly_paid", amountMinor: 2500 });
+console.log(payment.status, payment.events.length);
+```
+
+The answer is the payment as it stands, with the new event queued; what counts is what the other party answers. An invoice whose address
+holds its own key is refused (`409 own_key_payment`): eBillAddress cannot read it, and its owner's browser signs its events. The call
+always carries an `Idempotency-Key`, one made for the call unless you give your own, so a retry never sends it twice: the same key and
+the same action answer again with the payment as it stands, and the same key with another action is `409 idempotency_key_reused`.
+
 ## Idempotency
 
 Send an `Idempotency-Key` on any call that creates or changes something. Repeating the call with the same key does the work once.
