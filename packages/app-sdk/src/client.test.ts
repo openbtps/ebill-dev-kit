@@ -103,7 +103,11 @@ describe("catching up and paying (EBA-598)", () => {
   });
 
   test("sendPaymentEvent POSTs the action with an Idempotency-Key, made for the call or given, and retries a 5xx with the same key", async () => {
-    const { api, calls } = client([json(202, { documentId: "d1" }), json(503, { error: "unavailable", message: "x", reference: "r" }), json(202, { documentId: "d1" })]);
+    const { api, calls } = client([
+      json(202, { documentId: "d1" }),
+      json(503, { error: "unavailable", message: "x", reference: "r" }),
+      json(202, { documentId: "d1" }),
+    ]);
     await api.sendPaymentEvent("d 1", { action: "mark_partly_paid", amountMinor: 2500 });
     assert.equal(calls[0]?.url, "https://api.test/v1/documents/d%201/payment");
     assert.equal(calls[0].init.method, "POST");

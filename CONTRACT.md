@@ -170,18 +170,18 @@ clock. Answer 2xx quickly; do slow work after responding. `verifyWebhook` in the
 
 ### Topics
 
-| Topic                  | Scope needed              | `data`                                          |
-| ---------------------- | ------------------------- | ----------------------------------------------- |
-| `document.sent`        | `documents:read`          | `{ documentId, kind, direction, from, to, at }` |
-| `document.delivered`   | `documents:read`          | `{ documentId, kind, direction, from, to, at }` |
-| `document.failed`      | `documents:read`          | `{ documentId, kind, direction, from, to, at }` |
-| `document.received`    | `documents:received:read` | `{ documentId, kind, direction, from, to, at }` |
-| `payment.proposed`     | `payments:read`           | `{ documentId, eventId, event, direction, at }` |
-| `payment.answered`     | `payments:read`           | `{ documentId, eventId, event, direction, at }` |
+| Topic                  | Scope needed              | `data`                                              |
+| ---------------------- | ------------------------- | --------------------------------------------------- |
+| `document.sent`        | `documents:read`          | `{ documentId, kind, direction, from, to, at }`     |
+| `document.delivered`   | `documents:read`          | `{ documentId, kind, direction, from, to, at }`     |
+| `document.failed`      | `documents:read`          | `{ documentId, kind, direction, from, to, at }`     |
+| `document.received`    | `documents:received:read` | `{ documentId, kind, direction, from, to, at }`     |
+| `payment.proposed`     | `payments:read`           | `{ documentId, eventId, event, direction, at }`     |
+| `payment.answered`     | `payments:read`           | `{ documentId, eventId, event, direction, at }`     |
 | `payment.updated`      | `payments:read`           | `{ documentId, direction, status, previousStatus }` |
-| `app.installed`        | none                      | `{}`                                            |
-| `app.uninstalled`      | none                      | `{}`                                            |
-| `app.settings.updated` | none                      | `{ values }`                                    |
+| `app.installed`        | none                      | `{}`                                                |
+| `app.uninstalled`      | none                      | `{}`                                                |
+| `app.settings.updated` | none                      | `{ values }`                                        |
 
 `kind` is the document type, for example `invoice`. `direction` is `outgoing` or `incoming`. `at` is when the thing happened.
 

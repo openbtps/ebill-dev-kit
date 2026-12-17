@@ -79,6 +79,10 @@
       "scope": "payments:read"
     },
     {
+      "topic": "payment.updated",
+      "scope": "payments:read"
+    },
+    {
       "topic": "app.installed",
       "scope": null
     },
@@ -148,7 +152,7 @@
     },
     "/v1/documents": {
       "get": {
-        "summary": "The organisation's documents of one direction, newest first. Outgoing needs documents:read; incoming, documents:received:read.",
+        "summary": "The organisation's documents of one direction, newest first, or with updated_since, in the order they last changed (oldest change first). Outgoing needs documents:read; incoming, documents:received:read.",
         "parameters": [
           {
             "name": "direction",
@@ -178,7 +182,16 @@
             "schema": {
               "type": "string"
             },
-            "description": "The `next` of the previous page."
+            "description": "The `next` of the previous page. Send updated_since again with it."
+          },
+          {
+            "name": "updated_since",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Only documents that changed at or after this time, oldest change first, so an app can catch up after an outage: read every page, then go on from the last document's updatedAt. Goes back a little before the last time you saw, and skip what you have: see CONTRACT.md, Catching up."
           }
         ],
         "responses": {
@@ -400,6 +413,113 @@
             }
           }
         }
+      },
+      "post": {
+        "summary": "Send a payment event on an invoice, as the web does: mark it paid, dispute it, ask for or give a refund, or answer the other party. Needs an Idempotency-Key: the same key with the same body inside 24 hours sends nothing a second time and answers the payment as it stands; the same key with another body is 409 idempotency_key_reused. Delivered in the background; the answer is the payment as it stands, the new event queued. Refused for an invoice whose address holds its own key (409 own_key_payment): its events are signed in its owner's browser.",
+        "x-ebill-scope": "payments:write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/drafts": {
@@ -571,8 +691,28 @@
     },
     "/v1/contacts": {
       "get": {
-        "summary": "Who may send to whom: the organisation's trusts.",
+        "summary": "Who may send to whom: the organisation's trusts, a page at a time, by the other party's address. Every one is reachable.",
         "x-ebill-scope": "contacts:read",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The `next` of the previous page."
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -580,6 +720,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ContactList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -595,6 +745,16 @@
             }
           },
           "403": {
+            "description": "Refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
             "description": "Refused.",
             "content": {
               "application/json": {
@@ -722,7 +882,8 @@
       "ContactList": {
         "type": "object",
         "required": [
-          "data"
+          "data",
+          "next"
         ],
         "properties": {
           "data": {
@@ -730,6 +891,17 @@
             "items": {
               "$ref": "#/components/schemas/Contact"
             }
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass as `after` for the next page. Null on the last page."
           }
         }
       },
@@ -964,6 +1136,42 @@
             ],
             "description": "When it is dated. Left out: when it is first saved, and as it was on a change."
           },
+          "otherRecipients": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/LetterRecipientInput"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EBA-517: everyone else it goes to, beside `toAddress`, in order: up to 19 (20 people in all), none twice, none your own. One draft holds them all; Send makes one signed document for each. Left out on a change: as they were. Empty: only `toAddress`."
+          },
+          "signature": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LetterSignatureInput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EBA-505 (BTPS 1.2): its sender's signature, with or without a template; sent only to a receiver whose server speaks 1.2. Decoration: it proves no agreement. EBA_DOCUMENT_INVALID at body.signature for a value its slot does not take."
+          },
+          "template": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EBA-505 (BTPS 1.2): A template's handle (documentTemplates): the draft is drawn with its newest release, resolved each time it is saved. None when left out. EBA_TEMPLATE_UNAVAILABLE for one not in the Marketplace; EBA_DOCUMENT_INVALID, TEMPLATE_KIND at template, for one that does not draw this kind. Only a receiver whose server speaks 1.2 is sent one."
+          },
           "title": {
             "type": "string",
             "description": "1 to 200 characters."
@@ -980,7 +1188,7 @@
           "title",
           "toAddress"
         ],
-        "description": "Start a letter. A letter has no amount."
+        "description": "Start a letter. A letter has no amount. Leave `documentNumber` empty and the platform gives it one at random that is never another's: LTR- and a UUID, upper case."
       },
       "CreateLetterDraftInputRequest": {
         "type": "object",
@@ -1031,6 +1239,42 @@
               }
             ],
             "description": "When it is dated. Left out: when it is first saved, and as it was on a change."
+          },
+          "otherRecipients": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/LetterRecipientInput"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EBA-517: everyone else it goes to, beside `toAddress`, in order: up to 19 (20 people in all), none twice, none your own. One draft holds them all; Send makes one signed document for each. Left out on a change: as they were. Empty: only `toAddress`."
+          },
+          "signature": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LetterSignatureInput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EBA-505 (BTPS 1.2): its sender's signature, with or without a template; sent only to a receiver whose server speaks 1.2. Decoration: it proves no agreement. EBA_DOCUMENT_INVALID at body.signature for a value its slot does not take."
+          },
+          "template": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EBA-505 (BTPS 1.2): A template's handle (documentTemplates): the draft is drawn with its newest release, resolved each time it is saved. None when left out. EBA_TEMPLATE_UNAVAILABLE for one not in the Marketplace; EBA_DOCUMENT_INVALID, TEMPLATE_KIND at template, for one that does not draw this kind. Only a receiver whose server speaks 1.2 is sent one."
           },
           "title": {
             "type": "string",
@@ -1234,6 +1478,17 @@
                 "type": "null"
               }
             ]
+          },
+          "template": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EBA-505 (BTPS 1.2): A template's handle (documentTemplates): the draft is drawn with its newest release, resolved each time it is saved. None when left out. EBA_TEMPLATE_UNAVAILABLE for one not in the Marketplace; EBA_DOCUMENT_INVALID, TEMPLATE_KIND at template, for one that does not draw this kind. Only a receiver whose server speaks 1.2 is sent one."
           },
           "title": {
             "type": "string",
@@ -1458,6 +1713,17 @@
               }
             ]
           },
+          "template": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EBA-505 (BTPS 1.2): A template's handle (documentTemplates): the draft is drawn with its newest release, resolved each time it is saved. None when left out. EBA_TEMPLATE_UNAVAILABLE for one not in the Marketplace; EBA_DOCUMENT_INVALID, TEMPLATE_KIND at template, for one that does not draw this kind. Only a receiver whose server speaks 1.2 is sent one."
+          },
           "title": {
             "type": "string",
             "description": "1 to 200 characters."
@@ -1561,6 +1827,17 @@
               }
             ],
             "description": "Your invoice this receipt is for: one delivered to or received from the receipt's receiver. It is named on the receipt by its number, the address it was sent from and its signed artifact. EBA_DOCUMENT_RECEIPT_FOR_INVALID for any other. Left out on a change, the receipt names none."
+          },
+          "receiptForNumber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bring your own key: with receiptFor naming an invoice kept with its address's own key, its number, as read on opening it with that key (eBill cannot read it). Its address and signed artifact are eBill's to give, as for any invoice. Required for such an invoice (EBA_DOCUMENT_RECEIPT_FOR_INVALID without it); not used for any other."
           },
           "template": {
             "anyOf": [
@@ -1678,6 +1955,17 @@
             ],
             "description": "Your invoice this receipt is for: one delivered to or received from the receipt's receiver. It is named on the receipt by its number, the address it was sent from and its signed artifact. EBA_DOCUMENT_RECEIPT_FOR_INVALID for any other. Left out on a change, the receipt names none."
           },
+          "receiptForNumber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bring your own key: with receiptFor naming an invoice kept with its address's own key, its number, as read on opening it with that key (eBill cannot read it). Its address and signed artifact are eBill's to give, as for any invoice. Required for such an invoice (EBA_DOCUMENT_RECEIPT_FOR_INVALID without it); not used for any other."
+          },
           "template": {
             "anyOf": [
               {
@@ -1741,6 +2029,7 @@
           "files",
           "content",
           "createdAt",
+          "updatedAt",
           "queuedAt",
           "deliveredAt",
           "receivedAt",
@@ -1761,6 +2050,7 @@
               "receipt",
               "letter",
               "payslip",
+              "agreement",
               "unopened"
             ]
           },
@@ -1844,7 +2134,7 @@
             "anyOf": [
               {
                 "type": "object",
-                "description": "By kind: lineItems, taxTotals and description; receipt; letter; or payslip."
+                "description": "By kind: lineItems, taxTotals and description; receipt; letter; payslip; or an agreement's letter and agreement."
               },
               {
                 "type": "null"
@@ -1854,6 +2144,11 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it last changed in a way an app hears of: its state, its payment, the trash. What `updated_since` on the list reads."
           },
           "queuedAt": {
             "anyOf": [
@@ -2176,6 +2471,88 @@
           }
         }
       },
+      "LetterRecipientInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "encrypted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether it travels to them encrypted. Left out: encrypted. Their trust must allow the way chosen, or Send refuses it."
+          },
+          "toAddress": {
+            "type": "string",
+            "description": "Their ebillAddress."
+          }
+        },
+        "required": [
+          "toAddress"
+        ],
+        "description": "EBA-517: one more person a letter goes to, beside `toAddress`."
+      },
+      "LetterSignatureInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "drawn": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Strokes of whole points (x, y, x, y, ...) on a canvas 1000 wide and 300 high: at most 32 strokes, 512 points each, 2048 in all."
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Plain text, 1 to 100 characters."
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Plain text, 1 to 100 characters."
+          },
+          "typed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Drawn in the script font Caveat. Plain text, 1 to 100 characters."
+          }
+        },
+        "description": "EBA-505: a letter's signature: each part optional, at least one given."
+      },
       "Payment": {
         "type": "object",
         "properties": {
@@ -2235,6 +2612,94 @@
             "items": {
               "type": "object"
             }
+          }
+        }
+      },
+      "PaymentActionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action"
+        ],
+        "description": "The same action the web sends. Which are offered, and to which side, is the payment's own rule: one that is not offered is refused with 409 payment_not_allowed.",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "mark_paid",
+              "mark_partly_paid",
+              "dispute",
+              "ask_refund",
+              "record_paid",
+              "accept",
+              "reject",
+              "refund",
+              "withdraw"
+            ],
+            "description": "The payer's: mark_paid, mark_partly_paid (amountMinor), dispute (reason), ask_refund, withdraw (answers: its own proposal still waiting). The biller's: record_paid, refund (amountMinor, answering a request). Either's, answering the other: accept (remainingDueDate on a part payment), reject."
+          },
+          "answers": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "accept, reject, refund, withdraw: the id of the event it answers, from the payment's events."
+          },
+          "amountMinor": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "mark_partly_paid and refund: how much, in minor units of the invoice's currency."
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "rejected",
+                  "amount_wrong",
+                  "not_as_agreed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "dispute: why."
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For the other party."
+          },
+          "remainingDueDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "accept of a part payment: when the rest is due, YYYY-MM-DD or a full ISO 8601 time."
           }
         }
       },
