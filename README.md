@@ -15,7 +15,7 @@ Two finished examples, checked in CI like the packages:
 - [`examples/harbour-template`](examples/harbour-template): a template for invoices and receipts (format 1).
 - [`examples/format-2-templates`](examples/format-2-templates): a payslip template and a letter template (format 2, BTPS 1.2).
 
-Status: version 0.1, an early preview. The packages are not on npm yet.
+Status: version 0.1, an early preview. The packages are not on npm yet: each tagged release attaches them as tarballs with `SHA256SUMS` ([Releases until npm](docs/docs/publish/releases.md)).
 
 ## Quick start
 
