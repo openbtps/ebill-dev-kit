@@ -62,7 +62,7 @@ import { EbillClient } from "@ebilladdress/app-sdk";
 const ebill = new EbillClient({ accessToken: tokens.accessToken });
 
 const payment = await ebill.sendPaymentEvent("DOCUMENT_ID", { action: "mark_partly_paid", amountMinor: 2500 });
-console.log(payment.status, payment.events.length);
+console.log(payment.status, payment.events?.length ?? 0);
 ```
 
 The answer is the payment as it stands, with the new event queued; what counts is what the other party answers. An invoice whose address
