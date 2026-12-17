@@ -101,14 +101,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The organisation's documents of one direction, newest first. Outgoing needs documents:read; incoming, documents:received:read. */
+        /** The organisation's documents of one direction, newest first, or with updated_since, in the order they last changed (oldest change first). Outgoing needs documents:read; incoming, documents:received:read. */
         get: {
             parameters: {
                 query: {
                     direction: "outgoing" | "incoming";
                     limit?: number;
-                    /** @description The `next` of the previous page. */
+                    /** @description The `next` of the previous page. Send updated_since again with it. */
                     after?: string;
+                    /** @description Only documents that changed at or after this time, oldest change first, so an app can catch up after an outage: read every page, then go on from the last document's updatedAt. Goes back a little before the last time you saw, and skip what you have: see CONTRACT.md, Catching up. */
+                    updated_since?: string;
                 };
                 header?: never;
                 path?: never;
@@ -342,7 +344,89 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /** Send a payment event on an invoice, as the web does: mark it paid, dispute it, ask for or give a refund, or answer the other party. Needs an Idempotency-Key: the same key with the same body inside 24 hours sends nothing a second time and answers the payment as it stands; the same key with another body is 409 idempotency_key_reused. Delivered in the background; the answer is the payment as it stands, the new event queued. Refused for an invoice whose address holds its own key (409 own_key_payment): its events are signed in its owner's browser. */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "Idempotency-Key": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PaymentActionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Payment"];
+                    };
+                };
+                /** @description Refused. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Refused. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Refused. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Refused. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Refused. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Refused. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -526,10 +610,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Who may send to whom: the organisation's trusts. */
+        /** Who may send to whom: the organisation's trusts, a page at a time, by the other party's address. Every one is reachable. */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    limit?: number;
+                    /** @description The `next` of the previous page. */
+                    after?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -546,6 +634,15 @@ export interface paths {
                     };
                 };
                 /** @description Refused. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Refused. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -556,6 +653,15 @@ export interface paths {
                 };
                 /** @description Refused. */
                 403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Refused. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -641,6 +747,8 @@ export interface components {
         };
         ContactList: {
             data: components["schemas"]["Contact"][];
+            /** @description Pass as `after` for the next page. Null on the last page. */
+            next: string | null;
         };
         CreateInvoiceDraftInput: {
             /** @description ISO 4217. Every amount on the invoice is in it. */
@@ -693,7 +801,7 @@ export interface components {
             title: string;
             toAddress: string;
         };
-        /** @description Start a letter. A letter has no amount. */
+        /** @description Start a letter. A letter has no amount. Leave `documentNumber` empty and the platform gives it one at random that is never another's: LTR- and a UUID, upper case. */
         CreateLetterDraftInput: {
             /** @description Up to 100000 characters of plain text, in paragraphs: each line cleaned, one empty line kept between paragraphs, and a line's indent kept. MARKDOWN is rendered, never any HTML in it. */
             content: string;
@@ -707,6 +815,12 @@ export interface components {
             fromAddress: string;
             /** @description When it is dated. Left out: when it is first saved, and as it was on a change. */
             issuedAt?: string | null;
+            /** @description EBA-517: everyone else it goes to, beside `toAddress`, in order: up to 19 (20 people in all), none twice, none your own. One draft holds them all; Send makes one signed document for each. Left out on a change: as they were. Empty: only `toAddress`. */
+            otherRecipients?: components["schemas"]["LetterRecipientInput"][] | null;
+            /** @description EBA-505 (BTPS 1.2): its sender's signature, with or without a template; sent only to a receiver whose server speaks 1.2. Decoration: it proves no agreement. EBA_DOCUMENT_INVALID at body.signature for a value its slot does not take. */
+            signature?: components["schemas"]["LetterSignatureInput"] | null;
+            /** @description EBA-505 (BTPS 1.2): A template's handle (documentTemplates): the draft is drawn with its newest release, resolved each time it is saved. None when left out. EBA_TEMPLATE_UNAVAILABLE for one not in the Marketplace; EBA_DOCUMENT_INVALID, TEMPLATE_KIND at template, for one that does not draw this kind. Only a receiver whose server speaks 1.2 is sent one. */
+            template?: string | null;
             /** @description 1 to 200 characters. */
             title: string;
             toAddress: string;
@@ -729,6 +843,12 @@ export interface components {
             fromAddress: string;
             /** @description When it is dated. Left out: when it is first saved, and as it was on a change. */
             issuedAt?: string | null;
+            /** @description EBA-517: everyone else it goes to, beside `toAddress`, in order: up to 19 (20 people in all), none twice, none your own. One draft holds them all; Send makes one signed document for each. Left out on a change: as they were. Empty: only `toAddress`. */
+            otherRecipients?: components["schemas"]["LetterRecipientInput"][] | null;
+            /** @description EBA-505 (BTPS 1.2): its sender's signature, with or without a template; sent only to a receiver whose server speaks 1.2. Decoration: it proves no agreement. EBA_DOCUMENT_INVALID at body.signature for a value its slot does not take. */
+            signature?: components["schemas"]["LetterSignatureInput"] | null;
+            /** @description EBA-505 (BTPS 1.2): A template's handle (documentTemplates): the draft is drawn with its newest release, resolved each time it is saved. None when left out. EBA_TEMPLATE_UNAVAILABLE for one not in the Marketplace; EBA_DOCUMENT_INVALID, TEMPLATE_KIND at template, for one that does not draw this kind. Only a receiver whose server speaks 1.2 is sent one. */
+            template?: string | null;
             /** @description 1 to 200 characters. */
             title: string;
             toAddress: string;
@@ -765,6 +885,8 @@ export interface components {
             payPeriodStart?: string | null;
             payRate?: components["schemas"]["PayslipPayRateInput"] | null;
             taxWithheldMinor?: number | null;
+            /** @description EBA-505 (BTPS 1.2): A template's handle (documentTemplates): the draft is drawn with its newest release, resolved each time it is saved. None when left out. EBA_TEMPLATE_UNAVAILABLE for one not in the Marketplace; EBA_DOCUMENT_INVALID, TEMPLATE_KIND at template, for one that does not draw this kind. Only a receiver whose server speaks 1.2 is sent one. */
+            template?: string | null;
             /** @description 1 to 200 characters. */
             title: string;
             toAddress: string;
@@ -806,6 +928,8 @@ export interface components {
             payPeriodStart?: string | null;
             payRate?: components["schemas"]["PayslipPayRateInput"] | null;
             taxWithheldMinor?: number | null;
+            /** @description EBA-505 (BTPS 1.2): A template's handle (documentTemplates): the draft is drawn with its newest release, resolved each time it is saved. None when left out. EBA_TEMPLATE_UNAVAILABLE for one not in the Marketplace; EBA_DOCUMENT_INVALID, TEMPLATE_KIND at template, for one that does not draw this kind. Only a receiver whose server speaks 1.2 is sent one. */
+            template?: string | null;
             /** @description 1 to 200 characters. */
             title: string;
             toAddress: string;
@@ -830,6 +954,8 @@ export interface components {
             payment: components["schemas"]["ReceiptPaymentInput"];
             /** @description Your invoice this receipt is for: one delivered to or received from the receipt's receiver. It is named on the receipt by its number, the address it was sent from and its signed artifact. EBA_DOCUMENT_RECEIPT_FOR_INVALID for any other. Left out on a change, the receipt names none. */
             receiptFor?: string | null;
+            /** @description Bring your own key: with receiptFor naming an invoice kept with its address's own key, its number, as read on opening it with that key (eBill cannot read it). Its address and signed artifact are eBill's to give, as for any invoice. Required for such an invoice (EBA_DOCUMENT_RECEIPT_FOR_INVALID without it); not used for any other. */
+            receiptForNumber?: string | null;
             /** @description A template's handle (documentTemplates): the draft is drawn with its newest release, resolved each time it is saved. None when left out. EBA_TEMPLATE_UNAVAILABLE for one not in the Marketplace; EBA_DOCUMENT_INVALID, TEMPLATE_KIND at template, for one that does not draw this kind. */
             template?: string | null;
             /** @description 1 to 200 characters. */
@@ -861,6 +987,8 @@ export interface components {
             payment: components["schemas"]["ReceiptPaymentInput"];
             /** @description Your invoice this receipt is for: one delivered to or received from the receipt's receiver. It is named on the receipt by its number, the address it was sent from and its signed artifact. EBA_DOCUMENT_RECEIPT_FOR_INVALID for any other. Left out on a change, the receipt names none. */
             receiptFor?: string | null;
+            /** @description Bring your own key: with receiptFor naming an invoice kept with its address's own key, its number, as read on opening it with that key (eBill cannot read it). Its address and signed artifact are eBill's to give, as for any invoice. Required for such an invoice (EBA_DOCUMENT_RECEIPT_FOR_INVALID without it); not used for any other. */
+            receiptForNumber?: string | null;
             /** @description A template's handle (documentTemplates): the draft is drawn with its newest release, resolved each time it is saved. None when left out. EBA_TEMPLATE_UNAVAILABLE for one not in the Marketplace; EBA_DOCUMENT_INVALID, TEMPLATE_KIND at template, for one that does not draw this kind. */
             template?: string | null;
             /** @description 1 to 200 characters. */
@@ -873,7 +1001,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "invoice" | "receipt" | "letter" | "payslip" | "unopened";
+            kind: "invoice" | "receipt" | "letter" | "payslip" | "agreement" | "unopened";
             /** @enum {string} */
             direction: "outgoing" | "incoming";
             state: string;
@@ -894,6 +1022,11 @@ export interface components {
             content: Record<string, never> | null;
             /** Format: date-time */
             createdAt: string;
+            /**
+             * Format: date-time
+             * @description When it last changed in a way an app hears of: its state, its payment, the trash. What `updated_since` on the list reads.
+             */
+            updatedAt: string;
             queuedAt: string | null;
             deliveredAt: string | null;
             receivedAt: string | null;
@@ -964,6 +1097,24 @@ export interface components {
             /** Format: date-time */
             installedAt: string;
         };
+        /** @description EBA-517: one more person a letter goes to, beside `toAddress`. */
+        LetterRecipientInput: {
+            /** @description Whether it travels to them encrypted. Left out: encrypted. Their trust must allow the way chosen, or Send refuses it. */
+            encrypted?: boolean | null;
+            /** @description Their ebillAddress. */
+            toAddress: string;
+        };
+        /** @description EBA-505: a letter's signature: each part optional, at least one given. */
+        LetterSignatureInput: {
+            /** @description Strokes of whole points (x, y, x, y, ...) on a canvas 1000 wide and 300 high: at most 32 strokes, 512 points each, 2048 in all. */
+            drawn?: number[][] | null;
+            /** @description Plain text, 1 to 100 characters. */
+            name?: string | null;
+            /** @description Plain text, 1 to 100 characters. */
+            title?: string | null;
+            /** @description Drawn in the script font Caveat. Plain text, 1 to 100 characters. */
+            typed?: string | null;
+        };
         Payment: {
             /** Format: uuid */
             documentId?: string;
@@ -974,6 +1125,24 @@ export interface components {
             outstandingMinor?: number | null;
             dueAt?: string | null;
             events?: Record<string, never>[];
+        };
+        /** @description The same action the web sends. Which are offered, and to which side, is the payment's own rule: one that is not offered is refused with 409 payment_not_allowed. */
+        PaymentActionRequest: {
+            /**
+             * @description The payer's: mark_paid, mark_partly_paid (amountMinor), dispute (reason), ask_refund, withdraw (answers: its own proposal still waiting). The biller's: record_paid, refund (amountMinor, answering a request). Either's, answering the other: accept (remainingDueDate on a part payment), reject.
+             * @enum {string}
+             */
+            action: "mark_paid" | "mark_partly_paid" | "dispute" | "ask_refund" | "record_paid" | "accept" | "reject" | "refund" | "withdraw";
+            /** @description accept, reject, refund, withdraw: the id of the event it answers, from the payment's events. */
+            answers?: string | null;
+            /** @description mark_partly_paid and refund: how much, in minor units of the invoice's currency. */
+            amountMinor?: number | null;
+            /** @description dispute: why. */
+            reason?: ("rejected" | "amount_wrong" | "not_as_agreed") | null;
+            /** @description For the other party. */
+            message?: string | null;
+            /** @description accept of a part payment: when the rest is due, YYYY-MM-DD or a full ISO 8601 time. */
+            remainingDueDate?: string | null;
         };
         PayslipContributionInput: {
             /** @description An amount in minor units (cents). */

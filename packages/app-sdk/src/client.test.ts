@@ -85,6 +85,40 @@ describe("EbillClient requests", () => {
   });
 });
 
+describe("catching up and paying (EBA-598)", () => {
+  test("listDocuments sends updated_since as an ISO time, from a Date or a string, and documents() sends it on every page", async () => {
+    const { api, calls } = client([json(200, { data: [], next: null }), json(200, { data: [{ id: "d1" }], next: "c1" }), json(200, { data: [], next: null })]);
+    await api.listDocuments("incoming", { updatedSince: new Date("2026-12-17T09:30:00Z") });
+    assert.equal(new URL(calls[0]?.url ?? "").searchParams.get("updated_since"), "2026-12-17T09:30:00.000Z");
+    const seen: string[] = [];
+    for await (const document of api.documents("outgoing", { updatedSince: "2026-12-17T00:00:00+10:00" })) seen.push(document.id);
+    assert.deepEqual(seen, ["d1"]);
+    assert.deepEqual(
+      calls.slice(1).map((call) => [new URL(call.url).searchParams.get("updated_since"), new URL(call.url).searchParams.get("after")]),
+      [
+        ["2026-12-17T00:00:00+10:00", null],
+        ["2026-12-17T00:00:00+10:00", "c1"],
+      ],
+    );
+  });
+
+  test("sendPaymentEvent POSTs the action with an Idempotency-Key, made for the call or given, and retries a 5xx with the same key", async () => {
+    const { api, calls } = client([
+      json(202, { documentId: "d1" }),
+      json(503, { error: "unavailable", message: "x", reference: "r" }),
+      json(202, { documentId: "d1" }),
+    ]);
+    await api.sendPaymentEvent("d 1", { action: "mark_partly_paid", amountMinor: 2500 });
+    assert.equal(calls[0]?.url, "https://api.test/v1/documents/d%201/payment");
+    assert.equal(calls[0].init.method, "POST");
+    assert.equal(calls[0].init.body, JSON.stringify({ action: "mark_partly_paid", amountMinor: 2500 }));
+    assert.match(header(calls[0], "idempotency-key") ?? "", /^[0-9a-f-]{36}$/);
+    await settle(api.sendPaymentEvent("d1", { action: "mark_paid" }, { idempotencyKey: "pay-d1-once" }));
+    assert.equal(calls.length, 3);
+    assert.deepEqual([header(calls[1], "idempotency-key"), header(calls[2], "idempotency-key")], ["pay-d1-once", "pay-d1-once"]);
+  });
+});
+
 describe("EbillApiError mapping", () => {
   test("maps the JSON error body", async () => {
     const { api, calls } = client([json(400, { error: "invalid_request", message: "to is required", reference: "ref_123" })]);

@@ -27,6 +27,7 @@ export const TOPICS = {
   "document.received": "documents:received:read",
   "payment.proposed": "payments:read",
   "payment.answered": "payments:read",
+  "payment.updated": "payments:read",
   "app.installed": null,
   "app.uninstalled": null,
   "app.settings.updated": null,

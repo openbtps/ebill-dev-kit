@@ -20,6 +20,7 @@ const SAMPLE: Document = {
   number: "S-1001",
   title: "Sample invoice",
   issuedAt: "2027-01-02T00:00:00Z",
+  updatedAt: "2027-01-02T00:00:00Z",
   dueAt: null,
   currency: "AUD",
   totalMinor: 4950,
