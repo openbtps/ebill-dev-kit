@@ -143,7 +143,7 @@ export function buildProgram(io: Io, setExit: (code: number) => void): Command {
 
   app
     .command("dev")
-    .description("Install the folder's app, checked but not reviewed, in your sandbox organisation, and sign its server in.")
+    .description("Install the folder's app, checked but not reviewed, in your developer account, and sign its server in.")
     .option("--dir <dir>", "app folder", ".")
     .option("--port <port>", "port your local server listens on, for the tunnel eBill reaches it through", parsePort, 3000)
     .action((options: { dir: string; port: number }) => dev(context, folder(options.dir), options.port));

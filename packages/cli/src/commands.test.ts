@@ -80,7 +80,7 @@ class FakeEbill {
         state: "dev",
         failures: [],
         version: { id: "v-dev", version, state: "dev", submittedAt: "2027-01-01T00:00:00Z", reviewNote: null },
-        sandbox: { organisationId: "sandbox-1", name: "Acme (Sandbox)" },
+        sandbox: { organisationId: "sandbox-1", name: "developer.acme$ebilladdress.com" },
         installation: { installationId: "inst-1", redirectUrl: "https://acme.example/cb?code=abc&state=xyz" },
       });
     }
@@ -225,10 +225,13 @@ describe("the app's versions", () => {
     assert.ok(shown.out.includes("fix ]0;owned  this"));
   });
 
-  test("app dev installs the folder's app in the sandbox and gives the link its server signs in with; no sandbox is said", async () => {
+  test("app dev installs the folder's app in the developer account and gives the link its server signs in with; no developer account is said", async () => {
     const installed = await ebill({ EBILL_TOKEN: TOKEN }, "app", "dev", "--dir", "acme", "--port", "4000");
     assert.equal(installed.code, EXIT.ok, installed.err);
-    assert.match(installed.out, /Installed acme-subscriptions 1\.0\.0 in Acme \(Sandbox\), your sandbox/);
+    assert.match(
+      installed.out,
+      /Installed acme-subscriptions 1\.0\.0 in developer\.acme\$ebilladdress\.com, your developer account: it reaches only the test partners who agreed to it\./,
+    );
     assert.match(installed.out, /https:\/\/acme\.example\/cb\?code=abc&state=xyz/);
     assert.match(installed.out, /point a tunnel at port 4000/);
     assert.ok(ebillServer.seen.includes("POST /developer/v1/apps/app-1/dev"));

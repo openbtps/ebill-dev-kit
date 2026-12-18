@@ -63,7 +63,7 @@ export interface Released {
   waiting: number;
 }
 
-/** A dev push: refused with every failure, or installed in the sandbox, with where the app's server signs in. */
+/** A dev push: refused with every failure, or installed in the developer account (`sandbox` on the wire), with where the app's server signs in. */
 export type DevInstalled =
   | { state: "rejected"; failures: CheckFailure[] }
   | {
@@ -183,7 +183,7 @@ export class DeveloperApi {
     return (await this.call(`/developer/v1/versions/${encodeURIComponent(versionId)}/release`, { method: "POST", body: {} })) as unknown as Released;
   }
 
-  /** The app's dev version, checked but not reviewed, installed in the organisation's sandbox (`ebill app dev`). */
+  /** The app's dev version, checked but not reviewed, installed in the organisation's developer account (`ebill app dev`). */
   async dev(appId: string, files: AppFiles): Promise<DevInstalled> {
     return (await this.call(`/developer/v1/apps/${encodeURIComponent(appId)}/dev`, { method: "POST", body: bodyOf(files) })) as unknown as DevInstalled;
   }
