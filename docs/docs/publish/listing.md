@@ -22,6 +22,11 @@ version.
 
 Images are PNG, JPEG or WebP, up to 5 MB. eBillAddress fetches each once when you deploy, keeps its own copy, and shows only that.
 
+## In the developer portal
+
+The app's **Listing** tab shows the listing as your manifest's latest version has it, with each item's check result and a preview of
+the Marketplace card. It is read-only: to change the listing, edit `listing.toml` and push a new version.
+
 ## What review looks for
 
 - **Each permission is needed** for something the description says the app does. Say what each is for.

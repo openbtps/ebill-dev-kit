@@ -45,6 +45,14 @@ constant time and refuses a `t` more than 300 seconds from your clock.
 - **Skip repeats by the body's `id`**, which is signed. eBillAddress retries a delivery with the same `id`. Never skip by the
   `Ebill-Delivery` header alone, which is not signed.
 
+## In the developer portal
+
+**Send a test event**, at the top of your app's page, sends your server a delivery to check it answers. The app's **Webhooks** tab
+shows your address and topics, as your manifest has them, and the recent deliveries: when, the topic, the answer and how often it
+was tried, the time taken, and the installation. The installation is an
+opaque reference, never the organisation's name: the portal tells you how many organisations installed your app, never which. A
+delivery shows ids and what happened, never a document's content.
+
 ## When deliveries fail
 
 A delivery not answered 2xx is tried again, with backoff, for about a day. When all of an app's deliveries have failed for 24 hours,

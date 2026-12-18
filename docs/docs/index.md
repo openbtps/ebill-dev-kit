@@ -23,17 +23,17 @@ organisation's data.
 
 ## Where to start
 
-- **[Your first app](./get-started/first-app.md)**: an integration that sends an invoice and hears it was delivered, in your sandbox,
-  in about 15 minutes.
+- **[Your first app](./get-started/first-app.md)**: an integration that hears when an invoice arrives and reads it, in your developer
+  account, in about 15 minutes.
 - **[Concepts](./concepts/apps-and-templates.md)**: what an app, an installation, a scope and a version are.
 - **[Build](./build/install.md)**: one task per page.
 - **[Reference](./reference/index.md)**: the API, the SDK, webhook topics and the CLI, generated from their own code.
 
 ## The tools
 
-| Tool                    | What it is                                                                                  |
-| ----------------------- | ------------------------------------------------------------------------------------------- |
-| `@ebilladdress/cli`     | The `ebill` command: create an app, check it, try it in your sandbox, deploy and release it |
-| `@ebilladdress/app-sdk` | A small library for your app's server: the install flow, API calls, webhook verification    |
+| Tool                    | What it is                                                                                            |
+| ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| `@ebilladdress/cli`     | The `ebill` command: create an app, check it, try it in your developer account, deploy and release it |
+| `@ebilladdress/app-sdk` | A small library for your app's server: the install flow, API calls, webhook verification              |
 
 Both are MIT licensed, in [openbtps/ebill-dev-kit](https://github.com/openbtps/ebill-dev-kit), with two finished examples.

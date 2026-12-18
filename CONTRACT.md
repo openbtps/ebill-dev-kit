@@ -369,10 +369,12 @@ Each call sends `Authorization: Bearer ebdt_...`. A missing, expired or revoked 
 | `POST /developer/v1/apps/:id/dev`         | `{ manifest, listing }` | `{ state: "rejected" \| "dev", failures, version, sandbox, installation }` |
 
 - **versions:** each is `{ id, appId, version, state, submittedAt, reviewNote }`, newest first. `state` is one of `review_pending`,
-  `changes_requested`, `approved`, `released`, `superseded`, `retired`, or `dev` (the app's one dev version, in the sandbox only).
+  `changes_requested`, `approved`, `released`, `superseded`, `retired`, or `dev` (the app's one dev version, in the developer account only).
 - **dev:** the files go through every check but the version going up, as the app's one dev version (replaced each time, its number
-  free), installed in the organisation's sandbox in place of the one before. `installation.redirectUrl` is the app's redirect URL with a
-  `code` the app's server trades at `/oauth/token`, for tokens that act in the sandbox alone. Without a sandbox it is 409 `no_sandbox`.
+  free), installed in the organisation's developer account (which replaced the sandbox) in place of the one before. The answer's
+  `sandbox` names that developer account; the field keeps its old name. `installation.redirectUrl` is the app's redirect URL with a
+  `code` the app's server trades at `/oauth/token`, for tokens that act in the developer account alone. Without a developer account it
+  is 409 `no_sandbox`.
 - **push:** `manifest` and `listing` are `ebill.app.toml` and `listing.toml` parsed to JSON. eBill runs the same checks as the CLI, plus the
   ones that need the network, and a version must be higher than the app's last. `failures` has the `{ check, path, reason }` shape that
   `ebill app validate --json` prints. A rejected push stores nothing.

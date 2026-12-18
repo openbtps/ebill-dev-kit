@@ -24,7 +24,8 @@ ebill app validate
 ebill app dev
 ```
 
-`ebill app dev` pushes it to your sandbox. Write an invoice there and choose **Harbour** in Compose.
+`ebill app dev` pushes it to your developer account. Write an invoice there, to one of your test partners, and choose **Harbour** in
+Compose.
 
 The words in `template.json` may not hold an amount, a bank or card number, a link, or an email address: eBill refuses
 any of these at push, so a template can never put payment details in front of a reader.

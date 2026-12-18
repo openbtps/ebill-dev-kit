@@ -15,7 +15,7 @@ model = "one_time"
 
 1. **Set up payouts.** In the developer portal, **Set up payouts** takes you to Stripe to set up your organisation's account.
    Whether it can be paid is Stripe's to say: the portal shows it once Stripe has.
-2. **Set its price**, in the portal, from A$1 to A$10,000. A price change needs no review.
+2. **Set its price**, in the portal, from A$5 to A$10,000. A price change needs no review.
 
 A paid version can't be released until both are in place.
 
@@ -26,12 +26,15 @@ Compose. Until it is bought, it can't be installed.
 
 ## What you are paid
 
-eBillAddress keeps 20% of each sale. You receive the rest through Stripe, less Stripe's fees. Prices are in Australian dollars.
+eBillAddress keeps a commission on each sale: 5% at launch, then 10%. You receive the rest through Stripe, less Stripe's fees,
+monthly, on the 1st. Prices are in Australian dollars. The rates, when the launch rate ends, and payouts are in
+[Pricing and payouts](../publish/pricing-and-payouts.md).
 
 ## Refunds
 
 A buyer may ask eBillAddress for a refund within 14 days of paying. When eBillAddress refunds a purchase, the buyer gets the whole
-payment back, your share of it is taken back, and the app's access for that organisation ends.
+payment back, your share of it is taken back, eBillAddress's commission is returned, and the app's access for that organisation
+ends.
 
 ## Going from free to paid
 

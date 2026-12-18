@@ -1,5 +1,5 @@
-// hello-invoice: the finished code of the "first app" tutorial. Install it in your sandbox, add a sample invoice in the
-// developer portal, and watch this server read it when it arrives. Run with: node server.ts (Node 22.18 or later).
+// hello-invoice: the finished code of the "first app" tutorial. Install it in your developer account, have a test partner
+// send it an invoice, and watch this server read it when it arrives. Run with: node server.ts (Node 22.18 or later).
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import {
   EbillApiError,
@@ -69,7 +69,7 @@ async function handleCallback(url: URL, res: ServerResponse): Promise<void> {
     });
     installations.set(tokens.installationId, tokens);
     const installation = await new EbillClient({ accessToken: tokens.accessToken, baseUrl: config.baseUrl }).getInstallation();
-    send(res, 200, `Installed for ${installation.organisation.name}. Add a sample invoice in the developer portal, then watch this server's log.`);
+    send(res, 200, `Installed for ${installation.organisation.name}. Have a test partner send it an invoice, then watch this server's log.`);
   } catch (error) {
     const reference = error instanceof EbillApiError && error.reference ? ` Reference: ${error.reference}` : "";
     console.error("Install failed", error);
