@@ -19,7 +19,7 @@ function client(replies: Reply[], maxRetries?: number) {
 
 const installation = {
   id: "inst_1",
-  organisation: { id: "org_1", name: "Acme" },
+  organisation: { id: "org_1" },
   app: { handle: "acme-subscriptions", version: "1.0.0" },
   scopes: ["documents:read"],
   installedAt: "2027-01-01T00:00:00Z",

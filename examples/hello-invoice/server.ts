@@ -69,7 +69,7 @@ async function handleCallback(url: URL, res: ServerResponse): Promise<void> {
     });
     installations.set(tokens.installationId, tokens);
     const installation = await new EbillClient({ accessToken: tokens.accessToken, baseUrl: config.baseUrl }).getInstallation();
-    send(res, 200, `Installed for ${installation.organisation.name}. Have a test partner send it an invoice, then watch this server's log.`);
+    send(res, 200, `Installed (installation ${installation.id}). Have a test partner send it an invoice, then watch this server's log.`);
   } catch (error) {
     const reference = error instanceof EbillApiError && error.reference ? ` Reference: ${error.reference}` : "";
     console.error("Install failed", error);
