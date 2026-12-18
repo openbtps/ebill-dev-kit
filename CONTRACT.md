@@ -79,6 +79,11 @@ Times are ISO 8601 strings.
 
 Send an `Idempotency-Key` header on any call that creates or changes something. Repeating the call with the same key does the work once.
 
+`POST /v1/drafts` takes an `Idempotency-Key` too, optional: the same key with the same body (its keys in any order) inside 24 hours answers the
+draft the first call made, with `201`, and makes no second; the same key with another body is `409 idempotency_key_reused`. Send one whenever a
+create may be retried: a draft is not in `GET /v1/documents?direction=outgoing` (that lists what was sent), so a create that timed out cannot be found
+again by listing.
+
 ### Errors
 
 A non-2xx answer has a JSON body:
@@ -129,7 +134,7 @@ page. Every row is reachable: a page never hides one.
 An invoice's `content` (readable documents only; `null` for one kept with its owner's own key) carries `parties`: `{ seller: { name, email } | null }`.
 It is what the document itself says: the seller's name, and the email its issuer stated, either of which may be `null`, and `seller` is `null` when it
 names neither. It has no registration number and no buyer yet: the sending business's registration number will come as a BTPS 1.2 detail value,
-and `parties.seller` gains `registration` then. Match a supplier by `parties.seller.name`, and treat it as the sender's word, not as who sent it
+and `parties.seller` gains `registration` then. A line's `discount.percent` is text (`"10"`), as the web's is. Match a supplier by `parties.seller.name`, and treat it as the sender's word, not as who sent it
 (`from` is that).
 
 ### Catching up after an outage
