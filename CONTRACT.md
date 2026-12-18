@@ -90,6 +90,29 @@ A non-2xx answer has a JSON body:
 `error` is a stable machine-readable code; `message` is for people. Quote `reference` when you contact eBill support. A `Retry-After` header (seconds,
 or an HTTP date) may come with 429 and 503.
 
+Every refusal of a document or payment operation is a 4xx with a stable `error` code (never a 500: a 500 is eBill failing, and carries a `reference`).
+The codes a route answers:
+
+| Status | `error`                                                               | Meaning                                                                                                        |
+| ------ | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 400    | `invalid_request`                                                     | The body, a parameter or a cursor is not valid, or a receipt names an invoice it cannot.                       |
+| 400    | `invalid_idempotency_key`                                             | A key is needed and is not 8 to 128 printable characters.                                                      |
+| 401    | `unauthorized`                                                        | The access token is missing, expired, or not one of an installation in force.                                  |
+| 403    | `insufficient_scope`, `forbidden`                                     | The scope was not granted; or the person may not do it.                                                        |
+| 404    | `not_found`                                                           | No such record for this organisation.                                                                          |
+| 409    | `not_a_draft`, `in_trash`                                             | The document is not in a state to be sent or changed.                                                          |
+| 409    | `still_sending`                                                       | It is being sent now: try again in a few seconds (`Retry-After: 5`).                                           |
+| 409    | `trust_required`, `kind_not_allowed`, `privacy_not_allowed`           | The receiver's permission does not cover it.                                                                   |
+| 409    | `own_key_send`, `own_key_payment`, `from_device`, `email_not_allowed` | The address holds its own key, was sent from a phone, or the document would go by email: an app cannot do it.  |
+| 409    | `payment_not_allowed`, `payment_unavailable`, `receipt_over_owing`    | The payment action is not offered now, there is nothing to pay against, or a receipt is for more than is owed. |
+| 409    | `idempotency_key_reused`                                              | The same key with a different body.                                                                            |
+| 429    | `sent_too_soon`                                                       | The same document was sent a moment ago: wait the `Retry-After`.                                               |
+| 429    | `send_limit`                                                          | The document has been sent as many times as it may be: write a new one. `Retry-After` only where a wait helps. |
+| 503    | `sending_disabled`, `sealed_unavailable`, `unavailable`               | Sending is switched off, an organisation's data cannot be opened now, or eBill is not available: retry later.  |
+
+Anything a newer eBill refuses that this table does not list is still a 4xx: `invalid_request` for what is not valid, `not_allowed` for what is not
+consented to, `rate_limited` (with `Retry-After`) or `unavailable` for what to try again later, otherwise `refused`. Branch on the code, never the message.
+
 ### Retrying
 
 Retry 429, 5xx and network failures, with exponential backoff and jitter, honouring `Retry-After`. Never retry any other 4xx. The SDK retries up to 3
@@ -100,6 +123,14 @@ could do the work twice. 429 is always retried: the request was not processed.
 
 List endpoints answer `{ data: T[], next: string | null }`. Pass `next` back as `?after=<next>` for the following page. `next: null` is the last
 page. Every row is reachable: a page never hides one.
+
+### What an invoice's content says of its seller
+
+An invoice's `content` (readable documents only; `null` for one kept with its owner's own key) carries `parties`: `{ seller: { name, email } | null }`.
+It is what the document itself says: the seller's name, and the email its issuer stated, either of which may be `null`, and `seller` is `null` when it
+names neither. It has no registration number and no buyer yet: the sending business's registration number will come as a BTPS 1.2 detail value,
+and `parties.seller` gains `registration` then. Match a supplier by `parties.seller.name`, and treat it as the sender's word, not as who sent it
+(`from` is that).
 
 ### Catching up after an outage
 

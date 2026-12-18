@@ -410,6 +410,19 @@ export interface paths {
                 /** @description Refused. */
                 409: {
                     headers: {
+                        /** @description Seconds to wait before the same request, where the wait is known. */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Refused. */
+                429: {
+                    headers: {
+                        /** @description Seconds to wait before the same request, where the wait is known. */
+                        "Retry-After"?: number;
                         [name: string]: unknown;
                     };
                     content: {
@@ -419,6 +432,8 @@ export interface paths {
                 /** @description Refused. */
                 503: {
                     headers: {
+                        /** @description Seconds to wait before the same request, where the wait is known. */
+                        "Retry-After"?: number;
                         [name: string]: unknown;
                     };
                     content: {
@@ -501,6 +516,17 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
+                /** @description Refused. */
+                409: {
+                    headers: {
+                        /** @description Seconds to wait before the same request, where the wait is known. */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -518,7 +544,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Sign and send a draft. Needs an Idempotency-Key: a retried send is never sent twice. */
+        /** Sign and send a draft. Needs an Idempotency-Key: a retried send is never sent twice. A document is sent so many times (429 send_limit) and not twice in quick succession (429 sent_too_soon, with Retry-After); one still being sent is 409 still_sending. An address that holds its own key signs in its owner's browser: 409 own_key_send. */
         post: {
             parameters: {
                 query?: never;
@@ -580,6 +606,19 @@ export interface paths {
                 /** @description Refused. */
                 409: {
                     headers: {
+                        /** @description Seconds to wait before the same request, where the wait is known. */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Refused. */
+                429: {
+                    headers: {
+                        /** @description Seconds to wait before the same request, where the wait is known. */
+                        "Retry-After"?: number;
                         [name: string]: unknown;
                     };
                     content: {
@@ -589,6 +628,8 @@ export interface paths {
                 /** @description Refused. */
                 503: {
                     headers: {
+                        /** @description Seconds to wait before the same request, where the wait is known. */
+                        "Retry-After"?: number;
                         [name: string]: unknown;
                     };
                     content: {
@@ -663,6 +704,8 @@ export interface paths {
                 /** @description Refused. */
                 503: {
                     headers: {
+                        /** @description Seconds to wait before the same request, where the wait is known. */
+                        "Retry-After"?: number;
                         [name: string]: unknown;
                     };
                     content: {
@@ -1068,7 +1111,7 @@ export interface components {
         };
         DraftRequest: components["schemas"]["CreateInvoiceDraftInputRequest"] | components["schemas"]["CreateReceiptDraftInputRequest"] | components["schemas"]["CreateLetterDraftInputRequest"] | components["schemas"]["CreatePayslipDraftInputRequest"];
         Error: {
-            /** @description A code: unauthorized, insufficient_scope, not_found, invalid_request, invalid_idempotency_key, … */
+            /** @description A stable code to branch on. Those a route answers: email_not_allowed, forbidden, from_device, idempotency_key_reused, in_trash, insufficient_scope, invalid_idempotency_key, invalid_request, kind_not_allowed, no_email, not_a_draft, not_allowed, not_found, not_releasable, own_key_payment, own_key_send, partner_required, payment_not_allowed, payment_unavailable, privacy_not_allowed, rate_limited, receipt_over_owing, refused, sandbox, sealed_unavailable, send_limit, sending_disabled, sent_too_soon, still_sending, trust_required, unauthorized, unavailable. A 429 (sent_too_soon, send_limit, rate_limited) or a still_sending 409 carries Retry-After, in seconds, where the wait is known. */
             error: string;
             message: string;
             /** @description Quote it to eBill's support: it finds this request's log. */
