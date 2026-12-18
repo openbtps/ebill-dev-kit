@@ -166,7 +166,7 @@ export async function deploy(context: Context, dir: string, version: string | un
 
 /**
  * `ebill app dev`: the folder's files, through eBill's checks (all but the version going up), as the app's one dev
- * version, installed in the organisation's sandbox in place of the one before. eBill reaches the app's server at the
+ * version, installed in the organisation's developer account (the api's `sandbox`) in place of the one before. eBill reaches the app's server at the
  * https URLs in ebill.app.toml, so on a laptop those are a tunnel's (cloudflared, for one) to `port`.
  */
 export async function dev(context: Context, dir: string, port: number): Promise<void> {
@@ -182,7 +182,7 @@ export async function dev(context: Context, dir: string, port: number): Promise<
       return;
     }
     context.stdout(
-      `Installed ${found.app.handle} ${plain(installed.version.version)} in ${plain(installed.sandbox.name)}, your sandbox: it reaches no real address.\n\n` +
+      `Installed ${found.app.handle} ${plain(installed.version.version)} in ${plain(installed.sandbox.name)}, your developer account: it reaches only the test partners who agreed to it.\n\n` +
         `Sign your app's server in to it: open this link, which carries a code your server trades at /oauth/token.\n\n  ${plain(installed.installation.redirectUrl)}\n\n` +
         (isLocalApi(context.place)
           ? `The eBill on this computer reaches your server at the URLs in ${APP_FILE}, at the local addresses it lets through.\n`
@@ -193,7 +193,7 @@ export async function dev(context: Context, dir: string, port: number): Promise<
 }
 
 const STATES: Record<string, string> = {
-  dev: "dev, in your sandbox",
+  dev: "dev, in your developer account",
   review_pending: "waiting for review",
   changes_requested: "changes requested",
   approved: "approved, not released",
