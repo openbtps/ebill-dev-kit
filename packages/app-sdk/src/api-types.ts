@@ -410,6 +410,19 @@ export interface paths {
                 /** @description Refused. */
                 409: {
                     headers: {
+                        /** @description Seconds to wait before the same request, where the wait is known. */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Refused. */
+                429: {
+                    headers: {
+                        /** @description Seconds to wait before the same request, where the wait is known. */
+                        "Retry-After"?: number;
                         [name: string]: unknown;
                     };
                     content: {
@@ -419,6 +432,8 @@ export interface paths {
                 /** @description Refused. */
                 503: {
                     headers: {
+                        /** @description Seconds to wait before the same request, where the wait is known. */
+                        "Retry-After"?: number;
                         [name: string]: unknown;
                     };
                     content: {
@@ -442,11 +457,13 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** A new draft of any kind, from one of the organisation's own addresses. */
+        /** A new draft of any kind, from one of the organisation's own addresses. Takes an Idempotency-Key, optional: the same key with the same body inside 24 hours answers the draft the first made and makes no second (a create that timed out can be asked again); the same key with another body is 409 idempotency_key_reused. */
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    "Idempotency-Key"?: string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -501,6 +518,17 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
+                /** @description Refused. */
+                409: {
+                    headers: {
+                        /** @description Seconds to wait before the same request, where the wait is known. */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -518,7 +546,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Sign and send a draft. Needs an Idempotency-Key: a retried send is never sent twice. */
+        /** Sign and send a draft. Needs an Idempotency-Key: a retried send is never sent twice. A document is sent so many times (429 send_limit) and not twice in quick succession (429 sent_too_soon, with Retry-After); one still being sent is 409 still_sending. An address that holds its own key signs in its owner's browser: 409 own_key_send. */
         post: {
             parameters: {
                 query?: never;
@@ -580,6 +608,19 @@ export interface paths {
                 /** @description Refused. */
                 409: {
                     headers: {
+                        /** @description Seconds to wait before the same request, where the wait is known. */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Refused. */
+                429: {
+                    headers: {
+                        /** @description Seconds to wait before the same request, where the wait is known. */
+                        "Retry-After"?: number;
                         [name: string]: unknown;
                     };
                     content: {
@@ -589,6 +630,8 @@ export interface paths {
                 /** @description Refused. */
                 503: {
                     headers: {
+                        /** @description Seconds to wait before the same request, where the wait is known. */
+                        "Retry-After"?: number;
                         [name: string]: unknown;
                     };
                     content: {
@@ -663,6 +706,8 @@ export interface paths {
                 /** @description Refused. */
                 503: {
                     headers: {
+                        /** @description Seconds to wait before the same request, where the wait is known. */
+                        "Retry-After"?: number;
                         [name: string]: unknown;
                     };
                     content: {
@@ -733,6 +778,10 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AgreementContent: {
+            letter: Record<string, never> | null;
+            agreement: Record<string, never> | null;
+        };
         Contact: {
             id?: string;
             /** @enum {string} */
@@ -1019,7 +1068,7 @@ export interface components {
             totalMinor: number | null;
             references: Record<string, never>[];
             files: components["schemas"]["File"][];
-            content: Record<string, never> | null;
+            content: (components["schemas"]["InvoiceContent"] | components["schemas"]["ReceiptContent"] | components["schemas"]["LetterContent"] | components["schemas"]["PayslipContent"] | components["schemas"]["AgreementContent"]) | null;
             /** Format: date-time */
             createdAt: string;
             /**
@@ -1035,6 +1084,23 @@ export interface components {
             retrying: boolean;
             /** @description A sample eBill put in a sandbox for your app to read. Nobody sent it. Only ever true in a sandbox. */
             sample: boolean;
+        };
+        DocumentLine: {
+            description: string;
+            /** @description A decimal, as text. */
+            quantity: string;
+            unitPriceMinor: number;
+            /** @description What the line adds to the total, tax included. */
+            lineTotalMinor: number;
+            taxAmountMinor: number;
+            taxCategory: string;
+            discount?: {
+                kind: string;
+                percent: string | null;
+                amountMinor: number;
+            } | null;
+            /** @description The line is the whole invoice's discount, of negative amounts, at the end. */
+            invoiceDiscount?: boolean;
         };
         DocumentLineDiscountInput: {
             /** @description What comes off before tax; the line's other amounts are already net of it. A PERCENT's is checked. */
@@ -1068,7 +1134,7 @@ export interface components {
         };
         DraftRequest: components["schemas"]["CreateInvoiceDraftInputRequest"] | components["schemas"]["CreateReceiptDraftInputRequest"] | components["schemas"]["CreateLetterDraftInputRequest"] | components["schemas"]["CreatePayslipDraftInputRequest"];
         Error: {
-            /** @description A code: unauthorized, insufficient_scope, not_found, invalid_request, invalid_idempotency_key, … */
+            /** @description A stable code to branch on. Those a route answers: email_not_allowed, forbidden, from_device, idempotency_key_reused, in_trash, insufficient_scope, invalid_idempotency_key, invalid_request, kind_not_allowed, no_email, not_a_draft, not_allowed, not_found, not_releasable, own_key_payment, own_key_send, partner_required, payment_not_allowed, payment_unavailable, privacy_not_allowed, rate_limited, receipt_over_owing, refused, sandbox, sealed_unavailable, send_limit, sending_disabled, sent_too_soon, still_sending, trust_required, unauthorized, unavailable. A 429 (sent_too_soon, send_limit, rate_limited) or a still_sending 409 carries Retry-After, in seconds, where the wait is known. */
             error: string;
             message: string;
             /** @description Quote it to eBill's support: it finds this request's log. */
@@ -1096,6 +1162,24 @@ export interface components {
             scopes: ("drafts:write" | "documents:send" | "documents:read" | "documents:received:read" | "files:read" | "contacts:read" | "payments:read" | "payments:write" | "documents:received:sync")[];
             /** Format: date-time */
             installedAt: string;
+        };
+        InvoiceContent: {
+            lineItems: components["schemas"]["DocumentLine"][];
+            taxTotals: {
+                taxCategory: string;
+                amountMinor: number;
+            }[];
+            description: string | null;
+            /** @description Who the document says it is from, as it says it (not who sent it: `from` is that). There is no registration number and no buyer yet. */
+            parties: {
+                seller: {
+                    name: string | null;
+                    email: string | null;
+                } | null;
+            };
+        };
+        LetterContent: {
+            letter: Record<string, never> | null;
         };
         /** @description EBA-517: one more person a letter goes to, beside `toAddress`. */
         LetterRecipientInput: {
@@ -1143,6 +1227,9 @@ export interface components {
             message?: string | null;
             /** @description accept of a part payment: when the rest is due, YYYY-MM-DD or a full ISO 8601 time. */
             remainingDueDate?: string | null;
+        };
+        PayslipContent: {
+            payslip: Record<string, never> | null;
         };
         PayslipContributionInput: {
             /** @description An amount in minor units (cents). */
@@ -1203,6 +1290,12 @@ export interface components {
             amountMinor: number;
             /** @description Your own name for the total, e.g. gross or tax. */
             name: string;
+        };
+        ReceiptContent: {
+            lineItems: components["schemas"]["DocumentLine"][];
+            taxTotals: Record<string, never>[];
+            description: string | null;
+            receipt: Record<string, never> | null;
         };
         /** @description What a receipt records was paid. */
         ReceiptPaymentInput: {

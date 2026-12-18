@@ -501,6 +501,34 @@
           },
           "409": {
             "description": "Refused.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before the same request, where the wait is known.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Refused.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before the same request, where the wait is known.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -511,6 +539,15 @@
           },
           "503": {
             "description": "Refused.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before the same request, where the wait is known.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -524,8 +561,20 @@
     },
     "/v1/drafts": {
       "post": {
-        "summary": "A new draft of any kind, from one of the organisation's own addresses.",
+        "summary": "A new draft of any kind, from one of the organisation's own addresses. Takes an Idempotency-Key, optional: the same key with the same body inside 24 hours answers the draft the first made and makes no second (a create that timed out can be asked again); the same key with another body is 409 idempotency_key_reused.",
         "x-ebill-scope": "drafts:write",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -586,13 +635,32 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Refused.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before the same request, where the wait is known.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
     },
     "/v1/documents/{id}/send": {
       "post": {
-        "summary": "Sign and send a draft. Needs an Idempotency-Key: a retried send is never sent twice.",
+        "summary": "Sign and send a draft. Needs an Idempotency-Key: a retried send is never sent twice. A document is sent so many times (429 send_limit) and not twice in quick succession (429 sent_too_soon, with Retry-After); one still being sent is 409 still_sending. An address that holds its own key signs in its owner's browser: 409 own_key_send.",
         "x-ebill-scope": "documents:send",
         "parameters": [
           {
@@ -668,6 +736,34 @@
           },
           "409": {
             "description": "Refused.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before the same request, where the wait is known.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Refused.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before the same request, where the wait is known.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -678,6 +774,15 @@
           },
           "503": {
             "description": "Refused.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before the same request, where the wait is known.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -756,6 +861,15 @@
           },
           "503": {
             "description": "Refused.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before the same request, where the wait is known.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -820,6 +934,36 @@
       }
     },
     "schemas": {
+      "AgreementContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "letter",
+          "agreement"
+        ],
+        "properties": {
+          "letter": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "agreement": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
       "Contact": {
         "type": "object",
         "properties": {
@@ -2133,8 +2277,24 @@
           "content": {
             "anyOf": [
               {
-                "type": "object",
-                "description": "By kind: lineItems, taxTotals and description; receipt; letter; payslip; or an agreement's letter and agreement."
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/InvoiceContent"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReceiptContent"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LetterContent"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PayslipContent"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AgreementContent"
+                  }
+                ],
+                "description": "By kind. An invoice's: lineItems, taxTotals, description and parties (its seller as the document names it). Null for a document kept with its owner's own key."
               },
               {
                 "type": "null"
@@ -2210,6 +2370,78 @@
           "sample": {
             "type": "boolean",
             "description": "A sample eBill put in a sandbox for your app to read. Nobody sent it. Only ever true in a sandbox."
+          }
+        }
+      },
+      "DocumentLine": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "description",
+          "quantity",
+          "unitPriceMinor",
+          "lineTotalMinor",
+          "taxAmountMinor",
+          "taxCategory"
+        ],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string",
+            "description": "A decimal, as text."
+          },
+          "unitPriceMinor": {
+            "type": "integer"
+          },
+          "lineTotalMinor": {
+            "type": "integer",
+            "description": "What the line adds to the total, tax included."
+          },
+          "taxAmountMinor": {
+            "type": "integer"
+          },
+          "taxCategory": {
+            "type": "string"
+          },
+          "discount": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "percent",
+                  "amountMinor"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string"
+                  },
+                  "percent": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "amountMinor": {
+                    "type": "integer"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "invoiceDiscount": {
+            "type": "boolean",
+            "description": "The line is the whole invoice's discount, of negative amounts, at the end."
           }
         }
       },
@@ -2365,7 +2597,7 @@
         "properties": {
           "error": {
             "type": "string",
-            "description": "A code: unauthorized, insufficient_scope, not_found, invalid_request, invalid_idempotency_key, …"
+            "description": "A stable code to branch on. Those a route answers: email_not_allowed, forbidden, from_device, idempotency_key_reused, in_trash, insufficient_scope, invalid_idempotency_key, invalid_request, kind_not_allowed, no_email, not_a_draft, not_allowed, not_found, not_releasable, own_key_payment, own_key_send, partner_required, payment_not_allowed, payment_unavailable, privacy_not_allowed, rate_limited, receipt_over_owing, refused, sandbox, sealed_unavailable, send_limit, sending_disabled, sent_too_soon, still_sending, trust_required, unauthorized, unavailable. A 429 (sent_too_soon, send_limit, rate_limited) or a still_sending 409 carries Retry-After, in seconds, where the wait is known."
           },
           "message": {
             "type": "string"
@@ -2468,6 +2700,119 @@
           "installedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "InvoiceContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lineItems",
+          "taxTotals",
+          "description",
+          "parties"
+        ],
+        "properties": {
+          "lineItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentLine"
+            }
+          },
+          "taxTotals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "taxCategory",
+                "amountMinor"
+              ],
+              "properties": {
+                "taxCategory": {
+                  "type": "string"
+                },
+                "amountMinor": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "seller"
+            ],
+            "description": "Who the document says it is from, as it says it (not who sent it: `from` is that). There is no registration number and no buyer yet.",
+            "properties": {
+              "seller": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "name",
+                      "email"
+                    ],
+                    "properties": {
+                      "name": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "email": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "LetterContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "letter"
+        ],
+        "properties": {
+          "letter": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -2703,6 +3048,25 @@
           }
         }
       },
+      "PayslipContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "payslip"
+        ],
+        "properties": {
+          "payslip": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
       "PayslipContributionInput": {
         "type": "object",
         "additionalProperties": false,
@@ -2934,6 +3298,50 @@
           "amountMinor",
           "name"
         ]
+      },
+      "ReceiptContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lineItems",
+          "taxTotals",
+          "description",
+          "receipt"
+        ],
+        "properties": {
+          "lineItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentLine"
+            }
+          },
+          "taxTotals": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
       },
       "ReceiptPaymentInput": {
         "type": "object",
