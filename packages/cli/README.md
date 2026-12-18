@@ -24,7 +24,7 @@ Requires Node.js 22.12 or later.
 | `ebill app release <x.y.z>`                | Releases a version eBill approved                                                                                                                    |
 | `ebill app rollback <x.y.z>`               | Releases again a version that was released before                                                                                                    |
 | `ebill app status`                         | Shows the live version and what waits for review                                                                                                     |
-| `ebill app dev [--port <port>]`            | Installs the folder's app, checked but not reviewed, in your sandbox organisation, and signs its server in                                           |
+| `ebill app dev [--port <port>]`            | Installs the folder's app, checked but not reviewed, in your developer account, and signs its server in                                              |
 | `ebill --version`, `ebill help [command]`  |                                                                                                                                                      |
 
 The app commands take `--dir <dir>` (default: the current folder) and find the app by the `client_id` in its `ebill.app.toml`, among your
@@ -33,16 +33,18 @@ organisation's apps. `deploy --version` is a safety check: it refuses unless the
 A release moves every installation to the new version, except those whose organisation has not granted the new version's scopes. They stay
 on the version they have until the organisation agrees.
 
-## Developing against your sandbox
+## Developing in your developer account
 
-Your organisation's owners and admins make its sandbox in eBill's developer portal: a second organisation that reaches no real address.
-`ebill app dev` then puts the folder's files through eBill's checks (all but the version going up), as your app's one dev version, and
-installs it in the sandbox in place of the one before. It prints a link with a code: open it and your server trades the code at
-`/oauth/token`, as for any install, for tokens that act in the sandbox alone.
+Your organisation's owners and admins make its developer account in eBill's developer portal: an address of its own,
+`developer.<name>$<domain>`, that reaches only the test partners who agreed to it (it replaced the sandbox). `ebill app dev` then puts
+the folder's files through eBill's checks (all but the version going up), as your app's one dev version, and installs it in the
+developer account in place of the one before. It prints a link with a code: open it and your server trades the code at
+`/oauth/token`, as for any install, for tokens that act in the developer account alone.
 
 eBill reaches your server at the https URLs in `ebill.app.toml`. On your own computer, point a tunnel (cloudflared, for one) at the port
 your server listens on and use the tunnel's https URL there. Run `ebill app dev` again whenever you change the files. The dev version is
-never reviewed, never released and never installed anywhere but your sandbox.
+never reviewed, never released and never installed anywhere but your developer account. To send it for review, submit it from
+the developer portal, or push the same files with `ebill app deploy`.
 
 ## Signing in
 

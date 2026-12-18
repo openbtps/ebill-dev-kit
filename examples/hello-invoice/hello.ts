@@ -1,6 +1,6 @@
 // What hello-invoice does with eBillAddress's API, kept apart from its server so it can be tested without one: when an
-// invoice arrives, read it and say hello to it. In your sandbox, the invoices that arrive are the samples you add in the
-// developer portal (each has `sample: true`).
+// invoice arrives, read it and say hello to it. In your developer account, the invoices that arrive come from your test
+// partners.
 import type { Document, EbillClient } from "@ebilladdress/app-sdk";
 
 /** The amount as a person reads it: A$49.00. Undefined for a document with none (a letter, or one kept with its own key). */

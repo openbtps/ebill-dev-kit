@@ -2,16 +2,16 @@
 
 Tools for building apps and templates for the eBillAddress Marketplace.
 
-| Package                                     | What it is                                                                                      |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| [`@ebilladdress/cli`](packages/cli)         | The `ebill` command: create an app, check its files, try it in your sandbox, deploy and release |
-| [`@ebilladdress/app-sdk`](packages/app-sdk) | A small library for your app's server: install flow, API calls, webhook verification            |
+| Package                                     | What it is                                                                                                |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| [`@ebilladdress/cli`](packages/cli)         | The `ebill` command: create an app, check its files, try it in your developer account, deploy and release |
+| [`@ebilladdress/app-sdk`](packages/app-sdk) | A small library for your app's server: install flow, API calls, webhook verification                      |
 
 [CONTRACT.md](CONTRACT.md) describes everything between an app and eBill: the install flow, the API, webhooks, scopes and the two app files.
 
 Two finished examples, checked in CI like the packages:
 
-- [`examples/hello-invoice`](examples/hello-invoice): an integration that hears when an invoice arrives and reads it, end to end in your sandbox.
+- [`examples/hello-invoice`](examples/hello-invoice): an integration that hears when an invoice arrives and reads it, end to end in your developer account.
 - [`examples/harbour-template`](examples/harbour-template): a template for invoices and receipts (format 1).
 - [`examples/format-2-templates`](examples/format-2-templates): a payslip template and a letter template (format 2, BTPS 1.2).
 
