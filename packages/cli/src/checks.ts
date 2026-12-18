@@ -105,7 +105,7 @@ export const CHECKS = {
   "image-size": {
     where: "ebill",
     what: "A listing image is the wrong size.",
-    fix: "Icon 512 × 512; cover 1600 × 900; each screenshot 640 × 400 to 3840 × 2400.",
+    fix: "Icon 512 × 512; cover 1600 × 400; each screenshot 640 × 400 to 3840 × 2400.",
   },
 
   // template.json.

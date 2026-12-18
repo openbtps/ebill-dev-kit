@@ -14,7 +14,7 @@ eBillAddress's checks, then a person at eBillAddress reviews it, then you releas
 
 - your support, privacy and terms links open;
 - each listing image can be fetched, up to 5 MB, and is a PNG, JPEG or WebP by its own bytes;
-- the icon is 512 × 512, the cover 1600 × 900, and each screenshot between 640 × 400 and 3840 × 2400.
+- the icon is 512 × 512, the cover 1600 × 400, and each screenshot between 640 × 400 and 3840 × 2400.
 
 eBillAddress keeps its own copy of each image and shows only that, never your link. A push that fails a check is refused, stores
 nothing, and says what failed in the same `{ check, path, reason }` shape `ebill app validate --json` prints.

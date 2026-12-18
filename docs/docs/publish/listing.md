@@ -15,7 +15,7 @@ version.
 | `keywords` (optional)                            | up to 10, each 1 to 30 characters                                              |
 | `description`                                    | 1 to 4000 characters of markdown, no HTML, no images                           |
 | `release_notes` (optional)                       | up to 2000 characters                                                          |
-| `icon_url`, `cover_url`                          | https: the icon 512 × 512, the cover 1600 × 900                                |
+| `icon_url`, `cover_url`                          | https: the icon 512 × 512, the cover 1600 × 400                                |
 | `screenshot_urls` (optional)                     | up to 8, https, each 640 × 400 to 3840 × 2400                                  |
 | `support_url`, `privacy_policy_url`, `terms_url` | https, and each must open                                                      |
 | `developer_name`                                 | 1 to 80 characters                                                             |
