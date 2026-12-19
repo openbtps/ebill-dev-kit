@@ -36,6 +36,8 @@ A buyer may ask eBillAddress for a refund within 14 days of paying. When eBillAd
 payment back, your share of it is taken back, eBillAddress's commission is returned, and the app's access for that organisation
 ends.
 
+Retiring an app refunds nothing: organisations are told at least 30 days ahead ([Unlist and retire](../publish/unlist-and-retire.md)).
+
 ## Going from free to paid
 
 An organisation that installed your app while it was free keeps the version it has, which goes on working. It moves to a paid version
