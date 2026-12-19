@@ -98,7 +98,7 @@
   "paths": {
     "/v1/installation": {
       "get": {
-        "summary": "The installation this token was issued for.",
+        "summary": "The installation this token was issued for. It never says who the organisation is: only this app's id for it.",
         "responses": {
           "200": {
             "description": "OK",
@@ -2369,7 +2369,7 @@
           },
           "sample": {
             "type": "boolean",
-            "description": "A sample eBill put in a sandbox for your app to read. Nobody sent it. Only ever true in a sandbox."
+            "description": "Always false: eBill no longer puts sample documents anywhere. Kept so that an app reading it still works."
           }
         }
       },
@@ -2652,16 +2652,13 @@
           "organisation": {
             "type": "object",
             "required": [
-              "id",
-              "name"
+              "id"
             ],
             "properties": {
               "id": {
                 "type": "string",
-                "format": "uuid"
-              },
-              "name": {
-                "type": "string"
+                "format": "uuid",
+                "description": "This app's own id for the organisation: the same every time, also after the app is installed again, and the same as the ID token's ebill_org. Another app is given another id for the same organisation."
               }
             }
           },

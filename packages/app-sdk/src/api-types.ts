@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The installation this token was issued for. */
+        /** The installation this token was issued for. It never says who the organisation is: only this app's id for it. */
         get: {
             parameters: {
                 query?: never;
@@ -1082,7 +1082,7 @@ export interface components {
             failedAt: string | null;
             failureCode: string | null;
             retrying: boolean;
-            /** @description A sample eBill put in a sandbox for your app to read. Nobody sent it. Only ever true in a sandbox. */
+            /** @description Always false: eBill no longer puts sample documents anywhere. Kept so that an app reading it still works. */
             sample: boolean;
         };
         DocumentLine: {
@@ -1151,9 +1151,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             organisation: {
-                /** Format: uuid */
+                /**
+                 * Format: uuid
+                 * @description This app's own id for the organisation: the same every time, also after the app is installed again, and the same as the ID token's ebill_org. Another app is given another id for the same organisation.
+                 */
                 id: string;
-                name: string;
             };
             app: {
                 handle: string;
