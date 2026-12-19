@@ -14,6 +14,8 @@ the payloads it was written for.
 
 ## Unreleased
 
+- Unlist and retire an app from the developer portal ([Unlist and retire](publish/unlist-and-retire.md)). From a retired app's date its tokens,
+  client id, secrets and webhooks stop, and its installations end; there is no delete, and its handle stays reserved.
 - Template format 2 (BTPS 1.2): `ebill app validate` checks payslip and letter templates (and an invoice's in format 2) with the same rules, paths
   and words as eBill's own checks. `ebill app init --template` takes `--format 1|2` and `--kind invoice|payslip|letter`. A new check, `item-once`,
   says a kind, a letterhead field or a signature slot is listed twice.

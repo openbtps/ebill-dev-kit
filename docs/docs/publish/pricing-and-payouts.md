@@ -52,3 +52,5 @@ The **Payouts** page shows:
 A buyer may ask eBillAddress for a refund within 14 days of paying. A refund is of the whole amount: your share of it is taken back,
 and eBillAddress's commission is returned. The refunded sale no longer counts towards your lifetime sales, and the buyer's
 installation ends.
+
+A purchase is not refunded when you retire the app: buyers are given at least 30 days' notice. See [Unlist and retire](unlist-and-retire.md).
