@@ -18,7 +18,14 @@ const sidebars: SidebarsConfig = {
     {
       type: "category",
       label: "Publish",
-      items: ["publish/listing", "reference/generated/checks", "concepts/versions-and-review", "publish/pricing-and-payouts", "publish/releases"],
+      items: [
+        "publish/listing",
+        "reference/generated/checks",
+        "concepts/versions-and-review",
+        "publish/pricing-and-payouts",
+        "publish/unlist-and-retire",
+        "publish/releases",
+      ],
     },
     {
       type: "category",
