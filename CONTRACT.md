@@ -108,6 +108,7 @@ The codes a route answers:
 | 400    | `invalid_request`                                                     | The body, a parameter or a cursor is not valid, or a receipt names an invoice it cannot.                       |
 | 400    | `invalid_idempotency_key`                                             | A key is needed and is not 8 to 128 printable characters.                                                      |
 | 401    | `unauthorized`                                                        | The access token is missing, expired, or not one of an installation in force.                                  |
+| 402    | `subscription_paused`                                                 | The organisation's subscription to your app is unpaid past its 7 days' grace: do nothing for it until it pays. |
 | 403    | `insufficient_scope`, `forbidden`                                     | The scope was not granted; or the person may not do it.                                                        |
 | 404    | `not_found`                                                           | No such record for this organisation.                                                                          |
 | 409    | `not_a_draft`, `in_trash`                                             | The document is not in a state to be sent or changed.                                                          |
@@ -273,7 +274,7 @@ Ask for the fewest you need. The user sees these labels when approving the insta
 | `[webhooks]` (optional)            | `api_version` (`2026-12`), `url` (https), `topics` (known, no repeats, each with its scope in `[access]`) |
 | `[[settings.sections]]` (optional) | `title` (1 to 60 characters) and `fields`                                                                 |
 | `[sync]` (optional)                | `browser`, true or false, and `public_key` when true: see the SDK's README, "Browser sync"                |
-| `[pricing] model`                  | `free` or `one_time`: bought once, at the price set in the developer portal, A$1 to A$10,000              |
+| `[pricing] model`                  | `free`, `one_time` (bought once) or `subscription` (integrations only): prices set in the portal, A$5+    |
 
 Each settings field has `key` (`^[a-z][a-z0-9_]{0,39}$`, unique across all sections), `type`, `label` (1 to 60 characters), and optionally `help`
 (up to 200), `required` and `default`. Types: `text`, `number` (may have `min` and `max`), `boolean`, `select` (needs `options`, a list of
