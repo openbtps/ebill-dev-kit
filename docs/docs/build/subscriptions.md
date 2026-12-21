@@ -29,7 +29,7 @@ As for a one-time price, a subscription version can't be released until your pay
 
 An owner or admin presses **Start free trial** (or **Subscribe**, when there's no trial for them) on your app's page and chooses
 monthly or annual. Stripe takes a card, and the app can be installed at once. With the trial, the first payment is taken on day 14,
-and the business is reminded 3 days before. Without one, the first payment is taken within the hour. Then it is paid on the same
+and the business is reminded 3 days before. Without one, the first payment is taken at once. Then it is paid on the same
 day each month or year.
 
 The business's **Settings › Billing** shows each subscription, its next payment, its tax invoices, and **Cancel**.
