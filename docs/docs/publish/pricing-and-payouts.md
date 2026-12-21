@@ -4,8 +4,9 @@ title: Pricing and payouts
 
 # Pricing and payouts
 
-A paid app or template is bought once, per organisation. This page is what a sale pays you, and when. How to make an app paid is
-in [Paid apps](../build/paid-apps.md).
+A paid app or template is bought once, per organisation; an integration may instead be sold by subscription. This page is what a
+sale pays you, and when. How to make an app paid is in [Paid apps](../build/paid-apps.md), and how to sell one by subscription in
+[Subscriptions](../build/subscriptions.md).
 
 ## The price
 
@@ -46,6 +47,23 @@ The **Payouts** page shows:
   90 days before that day, it reminds you how many days are left;
 - your Stripe account, with **Manage in Stripe**;
 - the payout history, by month: when it was paid, the sales, eBillAddress's share, and what was paid to you.
+
+## Subscriptions
+
+What you agree to when you sell an integration by subscription:
+
+- **eBillAddress is the merchant of record.** Businesses pay eBillAddress, which issues their tax invoices and charges GST through
+  Stripe Tax. You don't invoice them.
+- **The commission** is the one above, on **each payment**, at the rate of the day it is taken. Every renewal counts towards your
+  lifetime sales, so crossing A$100,000 moves you to 10% from the next payment.
+- **Your share** of each payment is its price before GST, less eBillAddress's commission. The GST is eBillAddress's to remit.
+- **The trial** is 14 days, once per organisation, unless you switch it off.
+- **A price rise** reaches existing subscribers only after 30 days' notice; a cut at their next renewal.
+- **A cancel** takes effect at the end of the period paid, with no part refund. **Retiring** your app stops billing on the
+  retirement date, with no part refund for days already paid.
+- **A failed payment**: 7 days' grace, then your app is paused for that organisation until it pays.
+- **Who subscribes** is never shown to you: Payouts shows paying, trialing and paused subscribers and your monthly recurring revenue,
+  as counts.
 
 ## Refunds
 

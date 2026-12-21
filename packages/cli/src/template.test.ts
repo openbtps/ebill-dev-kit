@@ -93,6 +93,21 @@ test("a template asks for nothing: scopes, webhooks or browser sync are refused,
   assert.deepEqual(validateAppManifest({ ...manifest, access: { scopes: [] }, webhooks: undefined }), []);
 });
 
+test("EBA-614: an integration may be sold by subscription; a template may not, as eBill refuses it", () => {
+  const manifest = {
+    app: { client_id: "app_000000000000000000000000", handle: "kauri", kind: "template", version: "1.0.0" },
+    auth: { redirect_urls: ["https://example.com/auth/callback"] },
+    access: { scopes: [] },
+    pricing: { model: "subscription" },
+  };
+  assert.deepEqual(
+    validateAppManifest(manifest).map((failure) => `${failure.check} ${failure.path}`),
+    ["template-pricing ebill.app.toml:pricing.model"],
+  );
+  assert.deepEqual(validateAppManifest({ ...manifest, app: { ...manifest.app, kind: "integration" } }), []);
+  assert.deepEqual(validateAppManifest({ ...manifest, pricing: { model: "one_time" } }), []);
+});
+
 // Format 2 (BTPS 1.2), as eBill's own checks have it: the same cases, at the same paths, with the same reasons.
 const PAGE = { font: "geist", size: "normal", density: "comfortable", background: "#ffffff", text: "#1f2933", muted: "#52606d", accent: "#0b6e4f" };
 const PAYSLIP: Doc = {

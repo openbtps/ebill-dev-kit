@@ -22,5 +22,5 @@ redirect_urls = ["https://example.com/auth/callback"]
 scopes = []
 
 [pricing]
-# "free" or "one_time".
+# "free" or "one_time". A template is never sold by subscription.
 model = "free"
