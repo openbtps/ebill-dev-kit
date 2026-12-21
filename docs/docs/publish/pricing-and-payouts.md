@@ -31,7 +31,10 @@ The rate is worked out for each sale when the buyer goes to pay, and kept with t
 - **Lifetime sales** are what buyers paid your organisation, less refunds.
 - **The sale that takes them to A$100,000 or over** is still at 5%; the next is at 10%.
 
-Stripe's fees come out of your share.
+Stripe's card fee for each payment comes out of your share: for each payment you receive what the buyer paid, less any GST,
+less the commission (worked out on the price before GST), less the fee Stripe actually charged for that payment. It is never an
+estimate: eBillAddress reads the fee from Stripe after the payment, then pays you the rest. The portal's **Payouts** shows each
+month's sales, the commission, Stripe's fees and what was paid to you.
 
 ## Payouts
 
@@ -67,6 +70,11 @@ What you agree to when you sell an integration by subscription:
 
 ## Refunds
 
-A buyer may ask eBillAddress for a refund within 14 days of paying. A refund is of the whole amount: your share of it is taken back,
-and eBillAddress's commission is returned. The refunded sale no longer counts towards your lifetime sales, and the buyer's
-installation ends.
+A buyer may ask eBillAddress for a refund within 14 days of paying. A refund is of the whole amount: what you were paid for the sale
+is taken back, and eBillAddress's commission is returned. The refunded sale no longer counts towards your lifetime sales, and the
+buyer's installation ends.
+
+Stripe keeps its card fee on a refunded payment, and that fee is yours to bear. It is taken out of your next payouts, to the cent:
+each new sale's share first pays back what you owe, and you are paid the rest. If a month's sales don't cover it, the rest carries
+over to the next sales, so a payout is never negative. **Payouts** in the developer portal shows it as its own line, "Stripe fee kept
+on refunds", and what is still to come out. You see amounts only, never who was refunded.
