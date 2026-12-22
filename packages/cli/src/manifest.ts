@@ -197,7 +197,8 @@ const appSchema = z.strictObject({
     })
     .optional(),
   sync: z.strictObject({ browser: z.boolean(), public_key: z.string().optional() }).optional(),
-  pricing: z.strictObject({ model: z.enum(["free", "one_time"]) }),
+  // EBA-614: "subscription" (by the month, optionally the year, with a 14-day trial) is for integrations only.
+  pricing: z.strictObject({ model: z.enum(["free", "one_time", "subscription"]) }),
 });
 
 const listingSchema = z
@@ -351,6 +352,10 @@ function templateChecks(raw: unknown): Failure[] {
     ...(at(raw, "webhooks", "url") === undefined ? [] : [failure(["webhooks", "url"], "must not be set: a template is sent no webhooks")]),
     ...(Array.isArray(topics) && topics.length > 0 ? [failure(["webhooks", "topics"], "must be empty: a template is sent no webhooks")] : []),
     ...(at(raw, "sync", "browser") === true ? [failure(["sync", "browser"], "must be false: a template has no browser sync")] : []),
+    // EBA-614: a template is free or bought once, never a subscription.
+    ...(at(raw, "pricing", "model") === "subscription"
+      ? [{ ...failure(["pricing", "model"], 'must be "free" or "one_time"'), check: "template-pricing" }]
+      : []),
   ];
 }
 

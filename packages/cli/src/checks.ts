@@ -115,6 +115,11 @@ export const CHECKS = {
     what: "A template asks for scopes, webhooks or browser sync. It reads nothing and is sent nothing.",
     fix: "Empty `[access] scopes`, remove `[webhooks]`'s url and topics, and set `[sync] browser = false` or remove `[sync]`.",
   },
+  "template-pricing": {
+    where: "both",
+    what: "A template is priced by subscription. A template is free or bought once.",
+    fix: 'Set `[pricing] model` to "free" or "one_time". Only an integration may be sold by subscription.',
+  },
   "template-size": { where: "both", what: "`template.json` is over 16 KB.", fix: "Shorten its labels and text." },
   "template-value": {
     where: "both",

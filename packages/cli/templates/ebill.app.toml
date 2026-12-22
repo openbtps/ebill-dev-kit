@@ -60,5 +60,6 @@ fields = [
 browser = false
 
 [pricing]
-# "free" or "one_time".
+# "free", "one_time" (bought once), or "subscription" (by the month, optionally the year, with a 14-day free trial).
+# The prices are set in the developer portal, never here.
 model = "free"
