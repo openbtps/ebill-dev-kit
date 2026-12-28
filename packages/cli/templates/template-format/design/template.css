@@ -98,6 +98,25 @@ table {
   width: 100%;
   margin-top: 24px;
   border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* Each column's width, on the head's cells: the description takes what is left. */
+th:nth-child(2) {
+  width: 32px;
+}
+
+th:nth-child(3),
+th:nth-child(6) {
+  width: 120px;
+}
+
+th:nth-child(4) {
+  width: 72px;
+}
+
+th:nth-child(5) {
+  width: 36px;
 }
 
 th {

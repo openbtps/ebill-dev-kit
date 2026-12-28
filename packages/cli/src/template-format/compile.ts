@@ -255,9 +255,26 @@ export class Compiler {
       if (parts.length > 1 && parts[0] !== parts[1])
         this.problem(element, "elliptical corners are not carried: give each corner one radius", `border-${corner}-radius`);
       const first = parts[0] ?? "0px";
-      return first.endsWith("%") ? round((px(first) / 100) * Math.min(element.rect.width, element.rect.height)) : round(px(first));
+      return first.endsWith("%") ? round((px(first) / 100) * Math.min(this.box(element, "width"), this.box(element, "height"))) : round(px(first));
     }) as Box;
     return corners.some((corner) => corner > 0) ? corners : undefined;
+  }
+
+  /**
+   * An element's border-box width or height, from its computed CSS, in whole pixels: for the elements it is used on
+   * (decoration, images, SVG) that is the size the CSS declares, the same on every machine.
+   */
+  private box(element: CapturedElement, axis: "width" | "height", value?: string): number {
+    const [a, b] = axis === "width" ? (["left", "right"] as const) : (["top", "bottom"] as const);
+    const declared = px(value ?? element.style[axis]);
+    const extra =
+      (element.style["box-sizing"] ?? "content-box") === "border-box"
+        ? 0
+        : px(element.style[`padding-${a}`]) +
+          px(element.style[`padding-${b}`]) +
+          px(element.style[`border-${a}-width`]) +
+          px(element.style[`border-${b}-width`]);
+    return Math.round(declared + extra);
   }
 
   private padding(element: CapturedElement): Box | undefined {
@@ -524,8 +541,8 @@ export class Compiler {
       node = { type: "slot", slot, ...(slot === "body" && { styles: this.bodyStyles(element) }) };
       this.common(node, element, parent);
       if (slot !== "body") {
-        node.width = round(element.rect.width);
-        node.height = round(element.rect.height);
+        node.width = this.box(element, "width");
+        node.height = this.box(element, "height");
       }
     } else if (element.tag === "img") {
       this.problem(element, "an image is not carried: a template has no images, and its art is shapes. The sender's logo is the sample logo (sample-logo.svg)");
@@ -587,7 +604,7 @@ export class Compiler {
       const uniform =
         sides.length === 4 && sides.every((one) => one.width === sides[0]?.width && one.colour === sides[0].colour && one.style === sides[0].style);
       if (border && !uniform) this.problem(element, "a transformed shape's border is the same on every side: give it one border", "border");
-      const round_ = radius?.every((corner) => corner >= Math.min(element.rect.width, element.rect.height) / 2 - 0.5);
+      const round_ = radius?.every((corner) => corner >= Math.min(this.box(element, "width"), this.box(element, "height")) / 2 - 0.5);
       const shape: Node = {
         type: "shape",
         shape: round_ ? "ellipse" : "rect",
@@ -599,15 +616,15 @@ export class Compiler {
           }),
         ...(radius && !round_ && { radius }),
         ...(matrix && { transform: matrix }),
-        width: round(px(element.style.width ?? "") || element.rect.width),
-        height: round(px(element.style.height ?? "") || element.rect.height),
+        width: this.box(element, "width"),
+        height: this.box(element, "height"),
       };
       return this.common(shape, element, parent);
     }
     const node: Frame = { type: "frame", layout: "stack", children: [], ...(fill && { fill }), ...(border && { border }), ...(radius && { radius }) };
     this.common(node, element, parent);
     // An empty block draws at its laid-out size: a rule across its parent, a band of its own height.
-    node.height ??= round(element.rect.height);
+    node.height ??= this.box(element, "height");
     if (fill === undefined && border === undefined && node.height === 0) return undefined;
     return node;
   }
@@ -622,9 +639,9 @@ export class Compiler {
     const [a = 1, b = 0, c = 0, d = 1, e = 0, f = 0] = (match[1] ?? "").split(",").map(Number);
     const [ox = 0, oy = 0] = (element.style["transform-origin"] ?? "").split(/\s+/).map(px);
     // About the element's own box, before the transform: its bounding rectangle is the transformed one's.
-    const dx = ox - (px(element.style.width) || element.rect.width) / 2;
-    const dy = oy - (px(element.style.height) || element.rect.height) / 2;
-    return [a, b, c, d, e + dx - (a * dx + c * dy), f + dy - (b * dx + d * dy)].map((n) => Math.round(n * 10000) / 10000) as [
+    const dx = ox - this.box(element, "width") / 2;
+    const dy = oy - this.box(element, "height") / 2;
+    return [a, b, c, d, e + dx - (a * dx + c * dy), f + dy - (b * dx + d * dy)].map((n) => Math.round(n * 1000) / 1000) as [
       number,
       number,
       number,
@@ -636,8 +653,8 @@ export class Compiler {
 
   /** Inline SVG: each shape a path in the SVG's own coordinates. */
   private svg(element: CapturedElement, parent: CapturedElement | undefined): Node {
-    const width = round(element.rect.width);
-    const height = round(element.rect.height);
+    const width = this.box(element, "width");
+    const height = this.box(element, "height");
     const viewBox = (element.attributes?.viewBox ?? `0 0 ${String(width)} ${String(height)}`).split(/[\s,]+/).map(Number) as Box;
     const matrix = (element.style.transform ?? "none") !== "none" ? this.matrixOf(element) : undefined;
     const children: Node[] = [];
@@ -836,8 +853,28 @@ export class Compiler {
       if (align) frame.align = align;
     } else if (display === "table-row") {
       frame.layout = "grid";
-      const cells = element.children.filter((child): child is CapturedElement => child.kind === "element");
-      frame.columns = cells.map((cell) => `${String(Math.max(1, Math.round(cell.rect.width)))}fr`);
+      // The table's columns as its first row declares them: a width in px or % kept, any other column a share of
+      // what is left. Never the widths the browser measured, which differ with each machine's text rendering.
+      const cellsOf = (row: CapturedElement): CapturedElement[] => row.children.filter((child): child is CapturedElement => child.kind === "element");
+      let table: CapturedElement | undefined = parent;
+      while (table && (table.style.display ?? "") !== "table") table = this.binding?.parents.get(table);
+      const firstRow = (from: CapturedElement | undefined): CapturedElement | undefined => {
+        for (const child of from?.children ?? []) {
+          if (child.kind !== "element") continue;
+          if (child.style.display === "table-row") return child;
+          const inner = firstRow(child);
+          if (inner) return inner;
+        }
+        return undefined;
+      };
+      const own = cellsOf(element);
+      const declaring = cellsOf(firstRow(table) ?? element);
+      const cells = declaring.length === own.length ? declaring : own;
+      frame.columns = cells.map((cell) => {
+        const width = cell.typed.width ?? "auto";
+        if (width.endsWith("px")) return `${String(this.box(cell, "width", width))}px`;
+        return width.endsWith("%") ? `${String(round(px(width)))}%` : "1fr";
+      });
       frame.align = "stretch";
     }
 
@@ -879,20 +916,33 @@ export class Compiler {
 
     // The space between blocks, as the browser laid it out: the frame's gap, and a spacer where one gap is larger.
     const flowing = items.filter((item) => item.node.place === undefined);
-    if (!flex && !grid && display !== "table-row" && flowing.length > 1) {
-      const gaps = flowing.slice(1).map((item, index) => round(item.rect.y - ((flowing[index]?.rect.y ?? 0) + (flowing[index]?.rect.height ?? 0))));
-      if (gaps.some((gap) => gap < -0.5))
-        this.problem(element, "its children overlap (a negative margin): place overlapping decoration with position: absolute", "margin");
+    if (!flex && !grid && display !== "table-row" && flowing.length > 0) {
+      // From the margins as written, collapsed as CSS collapses adjacent margins: never from measured boxes, whose
+      // heights differ with each machine's text rendering.
+      const margin = (item: (typeof flowing)[number] | undefined, side: "top" | "bottom"): number =>
+        item?.source ? px(item.source.typed[`margin-${side}`]) : 0;
+      const collapse = (a: number, b: number): number => (a >= 0 && b >= 0 ? Math.max(a, b) : a < 0 && b < 0 ? Math.min(a, b) : a + b);
+      const gaps = flowing.slice(1).map((item, index) => round(collapse(margin(flowing[index], "bottom"), margin(item, "top"))));
+      const lead = round(margin(flowing[0], "top"));
+      const trail = round(margin(flowing.at(-1), "bottom"));
+      if ([...gaps, lead, trail].some((gap) => gap < 0))
+        this.problem(element, "a negative margin is not carried: place overlapping decoration with position: absolute", "margin");
       // One gap when every gap is the same; otherwise a spacer of each gap's height between the blocks.
-      const same = gaps.every((one) => Math.abs(one - (gaps[0] ?? 0)) < 0.5);
+      const same = gaps.every((one) => one === gaps[0]);
       const gap = same ? Math.max(0, gaps[0] ?? 0) : 0;
-      if (gap > 0.5) frame.gap = gap;
+      if (gap > 0) frame.gap = gap;
+      const spacer = (height: number, item: (typeof flowing)[number]): { node: Node; rect: Rect } => ({
+        node: { type: "frame", layout: "stack", height, children: [] },
+        rect: item.rect,
+      });
       const spaced: { node: Node; rect: Rect; source?: CapturedElement }[] = [];
       flowing.forEach((item, index) => {
-        const extra = same || index === 0 ? 0 : (gaps[index - 1] ?? 0);
-        if (extra > 0.5) spaced.push({ node: { type: "frame", layout: "stack", height: round(extra), children: [] }, rect: item.rect });
+        const extra = index === 0 ? lead : same ? 0 : (gaps[index - 1] ?? 0);
+        if (extra > 0) spaced.push(spacer(extra, item));
         spaced.push(item);
       });
+      const last = flowing.at(-1);
+      if (trail > 0 && last) spaced.push(spacer(trail, last));
       frame.children = [
         ...spaced.map((item) => this.margins(item, "column")),
         ...items.filter((item) => item.node.place !== undefined).map((item) => item.node),

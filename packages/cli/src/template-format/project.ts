@@ -72,15 +72,24 @@ export async function readDesign(dir: string): Promise<Design> {
 }
 
 /** Each kind's design read in `browser` with its full sample. */
-export async function captureDesign(design: Design, browser: Browser): Promise<KindInput[]> {
+/**
+ * How the browser draws the page, changed: a pixel density and CSS that changes how text is rendered and measured
+ * (kerning, hinting). The compiled JSON never depends on either, and the tests hold it to that.
+ */
+export interface Rendering {
+  deviceScaleFactor?: number;
+  css?: string;
+}
+
+export async function captureDesign(design: Design, browser: Browser, rendering: Rendering = {}): Promise<KindInput[]> {
   const size = PAGE_SIZES[design.config.size];
   const inputs: KindInput[] = [];
   const served = await serveFolder(join(design.dir, DESIGN_DIR));
   try {
     for (const { kind } of design.kinds) {
-      const loaded = await newPage(browser, size.width, size.height, served.url);
+      const loaded = await newPage(browser, size.width, size.height, served.url, rendering.deviceScaleFactor);
       try {
-        await loadDesign(loaded, `${served.url}${kind}.html`);
+        await loadDesign(loaded, `${served.url}${kind}.html`, rendering.css);
         inputs.push({ kind, capture: await capture(loaded.page), document: fullSample(kind), refused: loaded.refused });
       } finally {
         await loaded.page.close();
@@ -95,12 +104,12 @@ export async function captureDesign(design: Design, browser: Browser): Promise<K
 /** The design in `dir` compiled, in a browser of its own unless one is given. */
 export async function compileProject(
   dir: string,
-  options: { browser?: Browser; env?: Record<string, string | undefined> } = {},
+  options: { browser?: Browser; env?: Record<string, string | undefined>; rendering?: Rendering } = {},
 ): Promise<Compiled & { design: Design }> {
   const design = await readDesign(dir);
   const browser = options.browser ?? (await openBrowser(options.env));
   try {
-    const compiled = compileDesigns(await captureDesign(design, browser), design.config);
+    const compiled = compileDesigns(await captureDesign(design, browser, options.rendering), design.config);
     return { ...compiled, design };
   } finally {
     if (!options.browser) await browser.close();

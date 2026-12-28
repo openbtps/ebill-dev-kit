@@ -148,7 +148,7 @@ export function stressFailures(drawn: Drawn[]): Failure[] {
       const text = `${finding.fact ? `${finding.fact} ` : ""}${finding.problem}`;
       const key = `${kind}\u0000${text}`;
       const entry = found.get(key) ?? { kind, text, samples: [] };
-      entry.samples.push(`"${sample.name}"`);
+      if (!entry.samples.includes(`"${sample.name}"`)) entry.samples.push(`"${sample.name}"`);
       found.set(key, entry);
     }
   }
