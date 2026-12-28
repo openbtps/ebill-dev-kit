@@ -93,7 +93,7 @@ h1 {
 
 .row {
   display: grid;
-  grid-template-columns: 1fr 50px 100px 90px 110px;
+  grid-template-columns: 1fr 44px 116px 84px 128px;
   gap: 8px;
   padding: 8px 10px;
 }

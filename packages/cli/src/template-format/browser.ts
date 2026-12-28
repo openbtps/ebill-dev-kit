@@ -99,8 +99,8 @@ export interface Loaded {
 }
 
 /** A page `width` wide, refusing every request that is not to `origin` (the design's folder) or a data URL. */
-export async function newPage(browser: Browser, width: number, height: number, origin?: string): Promise<Loaded> {
-  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+export async function newPage(browser: Browser, width: number, height: number, origin?: string, deviceScaleFactor = 1): Promise<Loaded> {
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor });
   const refused: string[] = [];
   await page.route("**/*", async (route) => {
     const url = route.request().url();
@@ -124,9 +124,10 @@ async function withFonts(page: Page): Promise<void> {
 }
 
 /** Loads `url` (an HTML file of the developer's, as served) and waits for its fonts. */
-export async function loadDesign(loaded: Loaded, url: string): Promise<void> {
+export async function loadDesign(loaded: Loaded, url: string, extraCss?: string): Promise<void> {
   await loaded.page.goto(url, { waitUntil: "load" });
   await withFonts(loaded.page);
+  if (extraCss) await loaded.page.addStyleTag({ content: extraCss });
 }
 
 /** Loads `html` as the page's content (the interim renderer's), with the catalogue's fonts. */

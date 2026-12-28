@@ -54,6 +54,7 @@ export const STYLE_PROPERTIES = [
   "display",
   "width",
   "height",
+  "box-sizing",
   "position",
   "visibility",
   "flex-direction",

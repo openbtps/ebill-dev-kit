@@ -14,6 +14,15 @@ import { isTemplateFormat, validateTemplateFormat } from "./validate.ts";
 export const STRESS_NOTE =
   "The stress checks draw each kind with every sample and stress document in the kit's interim renderer; eBill's push checks use its own engine when that is published.";
 
+/**
+ * Whether two templates are the same: as JSON, each number to a tenth of a pixel, so that a rounding difference between
+ * two machines' floating point never reads as a changed design. The compiler takes nothing from measured text.
+ */
+export function sameTemplate(a: unknown, b: unknown): boolean {
+  const canonical = (value: unknown): string => JSON.stringify(value, (_, inner: unknown) => (typeof inner === "number" ? Math.round(inner * 10) / 10 : inner));
+  return canonical(a) === canonical(b);
+}
+
 async function exists(path: string): Promise<boolean> {
   try {
     await access(path);
@@ -50,7 +59,7 @@ export async function browserChecks(dir: string, env?: Record<string, string | u
           path: `${DESIGN_DIR}/${problem.kind}.html`,
           reason: `${problem.selector}${problem.property ? ` (${problem.property}${problem.rule ? `, set by ${problem.rule}` : ""})` : ""}: ${problem.reason}`,
         });
-      if (compiled.problems.length === 0 && JSON.stringify(compiled.template) !== JSON.stringify(raw))
+      if (compiled.problems.length === 0 && !sameTemplate(compiled.template, raw))
         failures.push({
           check: "template-compiled",
           path: TEMPLATE_FILE,

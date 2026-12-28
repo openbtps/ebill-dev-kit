@@ -1,14 +1,16 @@
 // The compiler on real designs, in a real browser: each fixture is a design a developer could write, in plain HTML and
 // CSS with the sample's values typed in, and what it must compile to (or the pointed error it must give).
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { after, before, describe, test } from "node:test";
 import type { Browser } from "playwright-core";
 import { openBrowser } from "./browser.ts";
 import type { Compiled } from "./compile.ts";
-import { compileProject } from "./project.ts";
+import { initApp } from "../init.ts";
+import { compileProject, type Rendering } from "./project.ts";
 import { walk, type Node, type Template } from "./schema.ts";
 import { validateTemplateFormat } from "./validate.ts";
 
@@ -214,5 +216,27 @@ describe("the compiler", () => {
     assert.ok(bodySlot?.styles?.paragraph && bodySlot.styles.heading);
     assert.equal(compiled.template.theme.styles[bodySlot.styles.paragraph]?.face, "source-serif-4-400");
     assert.deepEqual(validateTemplateFormat(compiled.template), []);
+  });
+
+  test("the JSON is the same on every machine: another pixel density and other text rendering compile to the same template", async () => {
+    // Text drawn differently (no kerning or ligatures, tabular digits, other hinting) and at twice the density, as another
+    // operating system or browser would: nothing the compiler writes may come from what the browser measured.
+    const other: Rendering = {
+      deviceScaleFactor: 2,
+      css: '* { font-kerning: none !important; font-feature-settings: "kern" 0, "liga" 0 !important; font-variant-numeric: tabular-nums !important; text-rendering: optimizeSpeed !important; -webkit-font-smoothing: none !important; }',
+    };
+    const starter = await initApp(join(root, "same-starter"), { template: true });
+    const example = fileURLToPath(new URL("../../../../examples/tide-template/", import.meta.url));
+    for (const dir of [starter.dir, example]) {
+      const plain = await compileProject(dir, { browser });
+      const varied = await compileProject(dir, { browser, rendering: other });
+      assert.deepEqual(plain.problems, []);
+      assert.equal(JSON.stringify(varied.template), JSON.stringify(plain.template), dir);
+      assert.equal(
+        JSON.stringify(plain.template),
+        JSON.stringify(JSON.parse(await readFile(join(dir, "template.json"), "utf8"))),
+        `${dir}: template.json is its design compiled`,
+      );
+    }
   });
 });
