@@ -26,6 +26,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @ebilladdress/cli exec playwright-core install --with-deps chromium
       - run: pnpm check
       - name: Pack, check and prove the tarballs
         run: scripts/release-pack.sh --version "${GITHUB_REF_NAME#v}" release

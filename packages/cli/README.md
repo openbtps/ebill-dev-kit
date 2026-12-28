@@ -7,25 +7,30 @@ npm install --global @ebilladdress/cli
 ebill app init my-app
 ```
 
-Requires Node.js 22.12 or later.
+Requires Node.js 22.12 or later. `compile`, `preview` and `validate` of a template read its design in a browser on your computer
+(Google Chrome or Microsoft Edge, or the Chromium `npx playwright-core install chromium` fetches once). See
+[Building a template](https://github.com/openbtps/ebill-dev-kit/blob/main/docs/docs/build/template-format.md).
 
 ## Commands
 
-| Command                                    | What it does                                                                                                                                         |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ebill app init [dir] [--handle <handle>]` | Writes `ebill.app.toml`, `listing.toml`, `server.ts` and `README.md`. Never overwrites a file.                                                       |
-| `ebill app init [dir] --template`          | A template app: writes `ebill.app.toml`, `listing.toml`, `template.json` and `README.md`                                                             |
-| `... --template --format 2 --kind payslip` | Format 2 (BTPS 1.2): `--format 1\|2` (invoice and receipt, default 1) and `--kind invoice\|payslip\|letter`; a payslip's and a letter's are format 2 |
-| `ebill app validate [dir] [--json]`        | Checks the app's files (and a template app's `template.json`) and lists every problem                                                                |
-| `ebill login`                              | Signs in as your organisation: an owner or admin approves the code it shows in eBill                                                                 |
-| `ebill logout`                             | Forgets the sign-in kept on this computer                                                                                                            |
-| `ebill app deploy [--version <x.y.z>]`     | Checks your files locally, then pushes the version in `ebill.app.toml` through eBill's checks and to review                                          |
-| `ebill app versions`                       | Lists the app's versions and where review has them                                                                                                   |
-| `ebill app release <x.y.z>`                | Releases a version eBill approved                                                                                                                    |
-| `ebill app rollback <x.y.z>`               | Releases again a version that was released before                                                                                                    |
-| `ebill app status`                         | Shows the live version and what waits for review                                                                                                     |
-| `ebill app dev [--port <port>]`            | Installs the folder's app, checked but not reviewed, in your developer account, and signs its server in                                              |
-| `ebill --version`, `ebill help [command]`  |                                                                                                                                                      |
+| Command                                      | What it does                                                                                                                                                  |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ebill app init [dir] [--handle <handle>]`   | Writes `ebill.app.toml`, `listing.toml`, `server.ts` and `README.md`. Never overwrites a file.                                                                |
+| `ebill app init [dir] --template`            | A template in the template format: a starter design in `design/` (plain HTML and CSS, eBill's fonts) and the `template.json` it compiles to                   |
+| `... --template --format 2 --kind payslip`   | An early format (removed before launch): `--format 1\|2` and `--kind invoice\|payslip\|letter`                                                                |
+| `ebill app samples [kind] [--sample <name>]` | Lists a sample document's values, to type into a template's design                                                                                            |
+| `ebill app compile [dir]`                    | Compiles `design/` into `template.json`, the only file of a template that is pushed; says what cannot be carried, at your element and CSS rule                |
+| `ebill app preview [dir]`                    | Writes `.ebill-preview/index.html`: your design beside the compiled template, for every sample and stress document                                            |
+| `ebill app validate [dir] [--json]`          | Checks the app's files (and a template app's `template.json`; in the template format, its design and the stress checks, in a browser) and lists every problem |
+| `ebill login`                                | Signs in as your organisation: an owner or admin approves the code it shows in eBill                                                                          |
+| `ebill logout`                               | Forgets the sign-in kept on this computer                                                                                                                     |
+| `ebill app deploy [--version <x.y.z>]`       | Checks your files locally, then pushes the version in `ebill.app.toml` through eBill's checks and to review                                                   |
+| `ebill app versions`                         | Lists the app's versions and where review has them                                                                                                            |
+| `ebill app release <x.y.z>`                  | Releases a version eBill approved                                                                                                                             |
+| `ebill app rollback <x.y.z>`                 | Releases again a version that was released before                                                                                                             |
+| `ebill app status`                           | Shows the live version and what waits for review                                                                                                              |
+| `ebill app dev [--port <port>]`              | Installs the folder's app, checked but not reviewed, in your developer account, and signs its server in                                                       |
+| `ebill --version`, `ebill help [command]`    |                                                                                                                                                               |
 
 The app commands take `--dir <dir>` (default: the current folder) and find the app by the `client_id` in its `ebill.app.toml`, among your
 organisation's apps. `deploy --version` is a safety check: it refuses unless the file says the same version.

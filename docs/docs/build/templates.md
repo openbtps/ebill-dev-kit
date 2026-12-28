@@ -2,7 +2,13 @@
 title: Templates
 ---
 
-# Templates
+# Templates (early formats)
+
+:::warning Being replaced
+This page describes the early formats 1 and 2, which are removed before launch. New templates are made in
+**the template format**: plain HTML and CSS, compiled by the kit. See [Building a template](./template-format.md).
+`ebill app init --template` now starts one in the template format; `--format 1|2` or `--kind` still start an early one.
+:::
 
 A template app is three files: `ebill.app.toml` with `kind = "template"`, `listing.toml`, and `template.json`, the layout.
 

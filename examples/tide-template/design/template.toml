@@ -1,0 +1,7 @@
+size = "a4"
+
+[colours.primary]
+label = "Rail and headings"
+
+[colours.secondary]
+label = "Highlight"
