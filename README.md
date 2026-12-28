@@ -12,6 +12,8 @@ Tools for building apps and templates for the eBillAddress Marketplace.
 Two finished examples, checked in CI like the packages:
 
 - [`examples/hello-invoice`](examples/hello-invoice): an integration that hears when an invoice arrives and reads it, end to end in your developer account.
+- [`examples/tide-template`](examples/tide-template): the worked example of the template format: an invoice, a receipt and a letter
+  designed in plain HTML and CSS, and the `template.json` they compile to.
 - [`examples/harbour-template`](examples/harbour-template): a template for invoices and receipts (format 1).
 - [`examples/format-2-templates`](examples/format-2-templates): a payslip template and a letter template (format 2, BTPS 1.2).
 
@@ -37,7 +39,8 @@ pnpm check      # typecheck, lint, prettier --check, tests
 pnpm build
 ```
 
-Tests use `node:test` and run straight from the TypeScript sources.
+Tests use `node:test` and run straight from the TypeScript sources. The template compiler's tests drive a real browser: Google
+Chrome, or the Chromium `pnpm --filter @ebilladdress/cli exec playwright-core install chromium` fetches.
 
 The developer documentation (developers.ebilladdress.com) is in [`docs/`](docs). `pnpm --filter @ebilladdress/docs start` serves it locally.
 Its reference pages are generated from the code each build, and `pnpm build` fails on a broken link.

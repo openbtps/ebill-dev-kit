@@ -1,0 +1,20 @@
+# tide-template: the worked example of the template format. Designed in design/ (plain HTML and CSS), compiled
+# into template.json by `ebill app compile`; only template.json is pushed. Check it with `ebill app validate`.
+
+[app]
+# Issued when you register the app in the developer portal. Replace this placeholder with yours.
+client_id = "app_000000000000000000000000"
+handle = "tide-template"
+kind = "template"
+version = "1.0.0"
+
+[auth]
+# A template is never installed, so nothing is sent here; the section is required of every app.
+redirect_urls = ["https://example.com/auth/callback"]
+
+[access]
+# A template asks for nothing: eBill draws it from the document the reader already has.
+scopes = []
+
+[pricing]
+model = "free"

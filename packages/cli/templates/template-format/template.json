@@ -1,0 +1,1005 @@
+{
+  "format": 1,
+  "theme": {
+    "colours": {
+      "primary": {
+        "value": "#0f4c81",
+        "editable": true,
+        "label": "Main brand colour"
+      },
+      "secondary": {
+        "value": "#e8a33d",
+        "editable": true,
+        "label": "Accent"
+      },
+      "ink": "#1b2330",
+      "muted": "#5b6676",
+      "line": "#d9dee5",
+      "paper": "#ffffff",
+      "wash": "#f4f6f9"
+    },
+    "faces": {
+      "source-serif-4-700": "source-serif-4/700",
+      "geist-mono-400": "geist-mono/400",
+      "geist-600": "geist/600",
+      "geist-400": "geist/400",
+      "geist-700": "geist/700",
+      "geist-mono-700": "geist-mono/700"
+    },
+    "styles": {
+      "text-1": {
+        "face": "source-serif-4-700",
+        "size": 30,
+        "colour": "paper",
+        "lineHeight": 36
+      },
+      "text-2": {
+        "face": "geist-mono-400",
+        "size": 13,
+        "colour": "paper",
+        "lineHeight": 18
+      },
+      "text-3": {
+        "face": "geist-600",
+        "size": 10,
+        "colour": "muted",
+        "lineHeight": 14,
+        "letterSpacing": 0.8,
+        "case": "upper"
+      },
+      "text-4": {
+        "face": "geist-600",
+        "size": 14,
+        "colour": "ink",
+        "lineHeight": 18
+      },
+      "text-5": {
+        "face": "geist-400",
+        "size": 12,
+        "colour": "ink",
+        "lineHeight": 18
+      },
+      "text-6": {
+        "face": "geist-mono-400",
+        "size": 12,
+        "colour": "ink",
+        "lineHeight": 18
+      },
+      "text-7": {
+        "face": "geist-600",
+        "size": 10,
+        "colour": "muted",
+        "lineHeight": 18,
+        "case": "upper"
+      },
+      "text-8": {
+        "face": "geist-700",
+        "size": 16,
+        "colour": "ink",
+        "lineHeight": 18
+      },
+      "text-9": {
+        "face": "geist-mono-700",
+        "size": 16,
+        "colour": "ink",
+        "lineHeight": 18
+      },
+      "text-10": {
+        "face": "geist-400",
+        "size": 10,
+        "colour": "muted",
+        "lineHeight": 15
+      },
+      "text-11": {
+        "face": "geist-400",
+        "size": 10,
+        "colour": "muted",
+        "lineHeight": 18
+      }
+    }
+  },
+  "words": {
+    "tax-invoice": "Tax invoice",
+    "from": "From",
+    "billed-to": "Billed to",
+    "issued": "Issued",
+    "due": "Due",
+    "order": "Order",
+    "description": "Description",
+    "qty": "Qty",
+    "price": "Price",
+    "discount": "Discount",
+    "tax": "Tax",
+    "amount": "Amount",
+    "subtotal": "Subtotal",
+    "total": "Total",
+    "notes": "Notes",
+    "page-page-of-pages": "Page {page} of {pages}"
+  },
+  "layouts": {
+    "invoice": {
+      "type": "frame",
+      "layout": "stack",
+      "children": [
+        {
+          "type": "frame",
+          "layout": "grid",
+          "children": [
+            {
+              "type": "frame",
+              "layout": "stack",
+              "children": [
+                {
+                  "type": "text",
+                  "words": "tax-invoice",
+                  "style": "text-1"
+                },
+                {
+                  "type": "field",
+                  "fact": "invoice.number",
+                  "style": "text-2"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "layout": "stack",
+              "direction": "row",
+              "justify": "end",
+              "children": [
+                {
+                  "type": "slot",
+                  "slot": "logo",
+                  "width": 160,
+                  "height": 48
+                }
+              ]
+            }
+          ],
+          "padding": [
+            24,
+            28,
+            24,
+            28
+          ],
+          "fill": {
+            "linear": {
+              "angle": 90,
+              "stops": [
+                {
+                  "colour": "primary"
+                },
+                {
+                  "colour": "#1a6bb0"
+                }
+              ]
+            }
+          },
+          "radius": [
+            12,
+            12,
+            12,
+            12
+          ],
+          "columns": [
+            "2fr",
+            "1fr"
+          ],
+          "align": "center"
+        },
+        {
+          "type": "frame",
+          "layout": "stack",
+          "height": 28,
+          "children": []
+        },
+        {
+          "type": "frame",
+          "layout": "grid",
+          "children": [
+            {
+              "type": "frame",
+              "layout": "stack",
+              "children": [
+                {
+                  "type": "text",
+                  "words": "from",
+                  "style": "text-3"
+                },
+                {
+                  "type": "field",
+                  "fact": "sender.name",
+                  "style": "text-4"
+                },
+                {
+                  "type": "field",
+                  "fact": "sender.address",
+                  "style": "text-5",
+                  "when": [
+                    "has:sender.address"
+                  ]
+                },
+                {
+                  "type": "field",
+                  "fact": "sender.email",
+                  "style": "text-5",
+                  "when": [
+                    "has:sender.email"
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "layout": "stack",
+                  "children": [
+                    {
+                      "type": "repeat",
+                      "list": "identifiers",
+                      "row": {
+                        "type": "frame",
+                        "layout": "stack",
+                        "direction": "row",
+                        "wrap": true,
+                        "align": "baseline",
+                        "gap": 3.36,
+                        "children": [
+                          {
+                            "type": "field",
+                            "fact": "identifiers.label",
+                            "style": "text-5"
+                          },
+                          {
+                            "type": "field",
+                            "fact": "identifiers.value",
+                            "style": "text-5"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "direction": "column",
+                  "gap": 2
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "layout": "stack",
+              "children": [
+                {
+                  "type": "text",
+                  "words": "billed-to",
+                  "style": "text-3"
+                },
+                {
+                  "type": "field",
+                  "fact": "recipient.name",
+                  "style": "text-4"
+                },
+                {
+                  "type": "field",
+                  "fact": "recipient.address",
+                  "style": "text-5",
+                  "when": [
+                    "has:recipient.address"
+                  ]
+                },
+                {
+                  "type": "field",
+                  "fact": "recipient.ebillAddress",
+                  "style": "text-5",
+                  "when": [
+                    "has:recipient.ebillAddress"
+                  ]
+                }
+              ]
+            }
+          ],
+          "columns": [
+            "1fr",
+            "1fr"
+          ],
+          "gap": 24
+        },
+        {
+          "type": "frame",
+          "layout": "stack",
+          "height": 24,
+          "children": []
+        },
+        {
+          "type": "frame",
+          "layout": "stack",
+          "children": [
+            {
+              "type": "frame",
+              "layout": "stack",
+              "children": [
+                {
+                  "type": "text",
+                  "words": "issued",
+                  "style": "text-3"
+                },
+                {
+                  "type": "field",
+                  "fact": "invoice.issued",
+                  "style": "text-5",
+                  "format": {
+                    "date": "d MMM yyyy"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "layout": "stack",
+              "children": [
+                {
+                  "type": "text",
+                  "words": "due",
+                  "style": "text-3"
+                },
+                {
+                  "type": "field",
+                  "fact": "invoice.due",
+                  "style": "text-5",
+                  "format": {
+                    "date": "d MMM yyyy"
+                  }
+                }
+              ],
+              "when": [
+                "has:invoice.due"
+              ]
+            },
+            {
+              "type": "frame",
+              "layout": "stack",
+              "children": [
+                {
+                  "type": "text",
+                  "words": "order",
+                  "style": "text-3"
+                },
+                {
+                  "type": "field",
+                  "fact": "invoice.purchaseOrder",
+                  "style": "text-5"
+                }
+              ],
+              "when": [
+                "has:invoice.purchaseOrder"
+              ]
+            }
+          ],
+          "padding": [
+            12,
+            0,
+            12,
+            0
+          ],
+          "border": {
+            "top": {
+              "width": 1,
+              "style": "solid",
+              "colour": "line"
+            },
+            "bottom": {
+              "width": 1,
+              "style": "solid",
+              "colour": "line"
+            }
+          },
+          "direction": "row",
+          "gap": 32
+        },
+        {
+          "type": "frame",
+          "layout": "stack",
+          "height": 24,
+          "children": []
+        },
+        {
+          "type": "frame",
+          "layout": "stack",
+          "children": [
+            {
+              "type": "frame",
+              "layout": "stack",
+              "children": [
+                {
+                  "type": "repeat",
+                  "list": "lines",
+                  "row": {
+                    "type": "frame",
+                    "layout": "grid",
+                    "children": [
+                      {
+                        "type": "frame",
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "type": "field",
+                            "fact": "lines.description",
+                            "style": "text-5"
+                          }
+                        ],
+                        "padding": [
+                          8,
+                          8,
+                          8,
+                          8
+                        ],
+                        "border": {
+                          "bottom": {
+                            "width": 1,
+                            "style": "solid",
+                            "colour": "line"
+                          }
+                        }
+                      },
+                      {
+                        "type": "frame",
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "type": "field",
+                            "fact": "lines.quantity",
+                            "style": "text-6",
+                            "align": "end"
+                          }
+                        ],
+                        "padding": [
+                          8,
+                          8,
+                          8,
+                          8
+                        ],
+                        "border": {
+                          "bottom": {
+                            "width": 1,
+                            "style": "solid",
+                            "colour": "line"
+                          }
+                        }
+                      },
+                      {
+                        "type": "frame",
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "type": "field",
+                            "fact": "lines.unitPrice",
+                            "style": "text-6",
+                            "format": {
+                              "money": {
+                                "group": ",",
+                                "decimal": "."
+                              }
+                            },
+                            "align": "end"
+                          }
+                        ],
+                        "padding": [
+                          8,
+                          8,
+                          8,
+                          8
+                        ],
+                        "border": {
+                          "bottom": {
+                            "width": 1,
+                            "style": "solid",
+                            "colour": "line"
+                          }
+                        }
+                      },
+                      {
+                        "type": "frame",
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "type": "field",
+                            "fact": "lines.discount",
+                            "style": "text-6",
+                            "format": {
+                              "money": {
+                                "group": ",",
+                                "decimal": "."
+                              }
+                            },
+                            "align": "end"
+                          }
+                        ],
+                        "padding": [
+                          8,
+                          8,
+                          8,
+                          8
+                        ],
+                        "border": {
+                          "bottom": {
+                            "width": 1,
+                            "style": "solid",
+                            "colour": "line"
+                          }
+                        },
+                        "when": [
+                          "lines:discounted"
+                        ]
+                      },
+                      {
+                        "type": "frame",
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "type": "field",
+                            "fact": "lines.taxRate",
+                            "style": "text-6",
+                            "format": {
+                              "percent": {
+                                "decimals": 0,
+                                "decimal": "."
+                              }
+                            },
+                            "align": "end"
+                          }
+                        ],
+                        "padding": [
+                          8,
+                          8,
+                          8,
+                          8
+                        ],
+                        "border": {
+                          "bottom": {
+                            "width": 1,
+                            "style": "solid",
+                            "colour": "line"
+                          }
+                        }
+                      },
+                      {
+                        "type": "frame",
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "type": "field",
+                            "fact": "lines.amount",
+                            "style": "text-6",
+                            "format": {
+                              "money": {
+                                "group": ",",
+                                "decimal": "."
+                              }
+                            },
+                            "align": "end"
+                          }
+                        ],
+                        "padding": [
+                          8,
+                          8,
+                          8,
+                          8
+                        ],
+                        "border": {
+                          "bottom": {
+                            "width": 1,
+                            "style": "solid",
+                            "colour": "line"
+                          }
+                        }
+                      }
+                    ],
+                    "columns": [
+                      "1fr",
+                      "48px",
+                      "136px",
+                      "88px",
+                      "52px",
+                      "136px"
+                    ],
+                    "align": "stretch"
+                  },
+                  "header": {
+                    "type": "frame",
+                    "layout": "grid",
+                    "children": [
+                      {
+                        "type": "frame",
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "type": "text",
+                            "words": "description",
+                            "style": "text-7"
+                          }
+                        ],
+                        "padding": [
+                          8,
+                          8,
+                          8,
+                          8
+                        ],
+                        "border": {
+                          "bottom": {
+                            "width": 2,
+                            "style": "solid",
+                            "colour": "primary"
+                          }
+                        }
+                      },
+                      {
+                        "type": "frame",
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "type": "text",
+                            "words": "qty",
+                            "style": "text-7",
+                            "align": "end"
+                          }
+                        ],
+                        "padding": [
+                          8,
+                          8,
+                          8,
+                          8
+                        ],
+                        "border": {
+                          "bottom": {
+                            "width": 2,
+                            "style": "solid",
+                            "colour": "primary"
+                          }
+                        }
+                      },
+                      {
+                        "type": "frame",
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "type": "text",
+                            "words": "price",
+                            "style": "text-7",
+                            "align": "end"
+                          }
+                        ],
+                        "padding": [
+                          8,
+                          8,
+                          8,
+                          8
+                        ],
+                        "border": {
+                          "bottom": {
+                            "width": 2,
+                            "style": "solid",
+                            "colour": "primary"
+                          }
+                        }
+                      },
+                      {
+                        "type": "frame",
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "type": "text",
+                            "words": "discount",
+                            "style": "text-7",
+                            "align": "end"
+                          }
+                        ],
+                        "padding": [
+                          8,
+                          8,
+                          8,
+                          8
+                        ],
+                        "border": {
+                          "bottom": {
+                            "width": 2,
+                            "style": "solid",
+                            "colour": "primary"
+                          }
+                        },
+                        "when": [
+                          "lines:discounted"
+                        ]
+                      },
+                      {
+                        "type": "frame",
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "type": "text",
+                            "words": "tax",
+                            "style": "text-7",
+                            "align": "end"
+                          }
+                        ],
+                        "padding": [
+                          8,
+                          8,
+                          8,
+                          8
+                        ],
+                        "border": {
+                          "bottom": {
+                            "width": 2,
+                            "style": "solid",
+                            "colour": "primary"
+                          }
+                        }
+                      },
+                      {
+                        "type": "frame",
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "type": "text",
+                            "words": "amount",
+                            "style": "text-7",
+                            "align": "end"
+                          }
+                        ],
+                        "padding": [
+                          8,
+                          8,
+                          8,
+                          8
+                        ],
+                        "border": {
+                          "bottom": {
+                            "width": 2,
+                            "style": "solid",
+                            "colour": "primary"
+                          }
+                        }
+                      }
+                    ],
+                    "columns": [
+                      "1fr",
+                      "48px",
+                      "136px",
+                      "88px",
+                      "52px",
+                      "136px"
+                    ],
+                    "align": "stretch"
+                  },
+                  "stripes": "wash"
+                }
+              ]
+            }
+          ],
+          "width": "100%"
+        },
+        {
+          "type": "frame",
+          "layout": "stack",
+          "height": 20,
+          "children": []
+        },
+        {
+          "type": "frame",
+          "layout": "stack",
+          "children": [
+            {
+              "type": "frame",
+              "layout": "stack",
+              "children": [
+                {
+                  "type": "text",
+                  "words": "subtotal",
+                  "style": "text-5"
+                },
+                {
+                  "type": "field",
+                  "fact": "invoice.subtotal",
+                  "style": "text-6",
+                  "format": {
+                    "money": {
+                      "group": ",",
+                      "decimal": "."
+                    }
+                  },
+                  "align": "end"
+                }
+              ],
+              "direction": "row",
+              "justify": "space-between",
+              "when": [
+                "has:invoice.subtotal"
+              ]
+            },
+            {
+              "type": "frame",
+              "layout": "stack",
+              "children": [
+                {
+                  "type": "text",
+                  "words": "discount",
+                  "style": "text-5"
+                },
+                {
+                  "type": "field",
+                  "fact": "invoice.discount",
+                  "style": "text-6",
+                  "format": {
+                    "money": {
+                      "group": ",",
+                      "decimal": "."
+                    }
+                  },
+                  "align": "end"
+                }
+              ],
+              "direction": "row",
+              "justify": "space-between",
+              "when": [
+                "invoice:discounted"
+              ]
+            },
+            {
+              "type": "frame",
+              "layout": "stack",
+              "children": [
+                {
+                  "type": "text",
+                  "words": "tax",
+                  "style": "text-5"
+                },
+                {
+                  "type": "field",
+                  "fact": "invoice.tax",
+                  "style": "text-6",
+                  "format": {
+                    "money": {
+                      "group": ",",
+                      "decimal": "."
+                    }
+                  },
+                  "align": "end"
+                }
+              ],
+              "direction": "row",
+              "justify": "space-between",
+              "when": [
+                "has:invoice.tax"
+              ]
+            },
+            {
+              "type": "frame",
+              "layout": "stack",
+              "children": [
+                {
+                  "type": "text",
+                  "words": "total",
+                  "style": "text-8"
+                },
+                {
+                  "type": "field",
+                  "fact": "invoice.total",
+                  "style": "text-9",
+                  "format": {
+                    "money": {
+                      "group": ",",
+                      "decimal": ".",
+                      "prefix": "$"
+                    }
+                  },
+                  "align": "end"
+                }
+              ],
+              "padding": [
+                10,
+                12,
+                10,
+                12
+              ],
+              "fill": "secondary",
+              "radius": [
+                8,
+                8,
+                8,
+                8
+              ],
+              "direction": "row",
+              "justify": "space-between"
+            }
+          ],
+          "direction": "column",
+          "gap": 6,
+          "width": 260,
+          "alignSelf": "end"
+        },
+        {
+          "type": "frame",
+          "layout": "stack",
+          "height": 28,
+          "children": []
+        },
+        {
+          "type": "frame",
+          "layout": "stack",
+          "children": [
+            {
+              "type": "text",
+              "words": "notes",
+              "style": "text-3"
+            },
+            {
+              "type": "field",
+              "fact": "invoice.notes",
+              "style": "text-5"
+            }
+          ],
+          "padding": [
+            0,
+            0,
+            0,
+            12
+          ],
+          "border": {
+            "left": {
+              "width": 3,
+              "style": "solid",
+              "colour": "secondary"
+            }
+          },
+          "when": [
+            "has:invoice.notes"
+          ]
+        },
+        {
+          "type": "frame",
+          "layout": "stack",
+          "height": 16,
+          "children": []
+        },
+        {
+          "type": "field",
+          "fact": "invoice.terms",
+          "style": "text-10",
+          "when": [
+            "has:invoice.terms"
+          ]
+        }
+      ]
+    }
+  },
+  "page": {
+    "size": "a4",
+    "margins": [
+      40,
+      48,
+      64,
+      48
+    ],
+    "fill": "paper",
+    "footer": {
+      "type": "frame",
+      "layout": "stack",
+      "children": [
+        {
+          "type": "field",
+          "fact": "sender.name",
+          "style": "text-11"
+        },
+        {
+          "type": "text",
+          "words": "page-page-of-pages",
+          "style": "text-11"
+        }
+      ],
+      "padding": [
+        16,
+        48,
+        16,
+        48
+      ],
+      "direction": "row",
+      "justify": "space-between"
+    }
+  }
+}

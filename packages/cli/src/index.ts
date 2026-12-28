@@ -14,3 +14,10 @@ export {
   validateListing,
   type Failure,
 } from "./manifest.ts";
+export { browserChecks } from "./template-format/app.ts";
+export { compileDesigns, type Compiled, type DesignConfig } from "./template-format/compile.ts";
+export { KINDS, REQUIRED_FACTS, type Kind } from "./template-format/facts.ts";
+export { compileProject, readDesign } from "./template-format/project.ts";
+export { samplesOf, fullSample, type Sample, type SampleDocument } from "./template-format/samples.ts";
+export { templateSchema, type Template } from "./template-format/schema.ts";
+export { validateTemplateFormat } from "./template-format/validate.ts";

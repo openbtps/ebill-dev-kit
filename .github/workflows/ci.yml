@@ -29,6 +29,8 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The template compiler's tests read designs in a real browser: Playwright's Chromium, fetched here.
+      - run: pnpm --filter @ebilladdress/cli exec playwright-core install --with-deps chromium
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check

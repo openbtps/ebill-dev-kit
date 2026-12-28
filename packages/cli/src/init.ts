@@ -1,10 +1,11 @@
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 import { APP_FILE, LISTING_FILE } from "./manifest.ts";
+import { TEMPLATE_FORMAT_FILES, writeStarter } from "./template-format/init.ts";
 import { TEMPLATE_FILE, TEMPLATE_FORMATS } from "./template.ts";
 
 export const INIT_FILES = [APP_FILE, LISTING_FILE, "server.ts", "README.md"] as const;
-/** A template app's: no server, and its template.json. */
+/** A template app's in an early format: no server, and its template.json. */
 export const TEMPLATE_INIT_FILES = [APP_FILE, LISTING_FILE, TEMPLATE_FILE, "README.md"] as const;
 
 const TEMPLATES = new URL("../templates/", import.meta.url);
@@ -58,11 +59,14 @@ async function exists(path: string): Promise<boolean> {
 
 export interface InitOptions {
   handle?: string;
-  /** A template app: a starter template.json in place of the server. */
+  /**
+   * A template app: in the template format, a starter design (design/) and the template.json it compiles to. With
+   * `format` or `kind`, an early format's template.json instead (formats 1 and 2, removed before launch).
+   */
   template?: boolean;
-  /** A template's format: 1 (the default for an invoice's) or 2 (BTPS 1.2; the only one for a payslip's or a letter's). */
+  /** An early format: 1 (the default for an invoice's) or 2 (BTPS 1.2; the only one for a payslip's or a letter's). */
   format?: number;
-  /** What the template draws: an invoice (and receipt, the default), a payslip, or a letter (and agreement). */
+  /** An early format's kind: an invoice (and receipt, the default), a payslip, or a letter (and agreement). */
   kind?: string;
 }
 
@@ -86,7 +90,12 @@ export async function initApp(dir: string, options: InitOptions = {}): Promise<{
   if (!HANDLE.test(handle)) throw new TypeError(`"${handle}" is not a valid handle: use 3 to 50 lowercase letters, digits or hyphens.`);
 
   const starter = starterOf(options);
-  const files: readonly string[] = options.template === true ? TEMPLATE_INIT_FILES : INIT_FILES;
+  const templateFormat = options.template === true && options.format === undefined && options.kind === undefined;
+  const files: readonly string[] = templateFormat
+    ? [APP_FILE, LISTING_FILE, ...TEMPLATE_FORMAT_FILES]
+    : options.template === true
+      ? TEMPLATE_INIT_FILES
+      : INIT_FILES;
   const existing: string[] = [];
   for (const file of files) if (await exists(join(target, file))) existing.push(file);
   if (existing.length > 0) throw new InitConflictError(existing);
@@ -97,6 +106,18 @@ export async function initApp(dir: string, options: InitOptions = {}): Promise<{
     name: displayName(handle),
     kind: options.template === true ? "template" : "integration",
   };
+  if (templateFormat) {
+    for (const file of [APP_FILE, LISTING_FILE]) {
+      const template = await readFile(new URL(file === APP_FILE ? TEMPLATE_APP_FILE : file, TEMPLATES), "utf8");
+      await writeFile(
+        join(target, file),
+        template.replace(/\{\{(\w+)\}\}/g, (match, key: string) => values[key] ?? match),
+        { flag: "wx" },
+      );
+    }
+    await writeStarter(target, values);
+    return { dir: target, files: [...files] };
+  }
   for (const file of files) {
     // A template's manifest asks for nothing (template.ebill.app.toml); an integration's starts with an example of each.
     // A template's template.json is the starter of its kind (templates/template.<kind>.json).

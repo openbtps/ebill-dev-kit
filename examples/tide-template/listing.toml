@@ -1,0 +1,22 @@
+# listing.toml: tide-template's page in the eBillAddress Marketplace. It is an example: list your own, not this one.
+
+name = "Tide"
+tagline = "A rail of colour down the page, for invoices, receipts and letters"
+category = "documents"
+keywords = ["invoice", "receipt", "letter", "template", "example"]
+description = """
+The worked example of the template format. A full-height rail in your brand colour, a serif title, and a striped
+table of lines. Payslips and agreements are drawn with eBill's default layout in the same colours and fonts.
+
+It changes only how your documents look: never an amount, who is paid, or how.
+"""
+release_notes = "First release."
+
+icon_url = "https://example.com/icon.png"
+cover_url = "https://example.com/cover.png"
+screenshot_urls = []
+
+support_url = "https://example.com/support"
+privacy_policy_url = "https://example.com/privacy"
+terms_url = "https://example.com/terms"
+developer_name = "eBillAddress examples"

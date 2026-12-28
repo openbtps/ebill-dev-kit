@@ -59,7 +59,7 @@ test("contrast is WCAG's", () => {
 test("init --template makes a template app that validates, and a template.json beside an integration is told", async () => {
   const dir = await mkdtemp(join(tmpdir(), "ebill-template-"));
   try {
-    const made = await initApp(join(dir, "kauri"), { template: true });
+    const made = await initApp(join(dir, "kauri"), { template: true, format: 1 });
     assert.deepEqual(made.files, ["ebill.app.toml", "listing.toml", "template.json", "README.md"]);
     assert.deepEqual(await validateApp(made.dir), []);
     await rm(join(made.dir, TEMPLATE_FILE));
@@ -172,8 +172,12 @@ test("init --template --format 2 and --kind start a template of that kind that v
       assert.deepEqual(written.kinds, drawn);
       assert.deepEqual(await validateApp(made.dir), [], name);
     }
-    const first = await initApp(join(dir, "plain"), { template: true });
-    assert.equal((JSON.parse(await readFile(join(first.dir, TEMPLATE_FILE), "utf8")) as Doc).format, 1, "format 1 is still the default for an invoice's");
+    const first = await initApp(join(dir, "plain"), { template: true, kind: "invoice" });
+    assert.deepEqual(
+      (JSON.parse(await readFile(join(first.dir, TEMPLATE_FILE), "utf8")) as Doc).kinds,
+      ["invoice", "receipt"],
+      "format 1 is an early invoice's default",
+    );
     for (const options of [
       { template: true, kind: "payslip", format: 1 },
       { template: true, format: 3 },
