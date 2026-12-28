@@ -3,7 +3,11 @@ import { join } from "node:path";
 import { SCOPE_NAMES, SYNC_SCOPE, TOPIC_NAMES, WEBHOOK_API_VERSIONS, isScope, isTopic, requiredScope, syncKeyProblem } from "@ebilladdress/app-sdk";
 import { TomlError, parse as parseToml } from "smol-toml";
 import { z } from "zod";
+import { count, fail, https, httpsProblem, noDuplicates, text } from "./rules.ts";
+import { COMPONENT_TYPES, componentTypeReason, settingsFailures, settingsSchema } from "./settings.ts";
 import { TEMPLATE_FILE, validateTemplate } from "./template.ts";
+
+export { COMPONENT_TYPES };
 
 export const APP_FILE = "ebill.app.toml";
 export const LISTING_FILE = "listing.toml";
@@ -12,7 +16,6 @@ export const LISTING_FILE = "listing.toml";
 export const KNOWN_SCOPES = SCOPE_NAMES.filter((scope) => scope !== SYNC_SCOPE);
 export const KNOWN_TOPICS = TOPIC_NAMES;
 
-export const SETTING_TYPES = ["text", "number", "boolean", "select", "date", "email", "url"] as const;
 export const LISTING_CATEGORIES = ["billing", "accounting", "payments", "documents", "productivity", "communication", "other"] as const;
 
 /** Checks that need the network. eBill runs them when you deploy. */
@@ -27,119 +30,6 @@ export interface Failure {
 const CLIENT_ID = /^app_[a-z0-9]{24}$/;
 const HANDLE = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/;
 const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
-const SETTING_KEY = /^[a-z][a-z0-9_]{0,39}$/;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function fail(ctx: z.RefinementCtx, check: string, reason: string, path: PropertyKey[] = []): void {
-  ctx.addIssue({ code: "custom", message: reason, params: { check }, path });
-}
-
-function httpsProblem(value: string): string | undefined {
-  if (!URL.canParse(value)) return "must be a full URL starting with https://";
-  const url = new URL(value);
-  if (url.protocol !== "https:") return "must use https://";
-  if (url.username || url.password) return "must not contain a user name or password";
-  return undefined;
-}
-
-const segmenter = new Intl.Segmenter();
-
-function characters(value: string): number {
-  let count = 0;
-  for (const segment of segmenter.segment(value)) if (segment.segment) count++;
-  return count;
-}
-
-const text = (min: number, max: number) =>
-  z.string().superRefine((value, ctx) => {
-    if (characters(value.trim()) < min || characters(value) > max)
-      fail(ctx, "length", min === 0 ? `must be at most ${String(max)} characters` : `must be ${String(min)} to ${String(max)} characters`);
-  });
-
-const https = z.string().superRefine((value, ctx) => {
-  const problem = httpsProblem(value);
-  if (problem) fail(ctx, "https-url", problem);
-});
-
-const count = <T extends z.ZodType>(item: T, min: number, max: number) =>
-  z.array(item).superRefine((value, ctx) => {
-    if (value.length < min || value.length > max) {
-      fail(ctx, "count", min === 0 ? `must have at most ${String(max)} entries` : `must have ${String(min)} to ${String(max)} entries`);
-    }
-  });
-
-function noDuplicates(check: string) {
-  return (values: string[], ctx: z.RefinementCtx): void => {
-    values.forEach((value, index) => {
-      if (values.indexOf(value) !== index) fail(ctx, check, `"${value}" is listed more than once`, [index]);
-    });
-  };
-}
-
-const optionSchema = z.strictObject({ value: z.string().min(1), label: text(1, 60) });
-
-const fieldSchema = z
-  .strictObject({
-    key: z.string().superRefine((value, ctx) => {
-      if (!SETTING_KEY.test(value)) fail(ctx, "settings-key-format", "must start with a lowercase letter and use only a-z, 0-9 and _, up to 40 characters");
-    }),
-    type: z.enum(SETTING_TYPES),
-    label: text(1, 60),
-    help: text(0, 200).optional(),
-    required: z.boolean().optional(),
-    default: z.union([z.string(), z.number(), z.boolean()]).optional(),
-    min: z.number().optional(),
-    max: z.number().optional(),
-    options: z.array(optionSchema).optional(),
-  })
-  .superRefine((field, ctx) => {
-    if (field.type === "select") {
-      if (!field.options?.length) fail(ctx, "settings-options", "a select field needs at least one entry in options", ["options"]);
-      field.options?.forEach((option, index, all) => {
-        if (all.findIndex((other) => other.value === option.value) !== index) {
-          fail(ctx, "settings-options", `option value "${option.value}" is listed more than once`, ["options", index, "value"]);
-        }
-      });
-    } else if (field.options !== undefined) {
-      fail(ctx, "settings-options", "only select fields take options", ["options"]);
-    }
-    if (field.type !== "number" && (field.min !== undefined || field.max !== undefined)) {
-      fail(ctx, "settings-options", "min and max only apply to number fields", [field.min === undefined ? "max" : "min"]);
-    }
-    if (field.min !== undefined && field.max !== undefined && field.min > field.max) fail(ctx, "settings-options", "min must not be greater than max", ["min"]);
-    if (field.default !== undefined) {
-      const problem = defaultProblem(field);
-      if (problem) fail(ctx, "settings-default", problem, ["default"]);
-    }
-  });
-
-type Field = z.infer<typeof fieldSchema>;
-
-function defaultProblem(field: Field): string | undefined {
-  const value = field.default;
-  switch (field.type) {
-    case "number":
-      if (typeof value !== "number" || !Number.isFinite(value)) return "must be a number for a number field";
-      if (field.min !== undefined && value < field.min) return `must be at least min (${String(field.min)})`;
-      if (field.max !== undefined && value > field.max) return `must be at most max (${String(field.max)})`;
-      return undefined;
-    case "boolean":
-      return typeof value === "boolean" ? undefined : "must be true or false for a boolean field";
-    case "select":
-      return typeof value === "string" && field.options?.some((option) => option.value === value) ? undefined : "must be one of the option values";
-    case "date":
-      return typeof value === "string" && DATE.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`))
-        ? undefined
-        : 'must be a date written as a quoted string, "YYYY-MM-DD"';
-    case "email":
-      return typeof value === "string" && EMAIL.test(value) ? undefined : "must be an email address";
-    case "url":
-      return typeof value === "string" ? httpsProblem(value) : "must be an https URL";
-    case "text":
-      return typeof value === "string" ? undefined : "must be a string for a text field";
-  }
-}
 
 const appSchema = z.strictObject({
   app: z.strictObject({
@@ -191,11 +81,7 @@ const appSchema = z.strictObject({
         .superRefine(noDuplicates("topic-duplicate")),
     })
     .optional(),
-  settings: z
-    .strictObject({
-      sections: z.array(z.strictObject({ title: text(1, 60), fields: count(fieldSchema, 1, 50) })),
-    })
-    .optional(),
+  settings: settingsSchema.optional(),
   sync: z.strictObject({ browser: z.boolean(), public_key: z.string().optional() }).optional(),
   pricing: z.strictObject({ model: z.enum(["free", "one_time"]) }),
 });
@@ -243,6 +129,10 @@ function fromZod(file: string, error: z.ZodError): Failure[] {
         return { check: "unknown-key", path, reason: `unknown key${issue.keys.length > 1 ? "s" : ""}: ${issue.keys.join(", ")}` };
       case "invalid_value":
         return { check: "allowed-value", path, reason: `must be one of: ${issue.values.map(String).join(", ")}` };
+      // A settings component whose type is not one eBill draws (settings.ts).
+      case "invalid_union":
+        if (issue.discriminator === "type") return { check: "settings-component-type", path, reason: componentTypeReason(at(issue.input, "type")) };
+        return { check: "schema", path, reason: issue.message };
       default:
         return { check: "schema", path, reason: issue.message };
     }
@@ -281,22 +171,7 @@ function crossChecks(raw: unknown): Failure[] {
       }
     });
   }
-  const seen = new Map<string, string>();
-  const sections = at(raw, "settings", "sections");
-  if (Array.isArray(sections)) {
-    sections.forEach((section: unknown, s) => {
-      const fields = at(section, "fields");
-      if (!Array.isArray(fields)) return;
-      fields.forEach((field: unknown, f) => {
-        const key = at(field, "key");
-        if (typeof key !== "string") return;
-        const path = formatPath(APP_FILE, ["settings", "sections", s, "fields", f, "key"]);
-        const first = seen.get(key);
-        if (first) failures.push({ check: "settings-key-unique", path, reason: `"${key}" is already used at ${first}` });
-        else seen.set(key, path);
-      });
-    });
-  }
+  for (const failure of settingsFailures(raw)) failures.push({ ...failure, path: formatPath(APP_FILE, failure.path) });
   return failures;
 }
 

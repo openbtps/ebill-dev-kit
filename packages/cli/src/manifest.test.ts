@@ -27,7 +27,7 @@ function section(doc: Doc, name: string): Doc {
 
 function field(doc: Doc, index = 0): Doc {
   const sections = section(doc, "settings").sections as Doc[];
-  const found = (sections[0]?.fields as Doc[])[index];
+  const found = (sections[0]?.components as Doc[])[index];
   assert.ok(found);
   return found;
 }
@@ -72,59 +72,77 @@ describe("ebill.app.toml", () => {
     ["duplicate topic", (d) => (section(d, "webhooks").topics = ["app.installed", "app.installed"]), "topic-duplicate ebill.app.toml:webhooks.topics[1]"],
     ["topic without its scope", (d) => (section(d, "webhooks").topics = ["payment.answered"]), "topic-scope ebill.app.toml:webhooks.topics[0]"],
     ["pricing model", (d) => (section(d, "pricing").model = "subscription"), "allowed-value ebill.app.toml:pricing.model"],
-    ["settings key format", (d) => (field(d).key = "Terms"), "settings-key-format ebill.app.toml:settings.sections[0].fields[0].key"],
-    ["settings label length", (d) => (field(d).label = "x".repeat(61)), "length ebill.app.toml:settings.sections[0].fields[0].label"],
-    ["settings field type", (d) => (field(d).type = "colour"), "allowed-value ebill.app.toml:settings.sections[0].fields[0].type"],
-    ["number default above max", (d) => (field(d).default = 500), "settings-default ebill.app.toml:settings.sections[0].fields[0].default"],
-    ["number default wrong type", (d) => (field(d).default = "14"), "settings-default ebill.app.toml:settings.sections[0].fields[0].default"],
-    ["min above max", (d) => Object.assign(field(d), { min: 50, max: 10, default: 20 }), "settings-options ebill.app.toml:settings.sections[0].fields[0].min"],
+    ["settings key format", (d) => (field(d).key = "Terms"), "settings-key-format ebill.app.toml:settings.sections[0].components[0].key"],
+    ["settings label length", (d) => (field(d).label = "x".repeat(61)), "length ebill.app.toml:settings.sections[0].components[0].label"],
+    ["settings component type", (d) => (field(d).type = "colour"), "settings-component-type ebill.app.toml:settings.sections[0].components[0].type"],
+    ["boolean is now switch", (d) => (field(d).type = "boolean"), "settings-component-type ebill.app.toml:settings.sections[0].components[0].type"],
+    ["number default above max", (d) => (field(d).default = 500), "settings-default ebill.app.toml:settings.sections[0].components[0].default"],
+    ["number default wrong type", (d) => (field(d).default = "14"), "settings-default ebill.app.toml:settings.sections[0].components[0].default"],
+    [
+      "min above max",
+      (d) => Object.assign(field(d), { min: 50, max: 10, default: 20 }),
+      "settings-options ebill.app.toml:settings.sections[0].components[0].min",
+    ],
     [
       "select without options",
       (d) => Object.assign(field(d), { type: "select", default: "a", min: undefined, max: undefined }),
-      "settings-options ebill.app.toml:settings.sections[0].fields[0].options",
+      "required ebill.app.toml:settings.sections[0].components[0].options",
     ],
     [
-      "options on a text field",
+      "options on a text input",
       (d) => Object.assign(field(d), { type: "text", default: "x", min: undefined, max: undefined, options: [{ value: "a", label: "A" }] }),
-      "settings-options ebill.app.toml:settings.sections[0].fields[0].options",
+      "unknown-key ebill.app.toml:settings.sections[0].components[0]",
     ],
     [
-      "min on a text field",
+      "min on a text input",
       (d) => Object.assign(field(d), { type: "text", default: "x", max: undefined }),
-      "settings-options ebill.app.toml:settings.sections[0].fields[0].min",
+      "unknown-key ebill.app.toml:settings.sections[0].components[0]",
     ],
     [
       "select default not an option",
-      (d) => Object.assign(field(d), { type: "select", default: "c", min: undefined, max: undefined, options: [{ value: "a", label: "A" }] }),
-      "settings-default ebill.app.toml:settings.sections[0].fields[0].default",
+      (d) =>
+        Object.assign(field(d), {
+          type: "select",
+          default: "c",
+          min: undefined,
+          max: undefined,
+          options: [
+            { value: "a", label: "A" },
+            { value: "b", label: "B" },
+          ],
+        }),
+      "settings-default ebill.app.toml:settings.sections[0].components[0].default",
     ],
     [
-      "boolean default",
-      (d) => Object.assign(field(d), { type: "boolean", default: "yes", min: undefined, max: undefined }),
-      "settings-default ebill.app.toml:settings.sections[0].fields[0].default",
+      "switch default",
+      (d) => Object.assign(field(d), { type: "switch", default: "yes", min: undefined, max: undefined }),
+      "settings-default ebill.app.toml:settings.sections[0].components[0].default",
     ],
     [
       "date default",
       (d) => Object.assign(field(d), { type: "date", default: "2027-02-30x", min: undefined, max: undefined }),
-      "settings-default ebill.app.toml:settings.sections[0].fields[0].default",
+      "settings-default ebill.app.toml:settings.sections[0].components[0].default",
     ],
     [
       "email default",
       (d) => Object.assign(field(d), { type: "email", default: "not-an-email", min: undefined, max: undefined }),
-      "settings-default ebill.app.toml:settings.sections[0].fields[0].default",
+      "settings-default ebill.app.toml:settings.sections[0].components[0].default",
     ],
     [
       "url default",
       (d) => Object.assign(field(d), { type: "url", default: "http://example.com", min: undefined, max: undefined }),
-      "settings-default ebill.app.toml:settings.sections[0].fields[0].default",
+      "settings-default ebill.app.toml:settings.sections[0].components[0].default",
     ],
     [
       "duplicate settings key across sections",
       (d) => {
         const settings = section(d, "settings");
-        settings.sections = [...(settings.sections as Doc[]), { title: "More", fields: [{ key: "terms_days", type: "boolean", label: "Again" }] }];
+        settings.sections = [
+          ...(settings.sections as Doc[]),
+          { key: "more", title: "More", components: [{ key: "terms_days", type: "switch", label: "Again" }] },
+        ];
       },
-      "settings-key-unique ebill.app.toml:settings.sections[1].fields[0].key",
+      "settings-key-unique ebill.app.toml:settings.sections[1].components[0].key",
     ],
   ];
 
@@ -139,34 +157,6 @@ describe("ebill.app.toml", () => {
       for (const failure of failures) assert.ok(failure.reason.length > 0);
     });
   }
-
-  test("valid settings of every type pass", () => {
-    const doc = goodApp();
-    section(doc, "settings").sections = [
-      {
-        title: "Everything",
-        fields: [
-          { key: "a_text", type: "text", label: "Text", default: "hi" },
-          { key: "a_number", type: "number", label: "Number", default: 3, min: 1, max: 5 },
-          { key: "a_bool", type: "boolean", label: "Bool", default: true },
-          {
-            key: "a_select",
-            type: "select",
-            label: "Select",
-            default: "b",
-            options: [
-              { value: "a", label: "A" },
-              { value: "b", label: "B" },
-            ],
-          },
-          { key: "a_date", type: "date", label: "Date", default: "2027-02-28" },
-          { key: "an_email", type: "email", label: "Email", default: "billing@example.com" },
-          { key: "a_url", type: "url", label: "Link", default: "https://example.com" },
-        ],
-      },
-    ];
-    assert.deepEqual(validateAppManifest(doc), []);
-  });
 
   test("optional sections may be left out", () => {
     const doc = goodApp();

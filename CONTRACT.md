@@ -271,13 +271,27 @@ Ask for the fewest you need. The user sees these labels when approving the insta
 | `[auth] redirect_urls`             | 1 to 5 https URLs, no `#fragment`, no repeats                                                             |
 | `[access] scopes`                  | known scopes only, no repeats                                                                             |
 | `[webhooks]` (optional)            | `api_version` (`2026-12`), `url` (https), `topics` (known, no repeats, each with its scope in `[access]`) |
-| `[[settings.sections]]` (optional) | `title` (1 to 60 characters) and `fields`                                                                 |
+| `[[settings.sections]]` (optional) | `key`, `title` (1 to 60 characters), `description` (optional) and `components`: see below                 |
 | `[sync]` (optional)                | `browser`, true or false, and `public_key` when true: see the SDK's README, "Browser sync"                |
 | `[pricing] model`                  | `free` or `one_time`: bought once, at the price set in the developer portal, A$1 to A$10,000              |
 
-Each settings field has `key` (`^[a-z][a-z0-9_]{0,39}$`, unique across all sections), `type`, `label` (1 to 60 characters), and optionally `help`
-(up to 200), `required` and `default`. Types: `text`, `number` (may have `min` and `max`), `boolean`, `select` (needs `options`, a list of
-`{ value, label }`), `date` (default written as `"YYYY-MM-DD"`), `email`, `url` (https). A `default` must be valid for its own field.
+Settings are blocks: eBill draws every one in its own design, never any HTML, and everything in them is plain text. Each section has
+`key` (`^[a-z][a-z0-9_]{0,39}$`, unique among sections), `title` (1 to 60 characters), optionally `description` (up to 200), and
+`components` (1 to 25). At most 10 sections and 80 components in all. Each component names a `type`; a type eBill does not draw is
+refused (`settings-component-type`) with the types it does, so later types are additions.
+
+- **Inputs** hold a value by `key` (`^[a-z][a-z0-9_]{0,39}$`, unique across all sections) and have `label` (1 to 60), optionally
+  `help` (up to 200), `required` (not on a switch) and `default` (valid for its own input). Types: `text` (`max_length` 1 to 200,
+  default 200; `placeholder` up to 60; one line), `textarea` (`max_length` 1 to 2000, default 2000; `rows` 3 to 8, default 4),
+  `number` (`min`, `max`, `step` above 0; whole numbers unless `step` has decimals), `switch` (true or false), `checkbox` (true or
+  false; required means it must be ticked), `select` (`options`: 2 to 50 `{ value, label }`, each value once), `date` (`min`, `max`
+  and a default written `"YYYY-MM-DD"`), `email`, `url` (https).
+- **`button`** stores nothing and has no key: `label` (1 to 40), `url` (https, on the host of one of `[auth] redirect_urls`:
+  `settings-button-host`), optionally `style` (`primary` or `secondary`, the default). eBill adds nothing to the URL. It shows the
+  URL's host under the button, and opens it in a new tab only after a "You're leaving eBill" step.
+- A section's `fields` is refused (`settings-renamed`: rename it to `components`); so is the type `boolean` (now `switch`).
+
+The values saved are keyed by input key; each is checked again by eBill when it is saved.
 
 Unknown keys are refused, so a typo does not pass silently.
 

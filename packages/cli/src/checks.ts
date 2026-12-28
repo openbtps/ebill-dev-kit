@@ -72,16 +72,31 @@ export const CHECKS = {
   },
   "settings-key-format": {
     where: "both",
-    what: "A settings field's `key` breaks the key rules.",
+    what: "A settings section's or input's `key` breaks the key rules.",
     fix: "Start with a lowercase letter and use only `a-z`, `0-9` and `_`, up to 40 characters.",
   },
-  "settings-key-unique": { where: "both", what: "Two settings fields share a `key`.", fix: "Give each field its own key, across all sections." },
+  "settings-key-unique": {
+    where: "both",
+    what: "Two settings inputs, or two sections, share a `key`.",
+    fix: "Give each input its own key across all sections, and each section its own.",
+  },
+  "settings-component-type": {
+    where: "both",
+    what: "A settings component's `type` isn't one eBill draws, or was renamed.",
+    fix: "Use one of the types the reason lists: `boolean` is now `switch`.",
+  },
+  "settings-renamed": { where: "both", what: "A settings section uses `fields`.", fix: "Rename `fields` to `components`." },
   "settings-options": {
     where: "both",
-    what: "A settings field's `options`, `min` or `max` don't fit its type.",
-    fix: "Only `select` takes `options`, at least one, each value once; only `number` takes `min` and `max`, with `min` not above `max`.",
+    what: "A settings component's options don't fit its type.",
+    fix: "Read the reason: `max_length`, `rows`, `step`, `min` and `max` each have their own range, and a select's option values are listed once.",
   },
-  "settings-default": { where: "both", what: "A settings field's `default` isn't valid for that field.", fix: "Give a default its own field accepts." },
+  "settings-default": { where: "both", what: "A settings input's `default` isn't valid for that input.", fix: "Give a default its own input accepts." },
+  "settings-button-host": {
+    where: "both",
+    what: "A settings button opens an address that isn't on your app's own domain.",
+    fix: "Point it at the host of one of `[auth] redirect_urls`.",
+  },
   "sync-key": {
     where: "both",
     what: "`[sync] public_key` is missing, unused, or not a key eBill can seal to.",
