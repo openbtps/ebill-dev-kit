@@ -15,8 +15,9 @@ You can build two kinds of app:
 - **An integration** runs on your own server and uses eBillAddress's API: it sends documents from another product, reads the
   documents an organisation receives, follows payments, or anything else its scopes allow. An organisation installs it and approves
   exactly what it may do.
-- **A template** is a layout for invoices and receipts, in one file. It has no server and asks for no access: eBillAddress draws it
-  on the sender's and the receiver's own devices.
+- **A template** is the look of a document, for every kind eBillAddress sends. You design it in plain HTML and CSS; the kit compiles
+  it into one file, `template.json`. It has no server and asks for no access: eBillAddress draws it on the sender's and the
+  receiver's own devices. See [Building a template](./build/template-format.md).
 
 Nothing you build runs inside eBillAddress. An app never reaches anyone's keys, never signs for anyone, and never sees another
 organisation's data.

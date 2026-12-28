@@ -1,0 +1,12 @@
+# The template's settings that are not HTML or CSS. The kit reads this file; it is never pushed.
+
+# The page: "a4" (794 px wide) or "letter" (816 px wide). Design at that width.
+size = "a4"
+
+# The colours on :root (--primary, --secondary, ...) a business may change, each with its own colour picker, and the
+# label eBill shows beside it. A colour not listed here is fixed. Expose at least primary and secondary.
+[colours.primary]
+label = "Main brand colour"
+
+[colours.secondary]
+label = "Accent"

@@ -4,5 +4,5 @@
     "noEmit": true,
     "customConditions": ["@ebilladdress/source"]
   },
-  "include": ["src", "templates"]
+  "include": ["src", "templates", "scripts"]
 }

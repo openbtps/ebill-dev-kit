@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Invoice</title>
+    <link rel="stylesheet" href="template.css" />
+  </head>
+  <!--
+    An invoice, written with the sample invoice's values: "ebill app samples invoice" lists them. Wherever a sample
+    value is written, the compiler shows that fact; everything else is your own words. No attributes or markers.
+  -->
+  <body>
+    <header class="band">
+      <div>
+        <h1>Tax invoice</h1>
+        <div class="number">INV-2026-0042</div>
+      </div>
+      <img class="logo" src="sample-logo.svg" alt="" />
+    </header>
+
+    <section class="parties">
+      <div>
+        <div class="label">From</div>
+        <div class="name">Kauri Harbour Studio Pty Ltd</div>
+        <div>Level 4, 88 Wharf Street<br />Brisbane QLD 4000</div>
+        <div>accounts@kauriharbour.example</div>
+        <div class="ids">
+          <div>ABN 51 824 753 556</div>
+          <div>ACN 160 239 871</div>
+        </div>
+      </div>
+      <div>
+        <div class="label">Billed to</div>
+        <div class="name">Marlow &amp; Finch Architects</div>
+        <div>17 Ferry Road<br />West End QLD 4101</div>
+        <div>accounts$marlowfinch.example</div>
+      </div>
+    </section>
+
+    <section class="details">
+      <div>
+        <div class="label">Issued</div>
+        <div>17 Dec 2026</div>
+      </div>
+      <div>
+        <div class="label">Due</div>
+        <div>31 Dec 2026</div>
+      </div>
+      <div>
+        <div class="label">Order</div>
+        <div>PO-77310</div>
+      </div>
+    </section>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th class="num">Qty</th>
+          <th class="num">Price</th>
+          <th class="num">Discount</th>
+          <th class="num">Tax</th>
+          <th class="num">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Concept design and site survey</td>
+          <td class="num">1</td>
+          <td class="num">2,400.00</td>
+          <td class="num">240.00</td>
+          <td class="num">10%</td>
+          <td class="num">2,160.00</td>
+        </tr>
+        <tr>
+          <td>Structural drawings, revision B</td>
+          <td class="num">3</td>
+          <td class="num">385.00</td>
+          <td class="num">115.50</td>
+          <td class="num">10%</td>
+          <td class="num">1,039.50</td>
+        </tr>
+        <tr>
+          <td>Council lodgement fee</td>
+          <td class="num">2</td>
+          <td class="num">277.50</td>
+          <td class="num">27.75</td>
+          <td class="num">10%</td>
+          <td class="num">527.25</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <section class="totals">
+      <div class="row"><span>Subtotal</span><span class="num">3,726.75</span></div>
+      <div class="row"><span>Discount</span><span class="num">193.50</span></div>
+      <div class="row"><span>Tax</span><span class="num">353.33</span></div>
+      <div class="row total"><span>Total</span><span class="num">$3,886.58</span></div>
+    </section>
+
+    <section class="notes">
+      <div class="label">Notes</div>
+      <div>Site visits for the Ferry Road extension are billed at cost.</div>
+    </section>
+
+    <section class="terms">Payment within fourteen days of the invoice date. Please quote the invoice number with your payment.</section>
+
+    <footer class="footer">
+      <span>Kauri Harbour Studio Pty Ltd</span>
+      <span>Page {page} of {pages}</span>
+    </footer>
+  </body>
+</html>

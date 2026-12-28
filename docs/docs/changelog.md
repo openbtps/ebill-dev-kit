@@ -14,6 +14,14 @@ the payloads it was written for.
 
 ## Unreleased
 
+- **The template format** (EBA-595). Design a template in plain HTML and CSS with the kit's sample documents, no eBill
+  markers; the kit finds each fact by its value and compiles the design into `template.json`, the only file pushed.
+  New commands: `ebill app compile`, `ebill app preview` (your HTML beside the compiled template, for every sample and
+  stress document) and `ebill app samples`. `ebill app validate` runs the template format's checks (`template-schema`,
+  `template-json-size`, `template-words`, `template-fonts`, `template-required-facts`, `template-placed-facts`,
+  `template-limits`) and, in a browser, `template-design`, `template-compiled` and `template-stress`. `ebill app init
+--template` starts a template in the template format, with eBill's fonts. The drawing and the checks are interim
+  until eBill's engine and checks are published. See [Building a template](./build/template-format.md).
 - Template format 2 (BTPS 1.2): `ebill app validate` checks payslip and letter templates (and an invoice's in format 2) with the same rules, paths
   and words as eBill's own checks. `ebill app init --template` takes `--format 1|2` and `--kind invoice|payslip|letter`. A new check, `item-once`,
   says a kind, a letterhead field or a signature slot is listed twice.

@@ -126,6 +126,59 @@ export const CHECKS = {
   "section-required": { where: "both", what: "A required section is missing.", fix: "List every section but `terms` and `footer`." },
   "item-once": { where: "both", what: "A kind, a letterhead field or a signature slot is listed twice.", fix: "List each once." },
   "section-text": { where: "both", what: "`terms` or `footer` is listed with no text for it.", fix: "Add `text.terms` or `text.footer`, or drop the section." },
+
+  // template.json in the template format (EBA-595), compiled from a design by `ebill app compile`. The names and wording
+  // of the spec's push checks (section 8.1).
+  "template-schema": {
+    where: "both",
+    what: "Schema: an unknown key or value, a wrong type, or a `format` eBill does not know.",
+    fix: "Compile it again with `ebill app compile`; never edit `template.json` by hand.",
+  },
+  "template-json-size": {
+    where: "both",
+    what: "Size: the JSON is over 96 KiB, or over 1,500 nodes.",
+    fix: "Simplify the design: fewer elements, shapes drawn as one path.",
+  },
+  "template-words": {
+    where: "both",
+    what: "Words: not plain words; payment or contact details; text that looks like an amount or a date; a status or trust word.",
+    fix: "Change the words in your HTML. Only eBill writes amounts, dates and statuses (paid, overdue, copy, verified and the like).",
+  },
+  "template-fonts": {
+    where: "both",
+    what: "Fonts: a face not in eBill's font catalogue, or more than 7 faces.",
+    fix: "Use the catalogue's families (design/fonts/fonts.css), and at most 7 family and weight pairs.",
+  },
+  "template-required-facts": {
+    where: "both",
+    what: "Required facts: a fact the kind must show is not bound, or is bound only under a condition.",
+    fix: "Type the sample's value for it in that kind's design (`ebill app samples <kind>`), where nothing hides it.",
+  },
+  "template-placed-facts": {
+    where: "both",
+    what: "Placed nodes: a fact inside a placed node (`position: absolute`, or fixed page art).",
+    fix: "Put the fact in the flow; keep absolutely positioned elements for decoration and fixed words.",
+  },
+  "template-limits": {
+    where: "both",
+    what: "Limits: too many gradient stops, shapes, path characters or pieces of words.",
+    fix: "At most 8 gradient stops; 500 shapes, 30,000 path characters and 150 pieces of words per page; 20,000 characters a path.",
+  },
+  "template-design": {
+    where: "cli",
+    what: "Something in the design (design/) cannot be carried into the template format.",
+    fix: "Change the element and CSS property the reason names; `ebill app preview` shows the design beside what compiles.",
+  },
+  "template-compiled": {
+    where: "cli",
+    what: "`template.json` is not what the design compiles to.",
+    fix: "Run `ebill app compile`, so the template you push is your design.",
+  },
+  "template-stress": {
+    where: "cli",
+    what: "Stress checks: drawn with a sample or stress document, a fact is cut off, under 8 px, unreadable against what is behind it, or missing.",
+    fix: "Give facts room to grow (long names, 60 lines, the longest amounts) and 4.5:1 contrast (3:1 when large). `ebill app preview` shows each.",
+  },
 } as const satisfies Record<string, CheckInfo>;
 
 export type CheckName = keyof typeof CHECKS;

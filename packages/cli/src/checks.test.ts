@@ -6,11 +6,11 @@ import { test } from "node:test";
 import { CHECKS } from "./checks.ts";
 
 const SOURCE = new URL("./", import.meta.url);
-const NAMED = [/check: "([a-z-]+)"/g, /fail\(ctx, "([a-z-]+)"/g, /noDuplicates\("([a-z-]+)"\)/g];
+const NAMED = [/check: "([a-z-]+)"/g, /fail\(ctx, "([a-z-]+)"/g, /noDuplicates\("([a-z-]+)"\)/g, /fail\("([a-z-]+)"/g];
 
 async function namesInCode(): Promise<Set<string>> {
   const names = new Set<string>();
-  for (const file of await readdir(SOURCE)) {
+  for (const file of await readdir(SOURCE, { recursive: true })) {
     if (!file.endsWith(".ts") || file.endsWith(".test.ts") || file === "checks.ts") continue;
     const text = await readFile(new URL(file, SOURCE), "utf8");
     for (const pattern of NAMED) for (const match of text.matchAll(pattern)) names.add(match[1] ?? "");
