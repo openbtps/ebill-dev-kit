@@ -5,7 +5,7 @@ import { join, relative } from "node:path";
 import type { Browser } from "playwright-core";
 import { parse } from "smol-toml";
 import { TEMPLATE_FILE } from "../template.ts";
-import { KINDS, PAGE_SIZES, type Kind } from "@ebilladdress/templates";
+import { KINDS, LIMITS, PAGE_SIZES, type Kind } from "@ebilladdress/templates";
 import { capture, loadDesign, newPage, openBrowser, serveFolder } from "./browser.ts";
 import type { CapturedFontFace } from "./capture.ts";
 import { compileDesigns, type Compiled, type DesignConfig, type KindInput } from "./compile.ts";
@@ -46,7 +46,7 @@ export async function readDesign(dir: string): Promise<Design> {
     throw new DesignError(
       `No design in ${join(relative(process.cwd(), dir) || ".", DESIGN_DIR)}: add ${KINDS.map((kind) => `${kind}.html`).join(", ")} (any of them). "ebill app init --template" writes a starter.`,
     );
-  const config: DesignConfig = { size: "a4", editable: {} };
+  const config: DesignConfig = { size: "a4", editable: {}, fontSets: {} };
   const configFile = join(folder, DESIGN_CONFIG);
   if (await exists(configFile)) {
     let raw: unknown;
@@ -55,7 +55,7 @@ export async function readDesign(dir: string): Promise<Design> {
     } catch (error) {
       throw new DesignError(`${DESIGN_DIR}/${DESIGN_CONFIG} cannot be read: ${error instanceof Error ? error.message : String(error)}`);
     }
-    const table = raw as { size?: unknown; colours?: Record<string, { label?: unknown; editable?: unknown }> };
+    const table = raw as { size?: unknown; colours?: Record<string, { label?: unknown; editable?: unknown }>; fontSets?: unknown };
     if (table.size !== undefined) {
       if (table.size !== "a4" && table.size !== "letter") throw new DesignError(`${DESIGN_DIR}/${DESIGN_CONFIG}: size must be "a4" or "letter"`);
       config.size = table.size;
@@ -68,8 +68,44 @@ export async function readDesign(dir: string): Promise<Design> {
         throw new DesignError(`${DESIGN_DIR}/${DESIGN_CONFIG}: colours.${role}.label must be text of at most 40 characters`);
       config.editable[role] = typeof colour.label === "string" ? { label: colour.label } : {};
     }
+    config.fontSets = fontSetsOf(table.fontSets);
   }
   return { dir, kinds, config };
+}
+
+const isTable = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * template.toml's font sets: other fonts a business may choose for the template, at most LIMITS.fontSets. Each has a
+ * label (what the business chooses it by), an optional line saying what it is, and `families`: a family the design
+ * draws in, and the family the set draws it in instead, at the same weights and styles. Each family is one the design's
+ * @font-face rules name, so the template can carry it.
+ */
+function fontSetsOf(raw: unknown): DesignConfig["fontSets"] {
+  const at = `${DESIGN_DIR}/${DESIGN_CONFIG}`;
+  if (raw === undefined) return {};
+  if (!isTable(raw)) throw new DesignError(`${at}: fontSets must be a table of font sets, each [fontSets.<name>]`);
+  const names = Object.keys(raw);
+  if (names.length > LIMITS.fontSets) throw new DesignError(`${at}: ${String(names.length)} font sets; a template offers at most ${String(LIMITS.fontSets)}`);
+  const sets: DesignConfig["fontSets"] = {};
+  for (const [name, set] of Object.entries(raw)) {
+    if (!/^[a-z][a-zA-Z0-9]{0,31}$/.test(name)) throw new DesignError(`${at}: "${name}" is not a font set's name (letters and digits, starting lowercase)`);
+    if (!isTable(set)) throw new DesignError(`${at}: fontSets.${name} must be a table with label and families`);
+    const { label, about, families } = set;
+    if (typeof label !== "string" || label.trim() === "" || label.length > LIMITS.label)
+      throw new DesignError(`${at}: fontSets.${name}.label must be text of 1 to ${String(LIMITS.label)} characters: the business chooses the set by it`);
+    if (about !== undefined && (typeof about !== "string" || about.trim() === "" || about.length > LIMITS.label))
+      throw new DesignError(`${at}: fontSets.${name}.about must be text of 1 to ${String(LIMITS.label)} characters`);
+    if (!isTable(families) || Object.keys(families).length === 0)
+      throw new DesignError(`${at}: fontSets.${name}.families must name at least one family to swap, as { "Design family" = "Set's family" }`);
+    const swaps: Record<string, string> = {};
+    for (const [from, to] of Object.entries(families)) {
+      if (typeof to !== "string" || to.trim() === "") throw new DesignError(`${at}: fontSets.${name}.families."${from}" must be a font family's name`);
+      swaps[from] = to.trim();
+    }
+    sets[name] = { label, ...(about !== undefined && { about }), families: swaps };
+  }
+  return sets;
 }
 
 /** Each kind's design read in `browser` with its full sample. */

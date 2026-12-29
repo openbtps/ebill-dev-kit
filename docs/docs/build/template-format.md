@@ -36,14 +36,14 @@ Until eBillAddress accepts the template format at push, `ebill app deploy` of a 
 
 ## A template project
 
-| File                                                    | What it is                                                                                                                              |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `design/<kind>.html`                                    | A design for one kind: `invoice.html`, `receipt.html`, `payslip.html`, `letter.html` or `agreement.html`. Any of them.                  |
-| `design/template.css`                                   | The look. Every custom property on `:root` that is a colour becomes one of the theme's colours, by its name (`--primary` is `primary`). |
-| `design/template.toml`                                  | The page size (`a4` or `letter`), and which theme colours a business may change, with the label eBill shows beside each colour picker.  |
-| `design/fonts/`                                         | The design's font files and `fonts.css`, their `@font-face` rules. The template carries its fonts, made from these files.               |
-| `design/sample-logo.png`, `design/sample-signature.svg` | The sample's logo and drawn signature: where you show them, eBill draws the real ones.                                                  |
-| `template.json`                                         | The compiled template. `ebill app compile` writes it; never edit it by hand. It is the only file of the template that is pushed.        |
+| File                                                    | What it is                                                                                                                                                                   |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `design/<kind>.html`                                    | A design for one kind: `invoice.html`, `receipt.html`, `payslip.html`, `letter.html` or `agreement.html`. Any of them.                                                       |
+| `design/template.css`                                   | The look. Every custom property on `:root` that is a colour becomes one of the theme's colours, by its name (`--primary` is `primary`).                                      |
+| `design/template.toml`                                  | The page size (`a4` or `letter`), which theme colours a business may change (with the label eBill shows beside each colour picker), and any font sets it may choose between. |
+| `design/fonts/`                                         | The design's font files and `fonts.css`, their `@font-face` rules. The template carries its fonts, made from these files.                                                    |
+| `design/sample-logo.png`, `design/sample-signature.svg` | The sample's logo and drawn signature: where you show them, eBill draws the real ones.                                                                                       |
+| `template.json`                                         | The compiled template. `ebill app compile` writes it; never edit it by hand. It is the only file of the template that is pushed.                                             |
 
 A template covers the kinds you design, and only those: a business using it for another kind is told this template
 does not cover it.
@@ -146,7 +146,14 @@ eBill checks each against reference drawings, so a font that draws a 1 like a 7 
 compile every sample with your fonts: a character a sample needs that a font lacks (an accented letter, a currency
 code) is a failure, named where it is drawn.
 
-## Colours a business may change
+## What a business can change
+
+A business that installs your template can change two things, in its template settings, and nothing else: **the colours
+you make editable**, and **which of your font sets** it is drawn in. Its words, layout, facts and fonts' shapes stay
+yours. A business's choices are kept by the colour's role and the set's name, so a new version of your template keeps
+them; a choice your new version no longer offers is left out until a version offers it again.
+
+### Colours
 
 Each colour on `:root` is a theme colour. The ones listed in `design/template.toml` get their own full colour picker in
 the business's template settings, with your label:
@@ -160,7 +167,37 @@ label = "Accent"
 ```
 
 Expose at least `primary` and `secondary`. Everywhere your CSS uses that colour (`var(--primary)`), the business's
-choice is used.
+choice is used **exactly as picked**: eBill never deepens, lightens or swaps it. Where a picked colour would make text
+hard to read, the settings page says so, and still uses it; at Send, eBill's engine checks the real document as it
+does every document.
+
+### Font sets
+
+A font set is another set of fonts the business may choose for your template: at most **4**, each with a label it
+chooses it by and, optionally, a line saying what it is. In `design/template.toml`, a set swaps a family your design
+draws in for another, at the same weights, styles and figures:
+
+```toml
+[fontSets.figures]
+label = "Plain figures"
+about = "Amounts in Geist"
+families = { "Geist Mono" = "Geist" }
+```
+
+Each family a set swaps in must be named by an `@font-face` rule of your design (`ebill app fonts` adds the
+catalogue's), and a family it swaps out must be one your design draws in. The compiler writes each set into
+`template.json` (`theme.fontSets`), its fonts carried beside your own: **every set's fonts count toward the template's
+8 fonts and its 2 MB**. A set name is letters and digits, starting lowercase; its label and line are words a business
+reads, checked like the template's own words.
+
+Each set is checked as your own faces are: a face it names must be one of `theme.faces`, every font it draws a fact in
+must draw its digits legibly, and the stress checks **compile each kind's full sample in every set**. A font that cannot draw a
+character a sample needs fails, with the set named:
+
+```text
+template.json:layouts.invoice.children[2]  (template-stress)
+    a character has no glyph in its font (with the sample "Every field, four lines", invoice/full), with the font set "mono"
+```
 
 ## Previewing
 
@@ -168,7 +205,8 @@ choice is used.
 each "missing optional" variant and each stress document, with what could not be carried and what eBill's checks found
 under each. The compiled side is **eBill's engine, drawn by BTPS's own viewer** (`renderBoundView`, the one eBill's web
 app uses): exactly what a receiver sees, page by page. A sample the receiver would not show is drawn as compiled, with
-the reasons beside it.
+the reasons beside it. A template with font sets has each kind's full sample drawn in each set too, with a switch
+between them, as a business choosing one sees it.
 
 `compile`, `preview` and `validate` read your design in a real browser on your computer, through Playwright
 (`playwright-core`, a dependency of the CLI with no browser of its own, about 8 MB): Google Chrome or Microsoft Edge if
@@ -179,22 +217,22 @@ name another Chromium-based browser. eBill's engine and the checks need no brows
 
 `ebill app validate` runs the checks eBill runs when you push, with eBill's own code and words. The static checks:
 
-| Check                     | Refused when                                                                                                                |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `template-schema`         | any unknown key or value; any wrong type; a `format` eBill does not know                                                    |
-| `template-json-size`      | the JSON, its fonts included, is over 2 MB                                                                                  |
-| `template-nodes`          | over 1,500 nodes, or nested over 40 deep                                                                                    |
-| `template-words`          | not plain words; payment or contact details; text that looks like an amount or a date; a status or trust word               |
-| `template-fonts`          | a face the template does not carry; over 8 fonts; a font a fact is drawn in whose digits cannot be read                     |
-| `template-facts`          | a fact, list or slot eBill does not know, or not of a kind that draws it                                                    |
-| `template-required-facts` | a fact a kind you design must show not bound, or bound only under a condition that could hide it                            |
-| `template-placed-node`    | a fact inside a placed node or page art                                                                                     |
-| `template-conditions`     | a condition that is not one of eBill's                                                                                      |
-| `template-limits`         | over 8 gradient stops, 500 shapes, 30,000 path characters or 150 pieces of words per page, 20,000 in one path, and the like |
+| Check                     | Refused when                                                                                                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `template-schema`         | any unknown key or value; any wrong type; a `format` eBill does not know                                                                                                  |
+| `template-json-size`      | the JSON, its fonts included, is over 2 MB                                                                                                                                |
+| `template-nodes`          | over 1,500 nodes, or nested over 40 deep                                                                                                                                  |
+| `template-words`          | not plain words; payment or contact details; text that looks like an amount or a date; a status or trust word (a colour's label and a font set's label and line included) |
+| `template-fonts`          | a face the template does not carry; over 8 fonts; a font a fact is drawn in whose digits cannot be read; the same in a font set, or a set naming a face the theme lacks   |
+| `template-facts`          | a fact, list or slot eBill does not know, or not of a kind that draws it                                                                                                  |
+| `template-required-facts` | a fact a kind you design must show not bound, or bound only under a condition that could hide it                                                                          |
+| `template-placed-node`    | a fact inside a placed node or page art                                                                                                                                   |
+| `template-conditions`     | a condition that is not one of eBill's                                                                                                                                    |
+| `template-limits`         | over 8 gradient stops, 500 shapes, 30,000 path characters or 150 pieces of words per page, 20,000 in one path, and the like                                               |
 
 Then `template-stress`: **eBill's own push job's suite**, run here as eBill runs it at push, in its words. eBill's
 engine compiles every kind you design with every sample and stress document (60 lines, discounts, the longest names
-and amounts, a three-page letter, Latin Extended text), and each must pass the receiver's checks (`checkBoundView`) and
+and amounts, a three-page letter, Latin Extended text), and each kind's full sample in each of your font sets, and each must pass the receiver's checks (`checkBoundView`) and
 eBill's: every fact shown in full, nothing drawn over one, every fact readable against what is behind it, every
 character drawn. Each failure names the node in `template.json` and the sample that showed it. With a browser,
 `template-design` (something in the design cannot be carried) and `template-compiled` (`template.json` is not what your

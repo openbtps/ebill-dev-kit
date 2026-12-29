@@ -29,6 +29,11 @@ export interface DesignConfig {
   size: "a4" | "letter";
   /** The `:root` colours a business may change, with the label eBill shows beside each. */
   editable: Record<string, { label?: string }>;
+  /**
+   * The font sets a business may choose between (template.toml's `fontSets`): each swaps a family the design draws in
+   * for another, at the same weights and styles.
+   */
+  fontSets: Record<string, { label: string; about?: string; families: Record<string, string> }>;
 }
 
 export interface KindInput {
@@ -1520,6 +1525,56 @@ function requiredStyles(compiler: Compiler): Record<string, Style> {
 }
 
 /** Each kind's design compiled into one template, with every problem found. */
+/**
+ * template.toml's font sets as the template's `theme.fontSets`: for each, every face whose family the set swaps, drawn
+ * in the set's family at the same weight, style and figures. Each new face is a font the template carries beside the
+ * design's own (`wanted` grows), all of them within the template's MAX.faces.
+ */
+function fontSetsFor(
+  config: DesignConfig,
+  faces: Record<string, string>,
+  wanted: FaceWanted[],
+  problems: Compiled["problems"],
+  kind: Kind,
+): NonNullable<Template["theme"]["fontSets"]> {
+  const signature = (face: Pick<FaceWanted, "family" | "weight" | "italic" | "tabular">) =>
+    JSON.stringify([face.family.toLowerCase(), face.weight, face.italic, face.tabular]);
+  const keys = new Map(wanted.map((face) => [signature(face), face.key]));
+  const sets: NonNullable<Template["theme"]["fontSets"]> = {};
+  for (const [name, set] of Object.entries(config.fontSets)) {
+    const selector = `design/template.toml fontSets.${name}`;
+    const swaps = new Map(Object.entries(set.families).map(([from, to]) => [from.toLowerCase(), to]));
+    const drawn = new Set(wanted.map((face) => face.family.toLowerCase()));
+    for (const from of Object.keys(set.families))
+      if (!drawn.has(from.toLowerCase())) problems.push({ kind, selector, reason: `swaps "${from}", but the design draws nothing in it` });
+    const setFaces: Record<string, string> = {};
+    for (const [role, key] of Object.entries(faces)) {
+      const face = wanted.find((one) => one.key === key);
+      const to = face && swaps.get(face.family.toLowerCase());
+      if (!face || to === undefined) continue;
+      const swapped = { ...face, family: to, selector };
+      let swappedKey = keys.get(signature(swapped));
+      if (swappedKey === undefined) {
+        if (keys.size >= MAX.faces) {
+          problems.push({
+            kind,
+            selector,
+            reason: `${to} ${String(face.weight)}${face.italic ? " italic" : ""} would be a ${String(MAX.faces + 1)}th font: a template carries at most ${String(MAX.faces)}, its font sets' included`,
+          });
+          continue;
+        }
+        swappedKey = `f${String(keys.size + 1)}`;
+        keys.set(signature(swapped), swappedKey);
+        wanted.push({ ...swapped, key: swappedKey });
+      }
+      if (swappedKey !== key) setFaces[role] = swappedKey;
+    }
+    if (Object.keys(setFaces).length === 0) continue;
+    sets[name] = { label: set.label, ...(set.about !== undefined && { about: set.about }), faces: setFaces };
+  }
+  return sets;
+}
+
 export function compileDesigns(inputs: KindInput[], config: DesignConfig): Compiled {
   const compiler = new Compiler(config);
   const layouts: NonNullable<Template["layouts"]> = {};
@@ -1578,9 +1633,15 @@ export function compileDesigns(inputs: KindInput[], config: DesignConfig): Compi
     });
   const header = regionsOf("header");
   const footer = regionsOf("footer");
+  const fontSets = fontSetsFor(config, compiler.faces, compiler.wanted, compiler.problems, inputs[0]?.kind ?? "invoice");
   const template: Template = {
     format: 1,
-    theme: { colours, faces: compiler.faces, styles: { ...compiler.styles, ...requiredStyles(compiler) } },
+    theme: {
+      colours,
+      faces: compiler.faces,
+      styles: { ...compiler.styles, ...requiredStyles(compiler) },
+      ...(Object.keys(fontSets).length > 0 && { fontSets }),
+    },
     words: compiler.words,
     layouts,
     page: {

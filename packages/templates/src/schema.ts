@@ -49,6 +49,16 @@ const componentStyle = z.strictObject({
   rule: ruleSchema.optional(),
 });
 
+/**
+ * One of the designer's font sets: a name the business chooses it by, a line saying what it is, and the faces it
+ * changes, each a face role of `faces` given another font the template carries. Chosen, it is laid over `faces`.
+ */
+const fontSetSchema = z.strictObject({
+  label: z.string().min(1).max(LIMITS.label),
+  about: z.string().min(1).max(LIMITS.label).optional(),
+  faces: bounded(z.record(roleSchema, z.string().min(1).max(64)), LIMITS.faces, "faces"),
+});
+
 const themeSchema = z.strictObject({
   colours: bounded(z.record(roleSchema, colourEntry), LIMITS.colours, "colours").refine(...needs(REQUIRED_COLOURS, 'the colours "text" and "page"')),
   faces: z.record(roleSchema, z.string().min(1).max(64)).refine(...needs(["body"], 'a "body" face')),
@@ -56,6 +66,7 @@ const themeSchema = z.strictObject({
   spacing: bounded(z.record(roleSchema, length), LIMITS.spacing, "spacings").optional(),
   components: z.partialRecord(z.enum(COMPONENT_NAMES), componentStyle).optional(),
   art: bounded(z.record(roleSchema, nodeSchema), LIMITS.art, "pieces of art").optional(),
+  fontSets: bounded(z.record(roleSchema, fontSetSchema), LIMITS.fontSets, "font sets").optional(),
 });
 
 const layoutsSchema = z.strictObject({
@@ -97,4 +108,5 @@ export const templateSchema = z.strictObject({
 
 export type Template = z.infer<typeof templateSchema>;
 export type Theme = Template["theme"];
+export type FontSet = NonNullable<Theme["fontSets"]>[string];
 export type PageRegion = NonNullable<Template["page"]["regions"]>[number];

@@ -64,7 +64,17 @@ function kindFailures(template: Template, kind: Kind): TemplateFailure[] {
   return failures;
 }
 
-/** Every piece of words, and every colour's label, by the words' rules; `{n}` only in a decorative repeat. */
+/** A font set's name and its line, by the words' rules: the business reads them. */
+function fontSetWords(template: Template): TemplateFailure[] {
+  return Object.entries(template.theme.fontSets ?? {}).flatMap(([name, set]) =>
+    (["label", "about"] as const).flatMap((key) => {
+      const text = set[key];
+      return text === undefined ? [] : wordsProblems(text).map((reason) => failure("words", ["theme", "fontSets", name, key], reason));
+    }),
+  );
+}
+
+/** Every piece of words, every colour's label and every font set's words, by the words' rules; `{n}` only in a decorative repeat. */
 function wordsFailures(template: Template): TemplateFailure[] {
   const failures: TemplateFailure[] = [];
   for (const [key, text] of Object.entries(template.words)) {
@@ -74,6 +84,7 @@ function wordsFailures(template: Template): TemplateFailure[] {
     if (typeof colour === "string" || colour.label === undefined) continue;
     for (const reason of wordsProblems(colour.label)) failures.push(failure("words", ["theme", "colours", role, "label"], reason));
   }
+  failures.push(...fontSetWords(template));
   for (const tree of allTrees(template)) {
     for (const { node, path, decorative } of visits(tree)) {
       if (node.type !== "text" || decorative) continue;

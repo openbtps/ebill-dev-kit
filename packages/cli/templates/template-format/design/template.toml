@@ -10,3 +10,11 @@ label = "Main brand colour"
 
 [colours.secondary]
 label = "Accent"
+
+# Font sets: other fonts a business may choose for this template (at most 4), each with the label it chooses it by and,
+# optionally, a line saying what it is. `families` swaps a family the design draws in for another at the same weights
+# and styles; each must be named by an @font-face rule (fonts/fonts.css). Every set's fonts are carried in template.json.
+# [fontSets.figures]
+# label = "Plain figures"
+# about = "Amounts in Geist"
+# families = { "Geist Mono" = "Geist" }

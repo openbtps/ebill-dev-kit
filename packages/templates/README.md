@@ -16,6 +16,7 @@ no I/O, no network and nothing private: it runs in the browser and in Node alike
 | ---------------------------------------- | ------------------------------------------------------------------------- |
 | `@ebilladdress/templates`                | `templateSchema`, `checkTemplate`, `FACTS`, `LISTS`, `compileTemplate`…   |
 | `@ebilladdress/templates/samples`        | `SAMPLES`: every kind's sample, "missing optional" and stress documents   |
+| `@ebilladdress/templates/customise`      | a business's choices for a template (its colours, a font set), applied    |
 | `@ebilladdress/templates/values`         | how eBill writes each fact's value (`factText`, `boundText`)              |
 | `@ebilladdress/templates/fonts`          | the font tool (`buildFace`, `templateFont`) and the font catalogue        |
 | `@ebilladdress/templates/font-pins.json` | the SHA-256 of each catalogue font file at the pinned google/fonts commit |

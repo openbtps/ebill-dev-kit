@@ -67,6 +67,56 @@ test("preview writes the design beside the compiled template, for every sample a
   assert.match(await readFile(join(dir, ".ebill-preview", "index.html"), "utf8"), /drawn by BTPS's viewer/);
 });
 
+test("font sets: compile carries each set's fonts, validate compiles the full sample in each, preview switches between them", async () => {
+  await ebill(root, "app", "init", "sets", "--template");
+  const dir = join(root, "sets");
+  const toml = join(dir, "design", "template.toml");
+  await writeFile(
+    toml,
+    `${await readFile(toml, "utf8")}\n[fontSets.figures]\nlabel = "Plain figures"\nabout = "Amounts in Geist"\nfamilies = { "Geist Mono" = "Geist" }\n`,
+  );
+  const compiled = await ebill(dir, "app", "compile");
+  assert.equal(compiled.code, EXIT.ok, compiled.err);
+  const template = JSON.parse(await readFile(join(dir, "template.json"), "utf8")) as {
+    fonts: Record<string, unknown>;
+    theme: { faces: Record<string, string>; fontSets: Record<string, { label: string; about: string; faces: Record<string, string> }> };
+  };
+  const set = template.theme.fontSets.figures;
+  assert.equal(set?.label, "Plain figures");
+  assert.equal(set.about, "Amounts in Geist");
+  assert.ok(Object.keys(set.faces).length > 0, "the set swaps the faces drawn in Geist Mono");
+  for (const [role, key] of Object.entries(set.faces)) {
+    assert.ok(Object.hasOwn(template.theme.faces, role), role);
+    assert.ok(Object.hasOwn(template.fonts, key), `the set's font ${key} is carried`);
+  }
+  const validate = await ebill(dir, "app", "validate");
+  assert.equal(validate.code, EXIT.ok, validate.err);
+  const preview = await ebill(dir, "app", "preview");
+  assert.equal(preview.code, EXIT.ok, preview.err);
+  const index = await readFile(join(dir, ".ebill-preview", "index.html"), "utf8");
+  assert.match(index, /<option value="figures">Plain figures<\/option>/);
+  assert.ok((await readdir(join(dir, ".ebill-preview"))).includes("invoice-full-set-figures.png"));
+
+  // eBill's suite compiles every sample in each set: a set whose font cannot draw a sample's character is refused.
+  const designed = await readFile(toml, "utf8");
+  await writeFile(toml, `${designed}\n[fontSets.mono]\nlabel = "Monospaced"\nfamilies = { "Geist" = "Geist Mono" }\n`);
+  assert.equal((await ebill(dir, "app", "compile")).code, EXIT.ok);
+  const mono = await ebill(dir, "app", "validate");
+  assert.equal(mono.code, EXIT.failed);
+  assert.match(mono.err, /with the font set "mono"/);
+
+  // A set that swaps a family the design never draws in is told; more than four sets are refused.
+  await writeFile(toml, `${designed}\n[fontSets.serif]\nlabel = "Serif"\nfamilies = { "Lora" = "Geist Mono" }\n`);
+  const unknown = await ebill(dir, "app", "compile");
+  assert.equal(unknown.code, EXIT.failed);
+  assert.match(unknown.err, /design\/template\.toml fontSets\.serif\n {4}swaps "Lora", but the design draws nothing in it/);
+  const many = Array.from({ length: 5 }, (_, n) => `[fontSets.s${String(n)}]\nlabel = "Set ${String(n)}"\nfamilies = { "Geist" = "Geist Mono" }\n`).join("\n");
+  await writeFile(toml, `size = "a4"\n\n${many}`);
+  const refused = await ebill(dir, "app", "compile");
+  assert.equal(refused.code, EXIT.failed);
+  assert.match(refused.err, /5 font sets; a template offers at most 4/);
+});
+
 test("compile refuses a design it cannot carry, names the element, property and rule, and leaves template.json as it was", async () => {
   await ebill(root, "app", "init", "shadow", "--template");
   const dir = join(root, "shadow");

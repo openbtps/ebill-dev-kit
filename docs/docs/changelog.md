@@ -14,6 +14,15 @@ the payloads it was written for.
 
 ## Unreleased
 
+- **Font sets**: a template may offer a business up to 4 font sets to choose between (`theme.fontSets`, each a label, an
+  optional line and the faces it changes). In `design/template.toml`, `[fontSets.<name>]` with `label`, `about` and
+  `families = { "Design family" = "Set's family" }`; `ebill app compile` writes each set and carries its fonts.
+  `ebill app validate` checks each set as eBill does at push (its faces, its fonts' digits, its words) and compiles every
+  kind's full sample in each. `ebill app preview` draws the full sample in each set, with a switch between them. The
+  starter's `template.toml` shows one, commented out. See [What a business can change](build/template-format.md#what-a-business-can-change).
+- `@ebilladdress/templates` follows eBill's template engine: the schema takes `theme.fontSets`, and the package exports
+  what a business's choices are and how they apply (`customised`, `choiceFor`, `editableColours`, `fontSetsOf`,
+  `colourNotes`), also alone as `@ebilladdress/templates/customise`. `isTemplateFormat` is removed, with the early formats.
 - **The early template formats 1 and 2 are removed**: the template format is the only way to make a template.
   `ebill app init --template` no longer takes `--format` or `--kind`, and starts a design in the template format.
   `ebill app validate` refuses a `template.json` in an early format with one failure, `template-early-format`, saying how to
