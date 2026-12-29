@@ -38,13 +38,21 @@ url = "https://example.com/webhooks"
 # app.installed, app.uninstalled, app.settings.updated (no scope).
 topics = ["document.delivered", "app.uninstalled"]
 
-# Settings the organisation fills in when it installs your app. Read them with client.getSettings().
-# Field types: text, number, boolean, select (needs options), date ("YYYY-MM-DD"), email, url.
+# Settings the organisation fills in when it installs your app, drawn by eBillAddress as blocks. Read them with
+# client.getSettings(). Each section has a key, a title, an optional description and its components. Component types:
+# text, textarea, number, switch, checkbox, select (2 to 50 options), date ("YYYY-MM-DD"), email, url, and button (opens a
+# page on your own domain: the host of one of redirect_urls above).
 [[settings.sections]]
+key = "invoicing"
 title = "Invoicing"
-fields = [
-  { key = "terms_days", type = "number", label = "Payment terms (days)", default = 14, min = 0, max = 120 },
-]
+
+[[settings.sections.components]]
+type = "number"
+key = "terms_days"
+label = "Payment terms (days)"
+default = 14
+min = 0
+max = 120
 
 [sync]
 # Browser sync: lets a person whose eBill address keeps its own key share their bills with your app, through eBill's
