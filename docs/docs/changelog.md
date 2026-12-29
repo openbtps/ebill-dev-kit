@@ -24,14 +24,19 @@ the payloads it was written for.
   See [Subscriptions](build/subscriptions.md).
 - Unlist and retire an app from the developer portal ([Unlist and retire](publish/unlist-and-retire.md)). From a retired app's date its tokens,
   client id, secrets and webhooks stop, and its installations end; there is no delete, and its handle stays reserved.
-- **The template format** (EBA-595). Design a template in plain HTML and CSS with the kit's sample documents, no eBill
+- **The template format** (EBA-595). Design a template in plain HTML and CSS with eBill's sample documents, no eBill
   markers; the kit finds each fact by its value and compiles the design into `template.json`, the only file pushed.
-  New commands: `ebill app compile`, `ebill app preview` (your HTML beside the compiled template, for every sample and
-  stress document) and `ebill app samples`. `ebill app validate` runs the template format's checks (`template-schema`,
-  `template-json-size`, `template-words`, `template-fonts`, `template-required-facts`, `template-placed-facts`,
-  `template-limits`) and, in a browser, `template-design`, `template-compiled` and `template-stress`. `ebill app init
---template` starts a template in the template format, with eBill's fonts. The drawing and the checks are interim
-  until eBill's engine and checks are published. See [Building a template](./build/template-format.md).
+  The kit checks, compiles and draws it with **eBill's own code**, the new package `@ebilladdress/templates` (copied
+  unchanged from eBill): the schema and static checks, the fact catalogue, the samples and stress documents for every
+  kind, the engine and the font tool. New commands: `ebill app compile`, `ebill app preview` (your HTML beside the
+  compiled template as receivers see it, drawn by BTPS's viewer, for every sample and stress document), `ebill app
+samples` and `ebill app fonts` (eBill's font catalogue, added to a design at the commit eBill pins). A template carries
+  its own fonts, made from the design's font files. `ebill app validate` runs eBill's static checks (`template-schema`,
+  `template-json-size`, `template-nodes`, `template-words`, `template-fonts`, `template-facts`,
+  `template-required-facts`, `template-placed-node`, `template-conditions`, `template-limits`) and its stress checks
+  (`template-stress`), warns when a long document passes BoundView's limits and at about how many line items, and, in a
+  browser, `template-design` and `template-compiled`. `ebill app init --template` starts one, with Geist and Geist Mono.
+  See [Building a template](./build/template-format.md).
 - Template format 2 (BTPS 1.2): `ebill app validate` checks payslip and letter templates (and an invoice's in format 2) with the same rules, paths
   and words as eBill's own checks. `ebill app init --template` takes `--format 1|2` and `--kind invoice|payslip|letter`. A new check, `item-once`,
   says a kind, a letterhead field or a signature slot is listed twice.

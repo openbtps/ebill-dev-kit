@@ -10,7 +10,6 @@ import type { AddressInfo } from "node:net";
 import { extname, join, normalize, sep } from "node:path";
 import type { Browser, Page } from "playwright-core";
 import { INITIAL, STYLE_PROPERTIES, TYPED_PROPERTIES, capturePage, type Capture } from "./capture.ts";
-import { CATALOGUE, fontFaceCss } from "./fonts.ts";
 
 export class NoBrowserError extends Error {
   override readonly name = "NoBrowserError";
@@ -113,27 +112,13 @@ export async function newPage(browser: Browser, width: number, height: number, o
   return { page, refused };
 }
 
-/** Adds the catalogue's faces to the page and waits until each is loaded, so text is laid out in them. */
-async function withFonts(page: Page): Promise<void> {
-  await page.addStyleTag({ content: await fontFaceCss() });
-  const names = CATALOGUE.map((family) => family.css);
-  await page.evaluate(async (families) => {
-    await Promise.all(families.flatMap((family) => ["400", "700"].map((weight) => document.fonts.load(`${weight} 16px "${family}"`))));
-    await document.fonts.ready;
-  }, names);
-}
-
 /** Loads `url` (an HTML file of the developer's, as served) and waits for its fonts. */
 export async function loadDesign(loaded: Loaded, url: string, extraCss?: string): Promise<void> {
   await loaded.page.goto(url, { waitUntil: "load" });
-  await withFonts(loaded.page);
   if (extraCss) await loaded.page.addStyleTag({ content: extraCss });
-}
-
-/** Loads `html` as the page's content (the interim renderer's), with the catalogue's fonts. */
-export async function loadHtml(loaded: Loaded, html: string): Promise<void> {
-  await loaded.page.setContent(html, { waitUntil: "load" });
-  await withFonts(loaded.page);
+  await loaded.page.evaluate(async () => {
+    await document.fonts.ready;
+  });
 }
 
 /** The loaded page as laid out. */

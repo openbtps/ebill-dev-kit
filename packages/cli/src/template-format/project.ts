@@ -5,11 +5,12 @@ import { join, relative } from "node:path";
 import type { Browser } from "playwright-core";
 import { parse } from "smol-toml";
 import { TEMPLATE_FILE } from "../template-parts.ts";
+import { KINDS, PAGE_SIZES, type Kind } from "@ebilladdress/templates";
 import { capture, loadDesign, newPage, openBrowser, serveFolder } from "./browser.ts";
+import type { CapturedFontFace } from "./capture.ts";
 import { compileDesigns, type Compiled, type DesignConfig, type KindInput } from "./compile.ts";
-import { KINDS, type Kind } from "./facts.ts";
-import { fullSample } from "./samples.ts";
-import { PAGE_SIZES } from "./schema.ts";
+import { templateFonts } from "./fonts.ts";
+import { fullSample } from "./sample-data.ts";
 
 export const DESIGN_DIR = "design";
 export const DESIGN_CONFIG = "template.toml";
@@ -81,7 +82,7 @@ export interface Rendering {
   css?: string;
 }
 
-export async function captureDesign(design: Design, browser: Browser, rendering: Rendering = {}): Promise<KindInput[]> {
+export async function captureDesign(design: Design, browser: Browser, rendering: Rendering = {}): Promise<{ inputs: KindInput[]; served: string }> {
   const size = PAGE_SIZES[design.config.size];
   const inputs: KindInput[] = [];
   const served = await serveFolder(join(design.dir, DESIGN_DIR));
@@ -90,7 +91,7 @@ export async function captureDesign(design: Design, browser: Browser, rendering:
       const loaded = await newPage(browser, size.width, size.height, served.url, rendering.deviceScaleFactor);
       try {
         await loadDesign(loaded, `${served.url}${kind}.html`, rendering.css);
-        inputs.push({ kind, capture: await capture(loaded.page), document: fullSample(kind), refused: loaded.refused });
+        inputs.push({ kind, capture: await capture(loaded.page), sample: fullSample(kind), refused: loaded.refused });
       } finally {
         await loaded.page.close();
       }
@@ -98,7 +99,7 @@ export async function captureDesign(design: Design, browser: Browser, rendering:
   } finally {
     await served.close();
   }
-  return inputs;
+  return { inputs, served: served.url };
 }
 
 /** The design in `dir` compiled, in a browser of its own unless one is given. */
@@ -109,7 +110,13 @@ export async function compileProject(
   const design = await readDesign(dir);
   const browser = options.browser ?? (await openBrowser(options.env));
   try {
-    const compiled = compileDesigns(await captureDesign(design, browser, options.rendering), design.config);
+    const { inputs, served } = await captureDesign(design, browser, options.rendering);
+    const compiled = compileDesigns(inputs, design.config);
+    // The fonts the template carries, made from the design's own font files.
+    const fontFaces: CapturedFontFace[] = inputs.flatMap((input) => input.capture.fontFaces);
+    const { fonts, problems } = await templateFonts(compiled.faces, fontFaces, served, join(design.dir, DESIGN_DIR));
+    for (const { face, reason } of problems) compiled.problems.push({ kind: face.kind, selector: face.selector, property: "font-family", reason });
+    if (Object.keys(fonts).length > 0) compiled.template.fonts = fonts;
     return { ...compiled, design };
   } finally {
     if (!options.browser) await browser.close();

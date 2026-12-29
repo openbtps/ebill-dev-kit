@@ -39,7 +39,7 @@ test("init --template writes a design and its compiled template.json, which pass
   assert.deepEqual((await readdir(join(dir, "design"))).sort(), [
     "fonts",
     "invoice.html",
-    "sample-logo.svg",
+    "sample-logo.png",
     "sample-signature.svg",
     "template.css",
     "template.toml",
@@ -47,7 +47,6 @@ test("init --template writes a design and its compiled template.json, which pass
   assert.deepEqual(await validateApp(dir), []);
   const validate = await ebill(dir, "app", "validate");
   assert.equal(validate.code, EXIT.ok, validate.err);
-  assert.match(validate.out, /interim renderer/);
   // The starter's template.json is exactly what its design compiles to (else: pnpm --filter @ebilladdress/cli starter).
   const before = await readFile(join(dir, "template.json"), "utf8");
   assert.equal((await ebill(dir, "app", "compile")).code, EXIT.ok);
@@ -61,18 +60,11 @@ test("preview writes the design beside the compiled template, for every sample a
   const dir = join(root, "preview");
   const result = await ebill(dir, "app", "preview");
   assert.equal(result.code, EXIT.ok, result.err);
-  assert.match(result.out, /Preview: .*\.ebill-preview\/index\.html\nDrawn by the dev kit's interim renderer/);
+  assert.match(result.out, /^Preview: .*\.ebill-preview\/index\.html\n$/);
   const files = await readdir(join(dir, ".ebill-preview"));
-  for (const file of [
-    "index.html",
-    "invoice-design.png",
-    "invoice-full.png",
-    "invoice-missing-optional.png",
-    "invoice-sixty-lines.png",
-    "invoice-long-names.png",
-  ])
+  for (const file of ["index.html", "invoice-design.png", "invoice-full.png", "invoice-no-due-date.png", "invoice-sixty-lines.png", "invoice-long-names.png"])
     assert.ok(files.includes(file), file);
-  assert.match(await readFile(join(dir, ".ebill-preview", "index.html"), "utf8"), /interim renderer/);
+  assert.match(await readFile(join(dir, ".ebill-preview", "index.html"), "utf8"), /drawn by BTPS's viewer/);
 });
 
 test("compile refuses a design it cannot carry, names the element, property and rule, and leaves template.json as it was", async () => {
@@ -95,22 +87,20 @@ test("validate's stress checks find a fact that cannot be read, and a template.j
   await ebill(root, "app", "init", "dark", "--template");
   const dir = join(root, "dark");
   const css = join(dir, "design", "template.css");
-  await writeFile(css, `${await readFile(css, "utf8")}\n.totals .total { background: #2a3340; }\n`);
+  await writeFile(css, `${await readFile(css, "utf8")}\n.band .number { color: #1f5a90; }\n`);
   const stale = await ebill(dir, "app", "validate");
   assert.match(stale.err, /template\.json {2}\(template-compiled\)/);
   assert.equal((await ebill(dir, "app", "compile")).code, EXIT.ok);
   const result = await ebill(dir, "app", "validate");
   assert.equal(result.code, EXIT.failed);
-  assert.match(
-    result.err,
-    /template\.json:layouts\.invoice {2}\(template-stress\)\n {4}with the samples "full", "no-discounts", .*: invoice\.total sits on a colour with 1\.\d+:1 contrast: it needs 4\.5:1/,
-  );
+  // eBill's engine and the receiver's checks, as at push: the number on the band cannot be read, with every sample.
+  assert.match(result.err, /layouts\.invoice\.children\[0\]\S* {2}\(template-stress\)\n {4}.*contrast.*"invoice\/full", "invoice\/line-discounts"/);
 });
 
 test("samples lists a kind's values; an unknown kind or sample is refused", async () => {
   const listed = await ebill(root, "app", "samples", "payslip");
   assert.equal(listed.code, EXIT.ok);
-  assert.match(listed.out, /payslip\.net +3,317\.38/);
+  assert.match(listed.out, /payslip\.net +A\$2,886\.23 {2}\(or "2,886\.23 AUD" with its currency's code, "2,886\.23" as a plain number\)/);
   assert.equal((await ebill(root, "app", "samples", "memo")).code, EXIT.failed);
   assert.equal((await ebill(root, "app", "samples", "invoice", "--sample", "none")).code, EXIT.failed);
 });

@@ -1,0 +1,16 @@
+/* The design's fonts: eBill's catalogue's Geist and Geist Mono, from google/fonts at the commit eBill pins. Each file's
+   licence (the SIL Open Font License) is beside it. "ebill app fonts" adds more; any font file of your own works too. */
+
+@font-face {
+  font-family: "Geist";
+  src: url("geist/Geist[wght].ttf");
+  font-weight: 100 900;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("geist-mono/GeistMono[wght].ttf");
+  font-weight: 100 900;
+  font-style: normal;
+}

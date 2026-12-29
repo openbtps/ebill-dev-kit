@@ -5,6 +5,7 @@
     <title>Tide: receipt</title>
     <link rel="stylesheet" href="template.css" />
   </head>
+  <!-- eBill's sample receipt (ebill app samples receipt). -->
   <body>
     <div class="rail"></div>
     <div class="diamond"></div>
@@ -12,58 +13,77 @@
     <div class="head">
       <div>
         <h1>Receipt</h1>
-        <div class="ref">No. INV-2026-0042</div>
+        <div class="ref">No. HV-R-2026-0412</div>
       </div>
-      <img class="logo" src="sample-logo.svg" alt="" />
+      <img class="logo" src="sample-logo.png" alt="" />
     </div>
 
     <div class="cols">
-      <div>
+      <div class="stack">
         <div class="k">From</div>
-        <div class="strong">Kauri Harbour Studio Pty Ltd</div>
-        <div>Level 4, 88 Wharf Street<br />Brisbane QLD 4000</div>
-        <div>
-          <div>ABN 51 824 753 556</div>
-          <div>ACN 160 239 871</div>
+        <div class="strong">Harbour &amp; Vine Studio Pty Ltd</div>
+        <div>Level 3, 18 Pier Street, Pyrmont NSW 2009, Australia</div>
+        <div class="ref">harbourvine$ebilladdress.example</div>
+        <div class="ids">
+          <div>ABN 51824753556</div>
+          <div>ACN 824753556</div>
         </div>
       </div>
-      <div>
+      <div class="stack">
         <div class="k">To</div>
-        <div class="strong">Marlow &amp; Finch Architects</div>
-        <div>17 Ferry Road<br />West End QLD 4101</div>
+        <div class="strong">Kauri Constructions Pty Ltd</div>
+        <div class="ref">kauri$ebilladdress.example</div>
+        <div>ap@kauri.example.com</div>
       </div>
-      <div>
+      <div class="stack">
         <div class="k">Issued</div>
-        <div>17 December 2026</div>
+        <div>1 December 2026</div>
+      </div>
+    </div>
+
+    <div class="paid">
+      <div class="stack">
         <div class="k">Received</div>
-        <div>21 December 2026</div>
+        <div class="strong">A$8,810.00</div>
+      </div>
+      <div class="stack">
+        <div class="k">On</div>
+        <div>12 December 2026</div>
+      </div>
+      <div class="stack">
+        <div class="k">By</div>
+        <div>Bank transfer</div>
+      </div>
+      <div class="stack">
+        <div class="k">Reference</div>
+        <div>WBC 7781 0042</div>
       </div>
     </div>
 
     <div class="lines">
-      <div class="row top"><span>Item</span><span class="r">Qty</span><span class="r">Price</span><span class="r">Less</span><span class="r">Amount</span></div>
-      <div class="row">
-        <span>Concept design and site survey</span><span class="r">1</span><span class="r">2,400.00</span><span class="r">240.00</span
-        ><span class="r">2,160.00</span>
-      </div>
-      <div class="row">
-        <span>Structural drawings, revision B</span><span class="r">3</span><span class="r">385.00</span><span class="r">115.50</span
-        ><span class="r">1,039.50</span>
-      </div>
-      <div class="row">
-        <span>Council lodgement fee</span><span class="r">2</span><span class="r">277.50</span><span class="r">27.75</span><span class="r">527.25</span>
-      </div>
+      <div class="row top"><span>Item</span><span class="r">Amount</span></div>
+      <div class="row"><span>Brand identity: discovery workshop and research</span><span class="r">A$2,640.00</span></div>
+      <div class="row"><span>Logo design, three directions and refinement</span><span class="r">A$4,235.00</span></div>
+      <div class="row"><span>Stationery set: letterhead, cards, invoice</span><span class="r">A$1,485.00</span></div>
+      <div class="row"><span>Printing (GST-free export order)</span><span class="r">A$450.00</span></div>
     </div>
 
     <div class="sum">
-      <span>Subtotal</span><span class="r">3,726.75</span> <span>Tax</span><span class="r">353.33</span> <span>Total</span><span class="r">3,886.58</span>
-      <div class="due"><span>Received by Bank transfer</span><span>AUD 3,886.58</span></div>
+      <div class="line"><span>Subtotal</span><span>A$8,050.00</span></div>
+      <div class="line"><span>Tax</span><span>A$760.00</span></div>
+      <div class="line due"><span>Total</span><span>A$8,810.00</span></div>
     </div>
 
-    <div class="note">Site visits for the Ferry Road extension are billed at cost.</div>
+    <div class="note">
+      <p>Thank you for choosing <strong>Harbour &amp; Vine</strong>. Please quote the invoice number with your payment.</p>
+      <ul>
+        <li>Payment by bank transfer</li>
+        <li>Questions? Reply to this invoice</li>
+      </ul>
+    </div>
 
     <footer class="foot">
-      <span>Kauri Harbour Studio Pty Ltd</span>
+      <span>Harbour &amp; Vine Studio Pty Ltd</span>
       <span>Page {page} of {pages}</span>
     </footer>
   </body>

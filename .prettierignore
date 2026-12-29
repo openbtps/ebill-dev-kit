@@ -14,3 +14,7 @@ docs/.samples/
 # Compiled by `ebill app compile`, written as JSON.stringify writes it.
 packages/cli/templates/template-format/template.json
 examples/tide-template/template.json
+# eBill's template format, copied unchanged by packages/templates/scripts/sync.sh.
+packages/templates/src/
+packages/templates/font-pins.json
+packages/templates/UPSTREAM.json

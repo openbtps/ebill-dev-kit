@@ -6,13 +6,14 @@ import { deploy, dev, login, logout, release, status, versions, type Context } f
 import { isLocalApi } from "./credentials.ts";
 import { INIT_FILES, InitConflictError, initApp } from "./init.ts";
 import { APP_FILE, LISTING_FILE, SKIPPED_CHECKS, validateApp, type Failure } from "./manifest.ts";
-import { browserChecks } from "./template-format/app.ts";
+import { KINDS, type Kind } from "@ebilladdress/templates";
+import { templateChecks } from "./template-format/app.ts";
+import { validateTemplateFormat } from "./template-format/validate.ts";
 import { NoBrowserError, openBrowser } from "./template-format/browser.ts";
 import { describeSample } from "./template-format/describe.ts";
-import { KINDS, type Kind } from "./template-format/facts.ts";
+import { addCatalogueFaces, catalogueIds } from "./template-format/fonts.ts";
 import { writePreview } from "./template-format/preview.ts";
-import { DesignError, compileProject, formatProblems, writeTemplate } from "./template-format/project.ts";
-import { INTERIM_NOTICE } from "./template-format/render.ts";
+import { DESIGN_DIR, DesignError, compileProject, formatProblems, writeTemplate } from "./template-format/project.ts";
 
 export interface Io {
   stdout: (text: string) => void;
@@ -89,7 +90,7 @@ export function buildProgram(io: Io, setExit: (code: number) => void): Command {
   const allChecks = async (dir: string): Promise<{ failures: Failure[]; notes: string[] }> => {
     const failures = await validateApp(dir, checkOptions);
     if (failures.length > 0) return { failures, notes: [] };
-    return browserChecks(dir, env);
+    return templateChecks(dir, env);
   };
   const runValidation = async (dir: string): Promise<boolean> => {
     const { failures, notes } = await allChecks(dir);
@@ -204,6 +205,14 @@ export function buildProgram(io: Io, setExit: (code: number) => void): Command {
           return;
         }
         const path = await writeTemplate(target, compiled);
+        const statics = validateTemplateFormat(compiled.template);
+        if (statics.length > 0) {
+          io.stderr(
+            `Wrote ${relative(io.cwd, path) || path}, but eBill's checks refuse it:\n\n${formatFailures(statics)}\nChange the design, then compile again.\n`,
+          );
+          setExit(EXIT.failed);
+          return;
+        }
         io.stdout(
           `Wrote ${relative(io.cwd, path) || path} from ${compiled.design.kinds.map(({ kind }) => `design/${kind}.html`).join(", ")}. Run "ebill app validate" before you deploy.\n`,
         );
@@ -224,10 +233,9 @@ export function buildProgram(io: Io, setExit: (code: number) => void): Command {
           );
           setExit(EXIT.failed);
         }
-        const findings = result.drawn.reduce((sum, one) => sum + one.findings.length, 0);
-        if (findings > 0) setExit(EXIT.failed);
+        if (result.failing > 0) setExit(EXIT.failed);
         io.stdout(
-          `Preview: ${result.index}\n${INTERIM_NOTICE}\n${findings > 0 ? `The stress checks found ${String(findings)} problem${findings === 1 ? "" : "s"}: they are listed under each drawing.\n` : ""}`,
+          `Preview: ${result.index}\n${result.failing > 0 ? `${String(result.failing)} sample${result.failing === 1 ? "" : "s"} did not pass eBill's checks: what each found is listed under its drawing.\n` : ""}`,
         );
       });
     });
@@ -248,6 +256,31 @@ export function buildProgram(io: Io, setExit: (code: number) => void): Command {
       } catch (error) {
         if (!(error instanceof TypeError)) throw error;
         io.stderr(`${error.message}\n`);
+        setExit(EXIT.failed);
+      }
+    });
+
+  app
+    .command("fonts")
+    .description("List the faces of eBill's font catalogue, or add some to a template's design (design/fonts/), fetched at the commit eBill pins.")
+    .argument("[faces...]", "faces to add, by id: geist/600, eb-garamond/400/italic")
+    .option("--dir <dir>", "template folder", ".")
+    .action(async (faces: string[], options: { dir: string }) => {
+      if (faces.length === 0) {
+        io.stdout(
+          `eBill's font catalogue (add a face with "ebill app fonts <id>"):\n${catalogueIds()
+            .map((id) => `  ${id}\n`)
+            .join("")}`,
+        );
+        return;
+      }
+      try {
+        const written = await addCatalogueFaces(resolve(folder(options.dir), DESIGN_DIR), faces, context.fetch);
+        io.stdout(
+          `Added ${faces.join(", ")}:\n${written.map((file) => `  ${DESIGN_DIR}/${file}\n`).join("")}Name each by its family in your CSS; ${DESIGN_DIR}/fonts/fonts.css has its @font-face.\n`,
+        );
+      } catch (error) {
+        io.stderr(`${error instanceof Error ? error.message : String(error)}\n`);
         setExit(EXIT.failed);
       }
     });

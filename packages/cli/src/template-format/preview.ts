@@ -1,15 +1,17 @@
-// `ebill app preview` for a template: the developer's HTML beside the compiled template drawn, for every kind the design
-// draws, with the full sample, each "missing optional" variant and each stress document; with what the compiler could
-// not carry and what the stress checks found, under each. Written as a folder of PNGs and an index.html to open.
+// `ebill app preview` for a template: the developer's HTML beside the compiled template as receivers see it, for every
+// kind the design draws, with the full sample, each "missing optional" variant and each stress document. The compiled
+// side is eBill's engine (@ebilladdress/templates) drawn by BTPS's own viewer (@btps/boundview's renderBoundView, the
+// one eBill's web app draws a BoundView with). Under each, what the compiler could not carry and what the checks found.
+// Written as a folder of pictures and an index.html to open.
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { boundViewToSvg, renderBoundView } from "@btps/boundview";
+import { PAGE_SIZES } from "@ebilladdress/templates";
 import type { Browser } from "playwright-core";
 import { loadDesign, newPage, serveFolder } from "./browser.ts";
 import type { Compiled } from "./compile.ts";
 import { DESIGN_DIR, type Design } from "./project.ts";
-import { INTERIM_NOTICE } from "./render.ts";
-import { PAGE_SIZES } from "./schema.ts";
-import { drawAll, type Drawn } from "./stress.ts";
+import { stressAll, type Stressed } from "./stress.ts";
 import { validateTemplateFormat } from "./validate.ts";
 
 export const PREVIEW_DIR = ".ebill-preview";
@@ -18,7 +20,20 @@ const escapeHtml = (text: string): string => text.replace(/&/g, "&amp;").replace
 
 export interface PreviewResult {
   index: string;
-  drawn: Drawn[];
+  stressed: Stressed[];
+  /** How many samples' compiles found a problem. */
+  failing: number;
+}
+
+/** A compiled sample drawn: as the receiver draws it, or, when the receiver would not show it, as it was compiled. */
+async function drawn(stressed: Stressed): Promise<{ file: string; bytes: Uint8Array | string; shown: boolean } | undefined> {
+  const view = stressed.result.view;
+  if (!view) return undefined;
+  const name = stressed.sample.id.replace("/", "-");
+  const document = { ...stressed.sample.document, boundView: view };
+  const png = await renderBoundView(document, { scale: 1 });
+  if (png) return { file: `${name}.png`, bytes: png, shown: true };
+  return { file: `${name}.svg`, bytes: boundViewToSvg(stressed.sample.document as Record<string, unknown>, view), shown: false };
 }
 
 /** Writes the preview of `compiled` (made from `design`) into `dir`/.ebill-preview, and returns its index page. */
@@ -44,34 +59,37 @@ export async function writePreview(dir: string, design: Design, compiled: Compil
     await served.close();
   }
 
-  const drawn = await drawAll(compiled.template, browser, true);
-  for (const one of drawn) if (one.png) await writeFile(join(out, `${one.kind}-${one.sample.name}.png`), one.png);
   const statics = validateTemplateFormat(compiled.template);
-
-  const sections = design.kinds.map(({ kind }) => {
+  const stressed = statics.length === 0 ? stressAll(compiled.template) : [];
+  let failing = 0;
+  const sections: string[] = [];
+  for (const { kind } of design.kinds) {
     const problems = compiled.problems.filter((problem) => problem.kind === kind);
-    const rows = drawn
-      .filter((one) => one.kind === kind)
-      .map(
-        (one) => `<section class="pair">
-  <h3>${escapeHtml(one.sample.title)} <span class="tag ${one.sample.group}">${one.sample.group}</span></h3>
+    const rows: string[] = [];
+    for (const one of stressed.filter((entry) => entry.sample.kind === kind)) {
+      const picture = await drawn(one);
+      if (picture) await writeFile(join(out, picture.file), picture.bytes);
+      const failures = one.result.ok ? [] : one.result.failures;
+      if (failures.length > 0) failing++;
+      const caption =
+        picture?.shown === false
+          ? "Compiled template.json: a receiver would not show this, for the reasons below"
+          : "Compiled template.json, as receivers see it";
+      rows.push(`<section class="pair">
+  <h3>${escapeHtml(one.sample.title)} <span class="tag">${escapeHtml(one.sample.id)}</span> <span class="tag ${one.sample.variant}">${one.sample.variant}</span></h3>
   <div class="sides">
     <figure><figcaption>Your HTML (written with the full sample)</figcaption><img src="${kind}-design.png" alt=""></figure>
-    <figure><figcaption>Compiled template.json, drawn (interim renderer)</figcaption><img src="${kind}-${one.sample.name}.png" alt=""></figure>
+    <figure><figcaption>${caption}</figcaption>${picture ? `<img src="${picture.file}" alt="">` : "<p>Nothing could be drawn.</p>"}</figure>
   </div>
-  ${one.findings.length > 0 ? `<ul class="bad">${one.findings.map((finding) => `<li>${escapeHtml(`${finding.fact ? `${finding.fact} ` : ""}${finding.problem}`)}</li>`).join("")}</ul>` : '<p class="ok">The stress checks found nothing.</p>'}
-</section>`,
-      )
-      .join("\n");
-    return `<h2>${kind}</h2>
+  ${failures.length > 0 ? `<ul class="bad">${failures.map((failure) => `<li><code>${escapeHtml(failure.node)}</code> (${escapeHtml(failure.check)}): ${escapeHtml(failure.reason)}</li>`).join("")}</ul>` : '<p class="ok">It passes every check eBill makes at push and Send.</p>'}
+</section>`);
+    }
+    sections.push(`<h2>${kind}</h2>
 ${problems.length > 0 ? `<ul class="bad">${problems.map((problem) => `<li><code>${escapeHtml(problem.selector)}</code>${problem.property ? ` <code>${escapeHtml(problem.property)}</code>` : ""}${problem.rule ? ` (${escapeHtml(problem.rule)})` : ""}: ${escapeHtml(problem.reason)}</li>`).join("")}</ul>` : '<p class="ok">Everything in this design was carried.</p>'}
-${rows}`;
-  });
-  const covered = new Set(design.kinds.map(({ kind }) => kind));
-  const defaults = ["invoice", "receipt", "payslip", "letter", "agreement"].filter((kind) => !covered.has(kind as never));
+${rows.join("\n")}`);
+  }
   const index = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Template preview</title><style>
 body{font-family:system-ui,sans-serif;margin:24px;color:#1b2330;background:#f4f6f9}
-.notice{background:#fff4d6;border:1px solid #e8a33d;padding:12px 16px;border-radius:8px}
 .sides{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 figure{margin:0;background:#fff;padding:8px;border-radius:8px}
 figure img{width:100%;border:1px solid #d9dee5}
@@ -81,12 +99,11 @@ figcaption{font-size:12px;color:#5b6676;margin-bottom:6px}
 .pair{margin:24px 0}
 </style></head><body>
 <h1>Template preview</h1>
-<p class="notice">${escapeHtml(INTERIM_NOTICE)} Only template.json is pushed; your HTML and CSS stay on your machine.</p>
-${statics.length > 0 ? `<h2>Push checks</h2><ul class="bad">${statics.map((failure) => `<li><code>${escapeHtml(failure.path)}</code> (${escapeHtml(failure.check)}): ${escapeHtml(failure.reason)}</li>`).join("")}</ul>` : '<p class="ok">template.json passes the push checks the kit makes.</p>'}
-${defaults.length > 0 ? `<p>Kinds this design does not draw (${defaults.join(", ")}) are drawn with eBill's default layout in this theme. The kit cannot draw those until eBill's engine is published.</p>` : ""}
+<p>The compiled side is eBill's own engine, drawn by BTPS's viewer: what a receiver sees. Only template.json is pushed; your HTML and CSS stay on your machine.</p>
+${statics.length > 0 ? `<h2>Push checks</h2><ul class="bad">${statics.map((failure) => `<li><code>${escapeHtml(failure.path)}</code> (${escapeHtml(failure.check)}): ${escapeHtml(failure.reason)}</li>`).join("")}</ul>` : '<p class="ok">template.json passes the static checks eBill makes at push.</p>'}
 ${sections.join("\n")}
 </body></html>`;
   const file = join(out, "index.html");
   await writeFile(file, index);
-  return { index: file, drawn };
+  return { index: file, stressed, failing };
 }

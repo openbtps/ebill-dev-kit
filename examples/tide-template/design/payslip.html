@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tide: payslip</title>
+    <link rel="stylesheet" href="template.css" />
+  </head>
+  <!-- eBill's sample payslip (ebill app samples payslip): every list, each a table eBill draws in this look. -->
+  <body>
+    <div class="rail"></div>
+    <div class="diamond"></div>
+
+    <div class="head">
+      <div>
+        <h1>Payslip</h1>
+        <div class="ref">No. HV-P-2026-24</div>
+      </div>
+      <img class="logo" src="sample-logo.png" alt="" />
+    </div>
+
+    <div class="cols">
+      <div class="stack">
+        <div class="k">From</div>
+        <div class="strong">Harbour &amp; Vine Studio Pty Ltd</div>
+        <div>Level 3, 18 Pier Street, Pyrmont NSW 2009, Australia</div>
+        <div class="ref">harbourvine$ebilladdress.example</div>
+        <div class="ids">
+          <div>ABN 51824753556</div>
+          <div>ACN 824753556</div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="k">Employee</div>
+        <div class="strong">Mere Rangi-Thompson</div>
+        <div class="ref">E-00417</div>
+        <div>mere.rangi@example.com</div>
+      </div>
+      <div class="stack">
+        <div class="k">Period</div>
+        <div>24 Nov 2026 to 7 Dec 2026</div>
+        <div class="k">Pay date</div>
+        <div class="strong">10 Dec 2026</div>
+      </div>
+    </div>
+
+    <div class="section">Earnings</div>
+    <div class="lines">
+      <div class="row"><span>Ordinary hours</span><span class="r">A$3,686.00</span></div>
+      <div class="row"><span>Overtime at time and a half</span><span class="r">A$436.50</span></div>
+      <div class="row"><span>Saturday penalty rate</span><span class="r">A$97.04</span></div>
+      <div class="row"><span>Tool allowance</span><span class="r">A$45.00</span></div>
+    </div>
+    <div class="section">Deductions</div>
+    <div class="lines">
+      <div class="row"><span>Union membership</span><span class="r">A$23.50</span></div>
+      <div class="row"><span>Novated vehicle lease</span><span class="r">A$310.00</span></div>
+    </div>
+    <div class="section">Super</div>
+    <div class="lines">
+      <div class="row"><span>Australian Retirement Trust</span><span class="r">A$458.30</span></div>
+      <div class="row"><span>Australian Retirement Trust</span><span class="r">A$100.00</span></div>
+    </div>
+    <div class="section">Leave</div>
+    <div class="lines">
+      <div class="row"><span>Annual leave</span><span class="r">112.40</span></div>
+      <div class="row"><span>Personal and carer's leave</span><span class="r">61.20</span></div>
+      <div class="row"><span>Long service leave</span><span class="r">24.10</span></div>
+    </div>
+
+    <div class="sum">
+      <div class="line"><span>Gross</span><span>A$4,264.54</span></div>
+      <div class="line"><span>Tax withheld</span><span>A$1,044.81</span></div>
+    </div>
+    <div class="net"><span>Net pay</span><span>A$2,886.23</span></div>
+
+    <div class="section">Year to date</div>
+    <div class="ytd">
+      <div>A$51,174.48</div>
+      <div>A$12,537.72</div>
+      <div>A$34,634.76</div>
+      <div>A$6,699.60</div>
+    </div>
+
+    <footer class="foot">
+      <span>Harbour &amp; Vine Studio Pty Ltd</span>
+      <span>Page {page} of {pages}</span>
+    </footer>
+  </body>
+</html>

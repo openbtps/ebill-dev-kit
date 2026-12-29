@@ -39,8 +39,21 @@ export interface CapturedElement {
   children: (CapturedElement | CapturedText)[];
 }
 
+/** An `@font-face` rule of the page: the family it names, the weights and style it draws, and its file. */
+export interface CapturedFontFace {
+  family: string;
+  /** `400`, or a range `100 900`. */
+  weight: string;
+  style: string;
+  /** The file's address, as the page resolved it; undefined when the rule names no file by URL. */
+  url?: string;
+  /** The stylesheet the rule is in, for messages. */
+  sheet: string;
+}
+
 export interface Capture {
   body: CapturedElement;
+  fontFaces: CapturedFontFace[];
   /** The custom properties set on `:root`, by name without `--`, as written. */
   variables: Record<string, string>;
   /** The `:root` custom properties resolved to colours, where they are colours. */
@@ -98,6 +111,7 @@ export const STYLE_PROPERTIES = [
   "font-size",
   "font-weight",
   "font-style",
+  "font-variant-numeric",
   "line-height",
   "letter-spacing",
   "text-align",
@@ -209,10 +223,32 @@ export function capturePage(args: { style: readonly string[]; typed: readonly st
   };
   /** Every style rule of the page, in order, @media and @supports opened. */
   const rules: { rule: CSSStyleRule; sheet: string }[] = [];
+  const fontFaces: CapturedFontFace[] = [];
   const collect = (list: CSSRuleList, sheet: string): void => {
     for (const rule of Array.from(list)) {
       if (rule instanceof CSSStyleRule) rules.push({ rule, sheet });
       else if (rule instanceof CSSGroupingRule) collect(rule.cssRules, sheet);
+      else if (rule instanceof CSSImportRule && rule.styleSheet) {
+        try {
+          collect(rule.styleSheet.cssRules, sheetName(rule.styleSheet));
+        } catch {
+          // An imported sheet the page may not read.
+        }
+      } else if (rule instanceof CSSFontFaceRule) {
+        const src = rule.style.getPropertyValue("src");
+        const url = /url\(\s*["']?([^"')]+)["']?\s*\)/.exec(src)?.[1];
+        const base = rule.parentStyleSheet?.href ?? document.baseURI;
+        fontFaces.push({
+          family: rule.style
+            .getPropertyValue("font-family")
+            .trim()
+            .replace(/^["']|["']$/g, ""),
+          weight: rule.style.getPropertyValue("font-weight").trim() || "400",
+          style: rule.style.getPropertyValue("font-style").trim() || "normal",
+          ...(url === undefined ? {} : { url: new URL(url, base).href }),
+          sheet,
+        });
+      }
     }
   };
   for (const sheet of Array.from(document.styleSheets)) {
@@ -386,5 +422,5 @@ export function capturePage(args: { style: readonly string[]; typed: readonly st
 
   const body = read(document.body, false);
   if (!body) throw new Error("The page has no body to read.");
-  return { body, variables, colours, width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight };
+  return { body, fontFaces, variables, colours, width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight };
 }

@@ -1,18 +1,13 @@
-# eBill's font catalogue, bundled with the CLI
+# The starter's fonts
 
-The faces a template may draw in, so a design is made with exactly the faces eBill draws and nothing is fetched at any
-time. `ebill app init --template` copies them into a template's `design/fonts/`, with `fonts.css`; the compiler and the
-preview load them into the browser from here.
+`ebill app init --template` copies this folder into a template's `design/fonts/`. It holds two faces of eBill's font
+catalogue, so a new template compiles with no network:
 
-| Family                     | File                                                                       | Licence                                           |
-| -------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------- |
-| Geist                      | `geist/Geist-Variable-latin.woff2`                                         | SIL OFL 1.1, `geist/OFL.txt`                      |
-| Geist Mono                 | `geist-mono/GeistMono-Variable-latin.woff2`                                | SIL OFL 1.1, `geist-mono/OFL.txt`                 |
-| Source Serif 4             | `source-serif-4/SourceSerif4-Variable-latin.woff2`                         | SIL OFL 1.1, `source-serif-4/OFL.txt`             |
-| Atkinson Hyperlegible Next | `atkinson-hyperlegible-next/AtkinsonHyperlegibleNext-Variable-latin.woff2` | SIL OFL 1.1, `atkinson-hyperlegible-next/OFL.txt` |
+| Family     | File                             | Licence                           |
+| ---------- | -------------------------------- | --------------------------------- |
+| Geist      | `geist/Geist[wght].ttf`          | SIL OFL 1.1, `geist/OFL.txt`      |
+| Geist Mono | `geist-mono/GeistMono[wght].ttf` | SIL OFL 1.1, `geist-mono/OFL.txt` |
 
-Copied unchanged from eBillAddress's own bundled fonts (ebill-sass `packages/design-tokens/fonts`), which are the
-variable fonts subset to Basic Latin, Latin-1, Latin Extended-A, general punctuation, € and ™, as WOFF2.
-
-INTERIM (EBA-595): eBill's font catalogue pipeline (ebill-sass slice 2) replaces this list and these files when it is
-published.
+Both are the files of google/fonts at the commit eBill's catalogue pins (`FONT_SOURCE_COMMIT`), unchanged; their SHA-256
+are the ones eBill records (`@ebilladdress/templates/font-pins.json`), and a test holds them to it. `ebill app fonts`
+lists the rest of the catalogue and adds any face to a design the same way.

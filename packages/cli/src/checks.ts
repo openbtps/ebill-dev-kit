@@ -147,8 +147,8 @@ export const CHECKS = {
   "item-once": { where: "both", what: "A kind, a letterhead field or a signature slot is listed twice.", fix: "List each once." },
   "section-text": { where: "both", what: "`terms` or `footer` is listed with no text for it.", fix: "Add `text.terms` or `text.footer`, or drop the section." },
 
-  // template.json in the template format (EBA-595), compiled from a design by `ebill app compile`. The names and wording
-  // of the spec's push checks (section 8.1).
+  // template.json in the template format (EBA-595), compiled from a design by `ebill app compile`. The static checks are
+  // eBill's own (@ebilladdress/templates, the code eBill runs at push), each `template-<check>`, in eBill's words.
   "template-schema": {
     where: "both",
     what: "Schema: an unknown key or value, a wrong type, or a `format` eBill does not know.",
@@ -156,32 +156,47 @@ export const CHECKS = {
   },
   "template-json-size": {
     where: "both",
-    what: "Size: the JSON is over 96 KiB, or over 1,500 nodes.",
+    what: "Size: the JSON, its fonts included, is over 2 MB.",
+    fix: "Use fewer faces: each font a template carries is up to about 160 KB.",
+  },
+  "template-nodes": {
+    where: "both",
+    what: "Nodes: over 1,500 nodes in the template, or nested over 40 deep.",
     fix: "Simplify the design: fewer elements, shapes drawn as one path.",
   },
   "template-words": {
     where: "both",
-    what: "Words: not plain words; payment or contact details; text that looks like an amount or a date; a status or trust word.",
-    fix: "Change the words in your HTML. Only eBill writes amounts, dates and statuses (paid, overdue, copy, verified and the like).",
+    what: "Words: not plain words; payment or contact details; text that looks like an amount or a date; a status or trust word; too long.",
+    fix: "Change the words in your HTML. Only eBill writes amounts, dates and statuses (paid, overdue, copy, verified and the like). A label is at most 40 characters.",
   },
   "template-fonts": {
     where: "both",
-    what: "Fonts: a face not in eBill's font catalogue, or more than 7 faces.",
-    fix: "Use the catalogue's families (design/fonts/fonts.css), and at most 7 family and weight pairs.",
+    what: "Fonts: a face the theme names that the template does not carry, more than 8 fonts, or a font whose digits cannot be read.",
+    fix: "Draw each face from a font file of your design (`ebill app fonts` adds eBill's catalogue's); money, dates and numbers need legible digits.",
+  },
+  "template-facts": {
+    where: "both",
+    what: "Facts: a fact, list or slot eBill does not know, or not of a kind that draws it, or a format that is not its own.",
+    fix: "Type the sample's values (`ebill app samples <kind>`) and compile again.",
   },
   "template-required-facts": {
     where: "both",
     what: "Required facts: a fact the kind must show is not bound, or is bound only under a condition.",
     fix: "Type the sample's value for it in that kind's design (`ebill app samples <kind>`), where nothing hides it.",
   },
-  "template-placed-facts": {
+  "template-placed-node": {
     where: "both",
     what: "Placed nodes: a fact inside a placed node (`position: absolute`, or fixed page art).",
     fix: "Put the fact in the flow; keep absolutely positioned elements for decoration and fixed words.",
   },
+  "template-conditions": {
+    where: "both",
+    what: "Conditions: a `when` that is not one of eBill's conditions.",
+    fix: "Compile it again with `ebill app compile`; never edit `template.json` by hand.",
+  },
   "template-limits": {
     where: "both",
-    what: "Limits: too many gradient stops, shapes, path characters or pieces of words.",
+    what: "Limits: too many gradient stops, shapes, path characters, pieces of words, colours or styles.",
     fix: "At most 8 gradient stops; 500 shapes, 30,000 path characters and 150 pieces of words per page; 20,000 characters a path.",
   },
   "template-design": {
@@ -195,9 +210,9 @@ export const CHECKS = {
     fix: "Run `ebill app compile`, so the template you push is your design.",
   },
   "template-stress": {
-    where: "cli",
-    what: "Stress checks: drawn with a sample or stress document, a fact is cut off, under 8 px, unreadable against what is behind it, or missing.",
-    fix: "Give facts room to grow (long names, 60 lines, the longest amounts) and 4.5:1 contrast (3:1 when large). `ebill app preview` shows each.",
+    where: "both",
+    what: "Stress checks: eBill's engine compiled a kind with one of eBill's samples or stress documents, and the receiver's checks or eBill's refused it: a fact cut off, covered, unreadable against what is behind it, too small, or a glyph a font lacks.",
+    fix: "Give facts room to grow (long names, 60 lines, the longest amounts) and contrast; draw every character the samples use. `ebill app preview` shows each.",
   },
 } as const satisfies Record<string, CheckInfo>;
 

@@ -1,6 +1,6 @@
 /* Your template's look. Plain CSS: the kit reads it as the browser lays it out, and compiles what it can carry.
-   eBill's fonts are in fonts/fonts.css; use them by name. Colours on :root are the theme's: the ones listed in
-   template.toml are the business's to change. */
+   The fonts are in fonts/ (fonts.css names them): a template carries its own, made from these files. Colours on :root
+   are the theme's: the ones listed in template.toml are the business's to change. */
 @import url("fonts/fonts.css");
 
 :root {
@@ -30,8 +30,8 @@ body {
 }
 
 .band {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
   padding: 24px 28px;
   border-radius: 12px;
@@ -41,9 +41,8 @@ body {
 
 .band h1 {
   margin: 0;
-  font-family: "Source Serif 4", serif;
-  font-size: 30px;
-  line-height: 36px;
+  font-size: 28px;
+  line-height: 34px;
   font-weight: 700;
 }
 
@@ -53,8 +52,7 @@ body {
 }
 
 .band .logo {
-  justify-self: end;
-  width: 160px;
+  width: 48px;
   height: 48px;
 }
 
@@ -63,6 +61,12 @@ body {
   grid-template-columns: 1fr 1fr;
   gap: 24px;
   margin-top: 28px;
+}
+
+.party {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .label {
@@ -74,20 +78,27 @@ body {
   text-transform: uppercase;
 }
 
-.name {
-  font-size: 14px;
+.name,
+.strong {
+  font-size: 13px;
   font-weight: 600;
+}
+
+.address {
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
 }
 
 .ids {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 10px;
 }
 
 .details {
   display: flex;
-  gap: 32px;
+  gap: 40px;
   margin-top: 24px;
   padding: 12px 0;
   border-top: 1px solid var(--line);
@@ -98,33 +109,15 @@ table {
   width: 100%;
   margin-top: 24px;
   border-collapse: collapse;
-  table-layout: fixed;
-}
-
-/* Each column's width, on the head's cells: the description takes what is left. */
-th:nth-child(2) {
-  width: 32px;
-}
-
-th:nth-child(3),
-th:nth-child(6) {
-  width: 120px;
-}
-
-th:nth-child(4) {
-  width: 72px;
-}
-
-th:nth-child(5) {
-  width: 36px;
 }
 
 th {
   padding: 8px;
-  border-bottom: 2px solid var(--primary);
   color: var(--muted);
+  background: var(--wash);
   font-size: 10px;
   font-weight: 600;
+  letter-spacing: 0.8px;
   text-align: left;
   text-transform: uppercase;
 }
@@ -134,23 +127,24 @@ td {
   border-bottom: 1px solid var(--line);
 }
 
-tbody tr:nth-child(even) {
-  background: var(--wash);
-}
-
 .num {
   text-align: right;
 }
 
-td.num,
-.totals .num {
+td.num {
   font-family: "Geist Mono", monospace;
+  font-size: 11px;
+}
+
+td.amount {
+  font-family: "Geist", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .totals {
   display: flex;
   flex-direction: column;
-  gap: 6px;
   width: 260px;
   margin: 20px 0 0 auto;
 }
@@ -158,13 +152,11 @@ td.num,
 .totals .row {
   display: flex;
   justify-content: space-between;
+  padding: 4px 0;
 }
 
 .totals .total {
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: var(--secondary);
-  color: var(--ink);
+  border-top: 2px solid var(--primary);
   font-size: 16px;
   font-weight: 700;
 }
@@ -175,11 +167,13 @@ td.num,
   border-left: 3px solid var(--secondary);
 }
 
-.terms {
-  margin-top: 16px;
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 15px;
+.note p,
+.note ul {
+  margin: 4px 0 0;
+}
+
+.note strong {
+  font-weight: 600;
 }
 
 .footer {

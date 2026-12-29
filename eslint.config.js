@@ -7,6 +7,8 @@ export default tseslint.config(
       "**/dist/**",
       "**/node_modules/**",
       "packages/app-sdk/src/api-types.ts",
+      // eBill's template format, copied unchanged (packages/templates/scripts/sync.sh): linted in eBill.
+      "packages/templates/src/**",
       "docs/build/**",
       "docs/.docusaurus/**",
       "docs/docs/reference/**",

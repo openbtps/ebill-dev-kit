@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { CHECKS } from "./checks.ts";
 
 const SOURCE = new URL("./", import.meta.url);
-const NAMED = [/check: "([a-z-]+)"/g, /fail\(ctx, "([a-z-]+)"/g, /noDuplicates\("([a-z-]+)"\)/g, /fail\("([a-z-]+)"/g];
+const NAMED = [/check: "([a-z-]+)"/g, /: "(template-[a-z-]+)",$/gm, /fail\(ctx, "([a-z-]+)"/g, /noDuplicates\("([a-z-]+)"\)/g, /fail\("([a-z-]+)"/g];
 
 async function namesInCode(): Promise<Set<string>> {
   const names = new Set<string>();

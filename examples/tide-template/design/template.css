@@ -1,4 +1,7 @@
-/* Tide: a rail of the brand colour down the page's left edge, a serif title, a striped table. */
+/* Tide: a rail of the brand colour down the page's left edge, a serif title, a striped table. Its fonts, two faces of
+   eBill's catalogue added with "ebill app fonts", are in fonts/. */
+@import url("fonts/fonts.css");
+
 :root {
   --primary: #1d5c63;
   --secondary: #f2c14e;
@@ -6,6 +9,7 @@
   --muted: #56656d;
   --rule: #d5dde0;
   --tint: #eef4f4;
+  --paper: #ffffff;
 }
 
 html,
@@ -18,7 +22,7 @@ body {
   width: 794px;
   padding: 48px 48px 72px 96px;
   box-sizing: border-box;
-  background: #ffffff;
+  background: var(--paper);
   color: var(--ink);
   font-family: "Atkinson Hyperlegible Next", sans-serif;
   font-size: 12px;
@@ -53,7 +57,7 @@ body {
 h1 {
   margin: 0;
   color: var(--primary);
-  font-family: "Source Serif 4", serif;
+  font-family: "Lora", serif;
   font-size: 34px;
   line-height: 40px;
   font-weight: 700;
@@ -64,15 +68,21 @@ h1 {
 }
 
 .logo {
-  width: 160px;
+  width: 48px;
   height: 48px;
 }
 
 .cols {
   display: grid;
-  grid-template-columns: 1fr 1fr 180px;
+  grid-template-columns: 1fr 1fr 160px;
   gap: 24px;
   margin-top: 32px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .k {
@@ -87,14 +97,20 @@ h1 {
   font-weight: 700;
 }
 
+.ids {
+  display: flex;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
 .lines {
-  margin-top: 32px;
+  margin-top: 28px;
 }
 
 .row {
   display: grid;
-  grid-template-columns: 1fr 44px 116px 84px 128px;
-  gap: 8px;
+  grid-template-columns: 1fr 120px;
   padding: 8px 10px;
 }
 
@@ -104,10 +120,12 @@ h1 {
 
 .row.top {
   border-bottom: 2px solid var(--primary);
-  background: #ffffff;
+  background: var(--paper);
   color: var(--muted);
   font-size: 10px;
   font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 
 .r {
@@ -115,20 +133,20 @@ h1 {
 }
 
 .sum {
-  display: grid;
-  grid-template-columns: 1fr 120px;
-  row-gap: 6px;
+  display: flex;
+  flex-direction: column;
   width: 280px;
   margin: 20px 0 0 auto;
 }
 
-.due {
-  grid-column: 1 / span 2;
+.sum .line {
   display: flex;
   justify-content: space-between;
-  padding: 10px 12px;
-  border: 2px solid var(--primary);
-  border-radius: 6px;
+  padding: 4px 0;
+}
+
+.sum .due {
+  border-top: 2px solid var(--primary);
   font-size: 16px;
   font-weight: 700;
 }
@@ -140,9 +158,47 @@ h1 {
   background: var(--tint);
 }
 
+.note p,
+.note ul {
+  margin: 0;
+}
+
+.paid {
+  display: flex;
+  gap: 32px;
+  margin-top: 24px;
+  padding: 12px 14px;
+  border: 2px solid var(--primary);
+  border-radius: 6px;
+}
+
+.section {
+  margin-top: 24px;
+  color: var(--primary);
+  font-family: "Lora", serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.net {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding: 12px 14px;
+  background: var(--primary);
+  color: var(--paper);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ytd {
+  display: flex;
+  gap: 24px;
+  margin-top: 8px;
+}
+
 .letter-body {
   margin-top: 28px;
-  font-family: "Source Serif 4", serif;
   font-size: 13px;
   line-height: 20px;
 }
@@ -150,7 +206,7 @@ h1 {
 .letter-body h2 {
   margin: 16px 0 6px;
   color: var(--primary);
-  font-family: "Atkinson Hyperlegible Next", sans-serif;
+  font-family: "Lora", serif;
   font-size: 15px;
   font-weight: 700;
 }
@@ -160,15 +216,20 @@ h1 {
   margin: 0 0 10px;
 }
 
-.letter-body ul {
-  padding-left: 0;
-  list-style: none;
+.letter-body em {
+  font-style: normal;
 }
 
 .sign {
   margin-top: 12px;
   width: 180px;
-  height: 60px;
+  height: 54px;
+}
+
+.accept {
+  margin-top: 24px;
+  padding: 12px 14px;
+  border: 1px dashed var(--primary);
 }
 
 .foot {

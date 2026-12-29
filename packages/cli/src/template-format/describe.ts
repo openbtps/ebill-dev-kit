@@ -1,48 +1,49 @@
-// `ebill app samples`: a sample document's values, as a developer types them into a design. Each fact is listed with the
-// way the kit writes it by default and the other ways it is found (money's groupings, every date pattern).
-import { typeOf, type Kind, type Value } from "./facts.ts";
-import { bodyHtml } from "./render.ts";
-import { SAMPLE_IMAGES, samplesOf } from "./samples.ts";
-import { written, writings } from "./writing.ts";
+// `ebill app samples`: a sample document's values, as a developer types them into a design. eBill's own samples
+// (@ebilladdress/templates), each fact written as eBill writes it, with the other ways eBill can write it: type any
+// one of them, and the compiler finds the fact and how it is to be written.
+import type { Kind } from "@ebilladdress/templates";
+import { SAMPLE_FILES } from "./sample-images.ts";
+import { bodyOf, samplesFor, hasSignature, listsOf, plainOf, writingsOf, type Writing } from "./sample-data.ts";
 
-function line(name: string, value: Value): string {
-  const shown = written(value).replace(/\n/g, " / ");
-  const others =
-    typeOf(value) === "date"
-      ? `  (or ${writings(value)
-          .map((one) => one.text)
-          .filter((text) => text !== written(value))
-          .slice(0, 4)
-          .join(", ")}, ...)`
-      : "";
-  const money = typeOf(value) === "money" ? "  (any grouping and decimal mark; a prefix or suffix such as $ or AUD is kept)" : "";
-  const lines = written(value).includes("\n") ? "  (its lines: a <br> between them, or any white space)" : "";
-  return `  ${name.padEnd(26)} ${shown}${others}${money}${lines}\n`;
+const FORMAT_WORDS: Record<string, string> = {
+  symbol: "with its currency's mark",
+  code: "with its currency's code",
+  plain: "as a plain number",
+  short: "short",
+  long: "long",
+  numeric: "as numbers",
+};
+
+function line(fact: string, writings: Writing[]): string {
+  const [first, ...others] = writings;
+  if (!first) return "";
+  const shown = first.markdown ? plainOf(first.text) : first.text;
+  const ways = others.length > 0 ? `  (or ${others.map((one) => `"${one.text}" ${FORMAT_WORDS[one.format ?? ""] ?? ""}`.trim()).join(", ")})` : "";
+  return `  ${fact.padEnd(24)} ${shown}${ways}\n`;
 }
 
-/** The sample `name` of `kind` (the full one when not given), described for a developer. */
+/** The sample `name` of `kind` (its full sample when not given), described for a developer. */
 export function describeSample(kind: Kind, name = "full"): string {
-  const sample = samplesOf(kind).find((one) => one.name === name);
-  if (!sample)
-    throw new TypeError(
-      `${kind} has no sample "${name}": use ${samplesOf(kind)
-        .map((one) => one.name)
-        .join(", ")}.`,
-    );
-  const { document } = sample;
-  let out = `The ${kind} sample "${sample.name}": ${sample.title}.\nType these values where you want each fact; the compiler finds each by its value.\n\n`;
-  for (const [fact, value] of Object.entries(document.facts)) out += line(fact, value);
-  for (const [list, items] of Object.entries(document.lists)) {
-    out += `\n  ${list}: ${String(items.length)} rows. Write every row, each in its own element (a <div> or <tr>), drawn alike.\n`;
-    items.forEach((item, index) => {
-      out += `    row ${String(index + 1)}\n`;
-      for (const [key, value] of Object.entries(item)) out += `  ${line(`${list}.${key}`, value)}`;
+  const samples = samplesFor(kind);
+  const sample = samples.find((one) => one.id === `${kind}/${name}`);
+  if (!sample) throw new TypeError(`${kind} has no sample "${name}": use ${samples.map((one) => one.id.slice(kind.length + 1)).join(", ")}.`);
+  let out = `The ${kind} sample "${name}": ${sample.title}.\nType these values where you want each fact; the compiler finds each by its value.\n\n`;
+  const byFact = new Map<string, Writing[]>();
+  for (const writing of writingsOf(sample)) byFact.set(writing.fact, [...(byFact.get(writing.fact) ?? []), writing]);
+  for (const [fact, writings] of byFact) if (fact !== "document.notes") out += line(fact, writings);
+  for (const { list, rows } of listsOf(sample)) {
+    out += `\n  ${list}: ${String(rows.length)} rows. Write every one, each in its own element (a <div> or <tr>), drawn alike; eBill draws the columns.\n`;
+    rows.forEach((row, index) => {
+      out += `    ${String(index + 1)}. ${row.anchor}${row.cells.length > 0 ? `  (${row.cells.map((cell) => cell.text).join(", ")})` : ""}\n`;
     });
   }
-  if (document.slots.logo) out += `\n  The sender's logo: <img src="${SAMPLE_IMAGES.logo}">\n`;
-  if (document.slots.signature) out += `  A drawn signature: <img src="${SAMPLE_IMAGES.signature}">\n`;
-  if (document.slots.body) out += `\n  The letter's body: put this in one element, and style its p, h2, ul and li.\n\n${bodyHtml(document.slots.body)}\n`;
-  const others = samplesOf(kind).filter((one) => one.name !== sample.name);
-  out += `\nOther samples of ${kind} (ebill app samples ${kind} --sample <name>): ${others.map((one) => one.name).join(", ")}.\n`;
+  if (sample.logo) out += `\n  The sender's logo: <img src="${SAMPLE_FILES.logo}">\n`;
+  if (hasSignature(sample)) out += `  The signatory's drawn signature: <img src="${SAMPLE_FILES.signature}">\n`;
+  const notes = writingsOf(sample).find((writing) => writing.fact === "document.notes");
+  if (notes) out += `\n  The notes (markdown): put them in one element, and style its p, ul, li, strong and em.\n\n${notes.text}\n`;
+  const body = bodyOf(sample);
+  if (body !== undefined) out += `\n  The letter's body (markdown): put it in one element, and style its p, h2, ul, li, strong and em.\n\n${body}\n`;
+  const others = samples.filter((one) => one !== sample);
+  out += `\nOther samples of ${kind} (ebill app samples ${kind} --sample <name>): ${others.map((one) => one.id.slice(kind.length + 1)).join(", ")}.\n`;
   return out;
 }
