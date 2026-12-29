@@ -1,7 +1,7 @@
-// A paged flow, drawn (Confluence 24248323, section 6): every box moved and grown as the pager decided, a table's header
-// row drawn again where the pager put it, and each frame a break cut drawn piece by piece, one piece per page. A frame
-// that `slice`s continues: its border is open where it is cut, and its corners are rounded only where it starts and
-// ends. One that `clone`s repeats its border and fill whole on every page, and its padding (the pager kept room for it).
+// A paged flow, drawn: every box moved and grown as the pager decided, a table's header row drawn again where the pager
+// put it, and each frame a break cut drawn piece by piece, one piece per page. A frame that `slice`s continues: its
+// border is open where it is cut, and its corners are rounded only where it starts and ends. One that `clone`s repeats
+// its border and fill whole on every page, and its padding (the pager kept room for it).
 import { childrenOf, type Box, type FrameBox, type Fragment } from "./boxes.ts";
 import { edgesWithin, type Plan } from "./paginate.ts";
 import { EPSILON, NO_EDGES, type Edges, type Sheets } from "./sheets.ts";

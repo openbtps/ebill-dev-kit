@@ -1,6 +1,6 @@
-// What a template carries for BoundView itself (founder, 2026-12-29; Confluence 24248323, sections 8.6 and 10): its
-// fonts as BoundView glyph data, and its images as BoundView images. eBill never parses a font file or an image file:
-// the dev kit converts them, and eBill reads only data BoundView carries as it is, held to BoundView's own limits.
+// What a template carries for BoundView itself: its fonts as BoundView glyph data, and its images as BoundView images.
+// eBill never parses a font file or an image file: the dev kit converts them, and eBill reads only data BoundView
+// carries as it is, held to BoundView's own limits.
 import { isPathData } from "@btps/sdk/boundview";
 import { z } from "zod";
 import { LIMITS } from "./limits.ts";

@@ -1,8 +1,8 @@
-// The BoundView's elements, in the safe order (Confluence 24248323, section 5, step 6): the page's background, then all
-// decoration (fills, borders, shapes, the logo and every label, in the order the tree paints them), then every fact,
-// then the signature. Nothing but the signature is drawn after a fact, so no decoration can cover one. Text is one
-// element per run of a line (a note's marks left out, a bold word in its own face); a fact that wraps is one fact
-// across its lines, each run bound to the range of the value it shows.
+// The BoundView's elements, in the safe order: the page's background, then all decoration (fills, borders, shapes, the
+// logo and every label, in the order the tree paints them), then every fact, then the signature. Nothing but the
+// signature is drawn after a fact, so no decoration can cover one. Text is one element per run of a line (a note's
+// marks left out, a bold word in its own face); a fact that wraps is one fact across its lines, each run bound to the
+// range of the value it shows.
 import { childrenOf, type Box, type TextBox } from "./boxes.ts";
 import { pieceOf } from "./cut.ts";
 import { ceil2, round2 } from "./numbers.ts";

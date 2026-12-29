@@ -1,8 +1,8 @@
-// Compiling a template for one document straight into its BoundView (Confluence 24248323, section 5): build the
-// layout tree, measure and lay out the flow, know the page's height, stretch what runs full height, place the placed
-// nodes, write the BoundView in the safe order, and check it as the receiver will and by eBill's stricter rules. The
-// same code runs in the browser (Compose and Send) and in Node (the push job and the dev kit); nothing here reads a
-// file or the network. Every kind, over as many pages as it takes (pages.ts).
+// Compiling a template for one document straight into its BoundView: build the layout tree, measure and lay out the
+// flow, know the page's height, stretch what runs full height, place the placed nodes, write the BoundView in the safe
+// order, and check it as the receiver will and by eBill's stricter rules. The same code runs in the browser (Compose
+// and Send) and in Node (the push job and the dev kit); nothing here reads a file or the network. Every kind, over as
+// many pages as it takes (pages.ts).
 import type { BTPBoundView } from "@btps/sdk/boundview";
 import { COMPILED, LIMITS } from "../limits.ts";
 import type { Template } from "../schema.ts";
@@ -110,7 +110,7 @@ const refused = (check: CompileFailure["check"], node: string, reason: string): 
 export function compileView(template: Template, input: CompileInput): Compiled {
   const node = `layouts.${input.kind}`;
   const layout = template.layouts?.[input.kind];
-  // A template covers only the kinds its developer designed: eBill fills no other kind with a default (founder, 2026-12-29).
+  // A template covers only the kinds its developer designed: eBill fills no other kind with a default.
   if (!layout) return refused("layout", node, `this template does not cover ${input.kind}s`);
   const theme = new Theme(template);
   const ctx: BuildContext = { template, theme, input, failures: [], fonts: new Map(), numbered: [] };
@@ -158,8 +158,7 @@ function tooLong(view: BTPBoundView): CompileFailure[] {
 }
 
 /**
- * The BoundView of `input` drawn by `template`: compiled (steps 1 to 6), then checked by the receiver's checks and
- * eBill's own (step 7).
+ * The BoundView of `input` drawn by `template`: compiled, then checked by the receiver's checks and eBill's own.
  */
 export function compileTemplate(template: Template, input: CompileInput): CompileResult {
   const { view, emitted, failures } = compileView(template, input);

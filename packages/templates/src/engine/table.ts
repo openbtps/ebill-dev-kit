@@ -1,6 +1,6 @@
-// A document's list drawn as a table or as named figures (Confluence 24248323, section 4.1, the cells helper): the
-// columns and the names are eBill's, the template styles them. Every cell is a fact, bound to its own field; a header
-// and a figure's name are eBill's words. Shared by the bills' lists (lists.ts) and the payslip's (payslip-lists.ts).
+// A document's list drawn as a table or as named figures (the cells helper): the columns and the names are eBill's, the
+// template styles them. Every cell is a fact, bound to its own field; a header and a figure's name are eBill's words.
+// Shared by the bills' lists (lists.ts) and the payslip's (payslip-lists.ts).
 import type { Path } from "../failures.ts";
 import type { Border } from "../node-parts.ts";
 import type { RepeatNode } from "../nodes.ts";

@@ -1,6 +1,6 @@
-// The static checks (Confluence 24248323, section 8.1): what eBill's push job and the dev kit's `validate` run on a
-// template's JSON, with the same words. Nesting and size first, so nothing deeper or larger is read; then the schema; then what a schema
-// cannot say. A template with no failures is one eBill may compile; compiling the stress documents checks the rest.
+// The static checks: what eBill's push job and the dev kit's `validate` run on a template's JSON, with the same words.
+// Nesting and size first, so nothing deeper or larger is read; then the schema; then what a schema cannot say. A
+// template with no failures is one eBill may compile; compiling the stress documents checks the rest.
 import { factFailures } from "./check-facts.ts";
 import { limitChecks } from "./check-limits.ts";
 import { referenceChecks } from "./check-refs.ts";

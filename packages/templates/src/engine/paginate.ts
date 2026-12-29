@@ -1,10 +1,10 @@
-// Breaking the flow into pages (Confluence 24248323, section 6). The flow is laid out once as one long column; the pager
-// then walks it and moves down whatever a page's end would cut, never anything else. It breaks between the parts of a
-// column (the layout's top-level parts among them), between the rows of a grid or a table (a row that fits on a page is
-// never cut; one taller than a page is broken cell by cell, side by side), and between the lines of a long text (never
-// leaving one line alone on either side). A frame that keeps together moves whole; one that keeps with the next moves
-// with the start of what follows. A table's header row is drawn again at the top of each page the table continues on,
-// and never ends a page alone. Nothing is measured again: a part moves, and the frames around it grow by as much.
+// Breaking the flow into pages. The flow is laid out once as one long column; the pager then walks it and moves down
+// whatever a page's end would cut, never anything else. It breaks between the parts of a column (the layout's top-level
+// parts among them), between the rows of a grid or a table (a row that fits on a page is never cut; one taller than a
+// page is broken cell by cell, side by side), and between the lines of a long text (never leaving one line alone on
+// either side). A frame that keeps together moves whole; one that keeps with the next moves with the start of what
+// follows. A table's header row is drawn again at the top of each page the table continues on, and never ends a page
+// alone. Nothing is measured again: a part moves, and the frames around it grow by as much.
 import { insetsOf, type Box, type FrameBox, type TextBox } from "./boxes.ts";
 import { EPSILON, NO_EDGES, type Edges, type Sheets } from "./sheets.ts";
 

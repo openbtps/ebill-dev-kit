@@ -8,8 +8,7 @@ import type { Failure } from "../manifest.ts";
 import { TEMPLATE_FILE } from "../template-parts.ts";
 import { NoBrowserError, openBrowser } from "./browser.ts";
 import { DESIGN_DIR, compileProject } from "./project.ts";
-import type { Template } from "@ebilladdress/templates";
-import { lengthWarnings, stressAll, stressFailures } from "./stress.ts";
+import { templateStress } from "./stress.ts";
 import { isTemplateFormat, validateTemplateFormat } from "./validate.ts";
 
 /**
@@ -39,10 +38,7 @@ export async function templateChecks(dir: string, env?: Record<string, string | 
     return { failures: [], notes: [] };
   }
   if (!isTemplateFormat(raw) || validateTemplateFormat(raw).length > 0) return { failures: [], notes: [] };
-  const template = raw as Template;
-  const stressed = stressAll(template);
-  const stress = stressFailures(stressed);
-  const warnings = lengthWarnings(template, stressed);
+  const { failures: stress, warnings } = templateStress(raw);
   if (!(await exists(join(dir, DESIGN_DIR)))) return { failures: stress, notes: warnings };
   let browser;
   try {

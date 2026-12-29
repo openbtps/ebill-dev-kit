@@ -1,6 +1,6 @@
-// The five node types a layout is made of, and the slot helper (Confluence 24248323, section 4.1): frame (a box of
-// nodes), shape (decoration), text (fixed words), field (a fact eBill writes), repeat (a document's list, or decoration
-// drawn many times), and slot (the logo, the signature or a letter's body). Unknown keys are refused everywhere.
+// The five node types a layout is made of, and the slot helper: frame (a box of nodes), shape (decoration), text (fixed
+// words), field (a fact eBill writes), repeat (a document's list, or decoration drawn many times), and slot (the logo,
+// the signature or a letter's body). Unknown keys are refused everywhere.
 import { z } from "zod";
 import { SLOT_NAMES, type SlotName } from "./facts.ts";
 import { LIMITS } from "./limits.ts";

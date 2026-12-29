@@ -1,7 +1,7 @@
-// Placement (Confluence 24248323, section 5, steps 3 to 5): with the flow laid out, its height is known; whatever
-// should run full height is stretched; then every placed node is put where it is pinned: to its parent, the page, the
-// first or last page, the whole document, or another node by `#id`; pinned to a page, it is the page its parent starts
-// on. A placed node never moves anything else. Pinned top and bottom, it runs between them (a side rail).
+// Placement: with the flow laid out, its height is known; whatever should run full height is stretched; then every
+// placed node is put where it is pinned: to its parent, the page, the first or last page, the whole document, or
+// another node by `#id`; pinned to a page, it is the page its parent starts on. A placed node never moves anything
+// else. Pinned top and bottom, it runs between them (a side rail).
 import { childrenOf, type Box, type Laying } from "./boxes.ts";
 import type { Rect } from "./theme.ts";
 

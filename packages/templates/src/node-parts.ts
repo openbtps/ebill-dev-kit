@@ -1,5 +1,5 @@
-// The parts every node type shares (Confluence 24248323, sections 4.1, 4.3 and 5): sizes, spacing, borders, placement,
-// a grid cell, and the fixed list of conditions a node may be shown under. A template cannot write its own logic.
+// The parts every node type shares: sizes, spacing, borders, placement, a grid cell, and the fixed list of conditions a
+// node may be shown under. A template cannot write its own logic.
 import { z } from "zod";
 import { KINDS, isFactName, isListName, SLOT_NAMES } from "./facts.ts";
 import { LIMITS } from "./limits.ts";

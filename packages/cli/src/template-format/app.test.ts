@@ -94,7 +94,10 @@ test("validate's stress checks find a fact that cannot be read, and a template.j
   const result = await ebill(dir, "app", "validate");
   assert.equal(result.code, EXIT.failed);
   // eBill's engine and the receiver's checks, as at push: the number on the band cannot be read, with every sample.
-  assert.match(result.err, /layouts\.invoice\.children\[0\]\S* {2}\(template-stress\)\n {4}.*contrast.*"invoice\/full", "invoice\/line-discounts"/);
+  assert.match(
+    result.err,
+    /layouts\.invoice\.children\[0\]\S* {2}\(template-stress\)\n {4}.*contrast.*\(with the sample "Every field, four lines", invoice\/full\)/,
+  );
 });
 
 test("samples lists a kind's values; an unknown kind or sample is refused", async () => {

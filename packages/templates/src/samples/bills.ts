@@ -148,4 +148,14 @@ function receiptSamples(): Sample<"receipt">[] {
 }
 
 export const INVOICE_SAMPLES = invoiceSamples();
+
+/**
+ * The stress suite's deliberately long bill (stress.ts): the full sample with `lines` ordinary lines. Not among the
+ * samples: it is meant to be too long for most designs, and the push job shortens it until it fits.
+ */
+export function longBill(kind: "invoice" | "receipt", lines: number): Sample<"invoice"> | Sample<"receipt"> {
+  const invoice = fullInvoice({ lines: manyLines(lines) });
+  const title = `${String(lines)} lines`;
+  return kind === "invoice" ? sample("invoice", "long", "stress", title, invoice) : sample("receipt", "long", "stress", title, receiptOf(invoice));
+}
 export const RECEIPT_SAMPLES = receiptSamples();

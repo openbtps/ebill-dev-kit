@@ -1,6 +1,6 @@
-// The limits that add up over a template (Confluence 24248323, sections 8.1 and 10): its nodes, how deep they nest, and
-// per kind what everything that kind can draw adds up to: decoration elements, path characters, pieces of fixed words.
-// Counted over the whole of what a kind draws, so a template within them is within them on any one page.
+// The limits that add up over a template: its nodes, how deep they nest, and per kind what everything that kind can
+// draw adds up to: decoration elements, path characters, pieces of fixed words. Counted over the whole of what a kind
+// draws, so a template within them is within them on any one page.
 import { KINDS, type Kind } from "./facts.ts";
 import { failure, type TemplateFailure } from "./failures.ts";
 import { LIMITS } from "./limits.ts";

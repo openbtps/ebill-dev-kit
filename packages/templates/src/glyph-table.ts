@@ -1,8 +1,8 @@
-// A font's glyph table as BoundView draws it (Confluence 24248323, section 15.3; slice 2): every character of
-// TEMPLATE_CHARACTERS the font draws (its advance and outline, in font units with y down), the kerning between every two
-// of them, and what each variant the font can bake in (tabular or old-style figures, small caps) puts in their place.
-// Read from a font file by the font tool (`scripts/build-fonts.mts`, and later the dev kit); what a template carries is
-// made from it by `template-font.ts`. eBill never reads a font file at send or render: a template carries the result.
+// A font's glyph table as BoundView draws it: every character of TEMPLATE_CHARACTERS the font draws (its advance and
+// outline, in font units with y down), the kerning between every two of them, and what each variant the font can bake
+// in (tabular or old-style figures, small caps) puts in their place. Read from a font file by the font tool (eBill's,
+// and the dev kit's); what a template carries is made from it by `template-font.ts`. eBill never reads a font file at
+// send or render: a template carries the result.
 //
 // The outline and kerning are read as @btps/boundview's own `glyphTable` reads them (its snapshot/fonts.ts,
 // 1.2.0-rc.3.5): absolute M, L, Q, C and Z commands in font units with y down, advances and kerning to two decimals.
@@ -75,8 +75,8 @@ const EXTENDED = [
 
 /**
  * The characters a template's font is made for, within BoundView's 256 glyphs a font: Basic Latin, Latin-1, the general
- * punctuation documents use, the euro and the trade mark (what eBill's bundled web fonts cover,
- * packages/design-tokens/fonts/README.md), and the Latin Extended-A letters of EXTENDED. Every one of ALWAYS is among them.
+ * punctuation documents use, the euro and the trade mark (what eBill's bundled web fonts cover), and the Latin
+ * Extended-A letters of EXTENDED. Every one of ALWAYS is among them.
  */
 export const TEMPLATE_CHARACTERS: readonly string[] = [
   ...[...range(0x20, 0x7e), ...range(0xa0, 0xff).filter((code) => code !== 0xad)].map((code) => String.fromCodePoint(code)),

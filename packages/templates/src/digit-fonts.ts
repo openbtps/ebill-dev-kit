@@ -1,9 +1,9 @@
-// The fonts whose digits are checked (font-digits.ts): those a fact can be drawn in (founder, 2026-12-29). Any font
-// BoundView can carry is allowed; the digit check is there so that money, dates and numbers are legible. So a font is
-// checked when some fact whose value can have digits can be drawn in it: a field's face, the faces its `styles` name
-// (a rich text's paragraphs, headings, lists, bold and italic), a list's cells and figures, and a letter's body. A font
-// only static words are drawn in (labels, headings, decoration) is not: the compile still refuses a glyph it lacks.
-// Every face is resolved as the engine resolves it (engine/theme.ts), and where it may draw a face it is counted.
+// The fonts whose digits are checked (font-digits.ts): those a fact can be drawn in. Any font BoundView can carry is
+// allowed; the digit check is there so that money, dates and numbers are legible. So a font is checked when some fact
+// whose value can have digits can be drawn in it: a field's face, the faces its `styles` name (a rich text's
+// paragraphs, headings, lists, bold and italic), a list's cells and figures, and a letter's body. A font only static
+// words are drawn in (labels, headings, decoration) is not: the compile still refuses a glyph it lacks. Every face is
+// resolved as the engine resolves it (engine/theme.ts), and where it may draw a face it is counted.
 import { FACTS, isFactName, type FactName } from "./facts.ts";
 import type { RichStyles } from "./node-parts.ts";
 import type { Node, RepeatNode } from "./nodes.ts";

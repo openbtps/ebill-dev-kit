@@ -1,8 +1,7 @@
-// A document's lists as rows (Confluence 24248323, section 4.1, the cells helper): the lines table in the document's
-// own columns, the totals, the sender's identifiers, and a payslip's lists (payslip-lists.ts). A template styles them
-// and never chooses them: the Discount column appears only when a line has a discount of its own, the Discount total
-// only with a whole-invoice discount. Every cell is a fact, bound to its own field; the column names and the totals'
-// names are eBill's words.
+// A document's lists as rows (the cells helper): the lines table in the document's own columns, the totals, the
+// sender's identifiers, and a payslip's lists (payslip-lists.ts). A template styles them and never chooses them: the
+// Discount column appears only when a line has a discount of its own, the Discount total only with a whole-invoice
+// discount. Every cell is a fact, bound to its own field; the column names and the totals' names are eBill's words.
 import { taxChoiceOf, taxWords } from "../documents/typed-tax.ts";
 import type { Path } from "../failures.ts";
 import type { RepeatNode } from "../nodes.ts";

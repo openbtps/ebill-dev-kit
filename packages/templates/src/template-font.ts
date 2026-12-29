@@ -1,8 +1,8 @@
-// A face's glyph table as a template carries it (Confluence 24248323, section 15.3; founder, 2026-12-29): BoundView
-// glyph data in `template.fonts`, once per template, every kind it covers naming it through `theme.faces`. One glyph a
-// character, at most BoundView's 256; the kerning of its pairs, at most BoundView's 4,096, the strongest kept when a
-// font kerns more (a pair left out is measured unkerned by eBill and the receiver alike). A variant (tabular figures,
-// say) is baked in: its glyphs take the plain ones' places. The engine cuts it again to what one document draws.
+// A face's glyph table as a template carries it: BoundView glyph data in `template.fonts`, once per template, every
+// kind it covers naming it through `theme.faces`. One glyph a character, at most BoundView's 256; the kerning of its
+// pairs, at most BoundView's 4,096, the strongest kept when a font kerns more (a pair left out is measured unkerned by
+// eBill and the receiver alike). A variant (tabular figures, say) is baked in: its glyphs take the plain ones' places.
+// The engine cuts it again to what one document draws.
 import { fontDataSchema, type FontData } from "./carried.ts";
 import type { FaceTable, Variant } from "./glyph-table.ts";
 import { LIMITS } from "./limits.ts";

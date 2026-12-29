@@ -10,7 +10,8 @@
 # - scripts/font-pins.json, the SHA-256 of every catalogue font file at the pinned google/fonts commit;
 # - from packages/domain/documents/src, the four files the engine imports (typed-money, typed-tax, currency, money), into
 #   src/documents/, with the engine's imports of them pointed there. Nothing else is changed.
-# It records the commit in UPSTREAM.json. Review the diff as you would eBill's: it is eBill's code.
+# It records the commit, and the hash of the cleaned copy, in UPSTREAM.json. Review the diff as you would eBill's: it is
+# eBill's code.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 repo="${1:?usage: sync.sh <ebill-sass checkout> [git ref]}"
@@ -48,11 +49,13 @@ for (const file of files(root).filter((file) => file.endsWith(".ts"))) {
 }
 JS
 
+# References to eBill's internals taken out of the comments (scripts/clean.ts); code is never touched.
+node "$here/scripts/clean.ts" "$here/src"
+
 cat > "$here/UPSTREAM.json" <<JSON
 {
   "_source": "Copied by scripts/sync.sh from openbtps/ebill-sass; never edit src/ by hand.",
   "repository": "openbtps/ebill-sass",
-  "ref": "$ref",
   "commit": "$commit",
   "tree": "$(node "$here/scripts/tree-hash.ts" "$here")"
 }

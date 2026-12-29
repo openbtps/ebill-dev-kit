@@ -1,7 +1,7 @@
-// A sample document (Confluence 24248323, sections 3.1 and 8.2): a document of one kind as eBill sends it over BTPS 1.2,
-// with what eBill draws beside its signed fields (the Ebill addresses, a recipient's email, the business's logo). The
-// same samples are the dev kit's, which a developer types into their HTML, and eBill's stress suite's. Plain data, so
-// each is exactly as JSON-serialisable as it is here.
+// A sample document: a document of one kind as eBill sends it over BTPS 1.2, with what eBill draws beside its signed
+// fields (the Ebill addresses, a recipient's email, the business's logo). The same samples are the dev kit's, which a
+// developer types into their HTML, and eBill's stress suite's. Plain data, so each is exactly as JSON-serialisable as
+// it is here.
 import type { BTPAgreementDoc, BTPInvoiceDoc, BTPLetterDoc, BTPPayslipDoc, BTPReceiptDoc } from "@btps/sdk/server";
 import type { Kind } from "../facts.ts";
 

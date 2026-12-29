@@ -1,6 +1,6 @@
-// Each face's glyph table, cut to what the document draws (Confluence 24248323, section 10; slice 0's finding): the
-// characters its labels and facts use, and only the kerning pairs that stand side by side in them. Glyphs are most of a
-// BoundView's weight; a pair that never occurs is never measured, so the receiver measures exactly as eBill did.
+// Each face's glyph table, cut to what the document draws: the characters its labels and facts use, and only the
+// kerning pairs that stand side by side in them. Glyphs are most of a BoundView's weight; a pair that never occurs is
+// never measured, so the receiver measures exactly as eBill did.
 import type { Emitted } from "./emit.ts";
 import { drawn, type Font } from "./text.ts";
 

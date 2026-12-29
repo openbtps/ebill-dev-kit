@@ -1,23 +1,23 @@
-// The template format's limits (Confluence 24248323, sections 8 and 10). Every one is checked statically at push and by
-// the dev kit's `validate`; those that depend on a real document (glyphs per face, the BoundView's size) are checked
-// again when a document is compiled. BoundView is the rule (founder, 2026-12-29): where a limit is about what a
-// BoundView carries (fonts, glyphs, images, its size), it is BoundView's own, and eBill adds none of its own.
+// The template format's limits. Every one is checked statically at push and by the dev kit's `validate`; those that
+// depend on a real document (glyphs per face, the BoundView's size) are checked again when a document is compiled.
+// BoundView is the rule: where a limit is about what a BoundView carries (fonts, glyphs, images, its size), it is
+// BoundView's own, and eBill adds none of its own.
 
 /** The only `format` a template may have today. It exists so the format can grow without breaking released templates. */
 export const TEMPLATE_FORMAT = 1;
 
 export const LIMITS = {
   /**
-   * A template's JSON, in bytes, its fonts and images included (founder, 2026-12-29: at most 2 MB). A font a template
-   * carries is a whole BoundView font (up to 256 glyphs, about 160 KiB for a face of eBill's catalogue); a document's
-   * BoundView carries only the glyphs its text draws, and is held to BoundView's own size when it is compiled.
+   * A template's JSON, in bytes, its fonts and images included (at most 2 MB). A font a template carries is a whole
+   * BoundView font (up to 256 glyphs, about 160 KiB for a face of eBill's catalogue); a document's BoundView carries
+   * only the glyphs its text draws, and is held to BoundView's own size when it is compiled.
    */
   json: 2 * 1024 * 1024,
   /** Nodes in the whole template: layouts, components, page regions, page art and theme art. */
   nodes: 1500,
   /** How deep a tree may nest: bounds every walk over it. */
   depth: 40,
-  /** Distinct fonts (BoundView's own: a face is one family at one weight and style). Slice 0 measured what they cost. */
+  /** Distinct fonts (BoundView's own: a face is one family at one weight and style). */
   faces: 8,
   /** Characters one font holds (BoundView's glyph table), its kerning pairs, and one glyph's outline in characters. */
   glyphsPerFace: 256,
@@ -65,7 +65,7 @@ export const LIMITS = {
   length: 20_000,
 } as const;
 
-/** BoundView's own limits on a compiled document, as eBill holds a compile to them (section 6). */
+/** BoundView's own limits on a compiled document, as eBill holds a compile to them. */
 export const COMPILED = {
   /** The business's logo, scaled down to fit. */
   logoBytes: 64 * 1024,

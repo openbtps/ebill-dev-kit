@@ -1,6 +1,6 @@
-// Fewer elements for the same picture (Confluence 24248323, section 11: ArtF's 230 polygons are one path a colour):
-// decoration drawn one after another in the same paint is joined into one element: paths whose outlines do not
-// overlap, table rules that meet end to end, and stripes or fills side by side. Facts are never joined.
+// Fewer elements for the same picture (ArtF's 230 polygons are one path a colour): decoration drawn one after another
+// in the same paint is joined into one element: paths whose outlines do not overlap, table rules that meet end to end,
+// and stripes or fills side by side. Facts are never joined.
 import { LIMITS } from "../limits.ts";
 import type { Emitted } from "./emit.ts";
 import type { Element } from "./shapes.ts";

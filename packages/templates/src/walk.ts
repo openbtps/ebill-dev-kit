@@ -1,7 +1,7 @@
 // Walking a template's trees: every node with where it is, the conditions it is shown under, whether it sits in a
 // placed node or in a decorative repeat, and how many times decoration around it is drawn. Which trees a kind draws:
-// its own layout (a template covers only the kinds its developer designed: founder, 2026-12-29), and the page's regions
-// and art, and the theme's art, for every kind.
+// its own layout (a template covers only the kinds its developer designed), and the page's regions and art, and the
+// theme's art, for every kind.
 import { KINDS, type Kind } from "./facts.ts";
 import type { Path } from "./failures.ts";
 import { LIMITS } from "./limits.ts";

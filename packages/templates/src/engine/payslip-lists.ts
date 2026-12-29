@@ -1,7 +1,7 @@
-// A payslip's lists (Confluence 24248323, sections 4.1 and 7): earnings, deductions, contributions and leave as tables
-// in their own columns, and the year to date as named figures. The columns are eBill's (`LISTS`), shown when an entry
-// has a value in them; an entry's category is a code (`au:penalty`), so it is shown only when an entry has no words of
-// its own to stand for it. Every cell is a fact bound to its own field; the names are eBill's words.
+// A payslip's lists: earnings, deductions, contributions and leave as tables in their own columns, and the year to date
+// as named figures. The columns are eBill's (`LISTS`), shown when an entry has a value in them; an entry's category is
+// a code (`au:penalty`), so it is shown only when an entry has no words of its own to stand for it. Every cell is a
+// fact bound to its own field; the names are eBill's words.
 import { LISTS } from "../facts.ts";
 import type { Path } from "../failures.ts";
 import type { RepeatNode } from "../nodes.ts";

@@ -1,6 +1,6 @@
-// The template format (EBA-595, Confluence 24248323): eBill's one template format. Its JSON's schema and static checks,
-// eBill's fact catalogue per kind, and the engine that compiles a template and a document into a BoundView. The sample and
-// stress documents are `./samples`.
+// The template format: eBill's one template format. Its JSON's schema and static checks, eBill's fact catalogue per
+// kind, and the engine that compiles a template and a document into a BoundView. The sample and stress documents are
+// `./samples`.
 export { fontDataSchema, imageDataSchema, type FontData, type ImageData } from "./carried.ts";
 export { checkTemplate, parseTemplate, templateOf } from "./checks.ts";
 export { FACTS, FACT_NAMES, KINDS, LISTS, LIST_NAMES, SLOTS, SLOT_NAMES, isFactName, isListName, requiredOf } from "./facts.ts";
@@ -8,6 +8,7 @@ export type { FactDef, FactName, FactValue, Kind, ListDef, ListName, SlotName } 
 export type { TemplateCheck, TemplateFailure } from "./failures.ts";
 export { digitProblems, type DigitProblem } from "./font-digits.ts";
 export { FONT_CATALOGUE, faceOf, isCatalogueFace, type CatalogueFamily, type Face } from "./fonts.ts";
+export { isTemplateFormat } from "./format.ts";
 export { COMPILED, LIMITS, TEMPLATE_FORMAT } from "./limits.ts";
 export { COMPONENT_NAMES, isCondition, type ComponentName } from "./node-parts.ts";
 export {

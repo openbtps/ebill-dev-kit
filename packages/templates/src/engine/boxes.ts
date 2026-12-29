@@ -1,6 +1,6 @@
-// The layout tree: a template's nodes for one document, with every condition decided, every fact written and every
-// list expanded into rows (Confluence 24248323, section 5). Layout sets each box's size and its place in its parent;
-// placement then sets every box's place on the page.
+// The layout tree: a template's nodes for one document, with every condition decided, every fact written and every list
+// expanded into rows. Layout sets each box's size and its place in its parent; placement then sets every box's place on
+// the page.
 import type { Border, Cell, Place, Size, Track } from "../node-parts.ts";
 import type { FrameNode, ShapeNode } from "../nodes.ts";
 import type { Paint } from "../paint.ts";

@@ -1,6 +1,6 @@
 // A shape's path data as a template writes it (SVG's commands, arcs and relative ones included) turned into the only
-// commands BoundView carries (Confluence 24248323, section 4.1): absolute M, L, Q, C and Z. Arcs become cubic curves,
-// S and T their reflected curves, H and V lines. Read, never run: path-data.ts has already refused anything else.
+// commands BoundView carries: absolute M, L, Q, C and Z. Arcs become cubic curves, S and T their reflected curves, H
+// and V lines. Read, never run: path-data.ts has already refused anything else.
 import { apply, num, type Matrix, type Point } from "./numbers.ts";
 
 export type Command = { type: "M" | "L"; to: Point } | { type: "Q"; c1: Point; to: Point } | { type: "C"; c1: Point; c2: Point; to: Point } | { type: "Z" };

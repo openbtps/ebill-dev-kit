@@ -1,8 +1,8 @@
-// Decoration as BoundView draws it (Confluence 24248323, sections 4.1 and 11): a frame's fill and borders, a shape, the
-// logo. A shape's rotate, scale, skew and flip are worked into its coordinates about its centre, and its view box (when
-// it has one) is stretched over its box; a rectangle that is turned, an ellipse, a polygon and a path become path data
-// of M, L, Q, C and Z. BoundView has no round caps: a dotted border is square dots. BoundView dashes lines only, so
-// another shape's dashed outline is drawn as a path of dashes (dashes.ts).
+// Decoration as BoundView draws it: a frame's fill and borders, a shape, the logo. A shape's rotate, scale, skew and
+// flip are worked into its coordinates about its centre, and its view box (when it has one) is stretched over its box;
+// a rectangle that is turned, an ellipse, a polygon and a path become path data of M, L, Q, C and Z. BoundView has no
+// round caps: a dotted border is square dots. BoundView dashes lines only, so another shape's dashed outline is drawn
+// as a path of dashes (dashes.ts).
 import type { BTPBoundViewElement } from "@btps/sdk/boundview";
 import type { Border, Transform } from "../node-parts.ts";
 import type { FrameBox, ImageBox, ShapeBox } from "./boxes.ts";

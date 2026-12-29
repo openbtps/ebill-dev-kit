@@ -1,7 +1,7 @@
 {
   "name": "@ebilladdress/templates",
   "version": "0.1.0",
-  "description": "eBill's template format, as eBill runs it: the template JSON's schema and static checks, the fact catalogue, the sample and stress documents, the engine that compiles a template into a BoundView, and the font tool. Copied unchanged from eBill (UPSTREAM.json), so that what passes in the dev kit passes at push.",
+  "description": "Generated from eBill's template engine; do not edit by hand. eBill's template format as eBill runs it: the template JSON's schema and static checks, the fact catalogue, the sample and stress documents, the stress suite, the engine that compiles a template into a BoundView, and the font tool, so that what passes in the dev kit passes at push.",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -31,6 +31,11 @@
       "@ebilladdress/source": "./src/samples/index.ts",
       "types": "./dist/samples/index.d.ts",
       "default": "./dist/samples/index.js"
+    },
+    "./stress": {
+      "@ebilladdress/source": "./src/stress.ts",
+      "types": "./dist/stress.d.ts",
+      "default": "./dist/stress.js"
     },
     "./fonts": {
       "@ebilladdress/source": "./src/fonts-index.ts",

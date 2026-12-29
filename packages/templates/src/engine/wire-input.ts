@@ -1,7 +1,7 @@
-// What Compose and Send compile (EBA-595 slice 6): a document as eBill will send it over BTPS 1.2 (the api's
-// documentToSend, or an own-key address's prepared document), with what eBill draws beside its signed fields. The
-// document's kind is its own `type`; the sender and the receiver are the addresses it goes from and to, a receiver an
-// email address when it goes by email.
+// What Compose and Send compile: a document as eBill will send it over BTPS 1.2 (the api's documentToSend, or an
+// own-key address's prepared document), with what eBill draws beside its signed fields. The document's kind is its own
+// `type`; the sender and the receiver are the addresses it goes from and to, a receiver an email address when it goes
+// by email.
 import type { CompileInput } from "./values.ts";
 import { KINDS, type Kind } from "../facts.ts";
 import type { SampleLogo } from "../samples/types.ts";

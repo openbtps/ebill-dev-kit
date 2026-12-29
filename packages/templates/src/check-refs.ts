@@ -1,8 +1,7 @@
 // Every name a template uses names something it has: a colour role in the theme's colours, a type style, a face, a
 // spacing, a piece of words, a node's `#id`, an image. Every face names a font the template carries as BoundView glyph
-// data (founder, 2026-12-29: any font BoundView can carry; eBill never parses a font file), at most LIMITS.faces of them,
-// and every font a fact can be drawn in draws its digits, currency signs and separators legibly (digit-fonts.ts,
-// font-digits.ts).
+// data (any font BoundView can carry; eBill never parses a font file), at most LIMITS.faces of them, and every font a
+// fact can be drawn in draws its digits, currency signs and separators legibly (digit-fonts.ts, font-digits.ts).
 import { digitFonts } from "./digit-fonts.ts";
 import { failure, type Path, type TemplateFailure } from "./failures.ts";
 import { digitProblems } from "./font-digits.ts";

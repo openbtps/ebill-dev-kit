@@ -1,7 +1,7 @@
-// The pages of a paged document as one tall BoundView (Confluence 24248323, section 6): page `k` runs from `k` page
-// heights down, and its flow lies inside the page's margins, below the page header regions it draws and above its page
-// footer regions, which reserve their room on that page alone. Which regions a page draws depends on whether it is the
-// first and whether it is the last; the last is a guess the pager settles (pages.ts).
+// The pages of a paged document as one tall BoundView: page `k` runs from `k` page heights down, and its flow lies
+// inside the page's margins, below the page header regions it draws and above its page footer regions, which reserve
+// their room on that page alone. Which regions a page draws depends on whether it is the first and whether it is the
+// last; the last is a guess the pager settles (pages.ts).
 
 /** Room kept at the top and bottom of a page's flow: by its header and footer regions, or by a cloned frame's edges. */
 export interface Edges {

@@ -1,7 +1,7 @@
-// Instancing one face from its font file (slice 2): the font read at the face's weight and style, the glyph of every
-// character asked for (TEMPLATE_CHARACTERS unless the caller names others), the kerning of every pair of them, and each
-// variant the font has. Pure: the caller parses the file (opentype.js) and keeps what `template-font.ts` makes of the
-// table; `scripts/build-fonts.mts` does both, and the dev kit can do the same with a developer's own font.
+// Instancing one face from its font file: the font read at the face's weight and style, the glyph of every character
+// asked for (TEMPLATE_CHARACTERS unless the caller names others), the kerning of every pair of them, and each variant
+// the font has. Pure: the caller parses the file (opentype.js) and keeps what `template-font.ts` makes of the table;
+// eBill's font tool does both, and the dev kit can do the same with a developer's own font.
 import {
   ALWAYS,
   TEMPLATE_CHARACTERS,

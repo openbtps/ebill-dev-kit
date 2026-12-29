@@ -1,6 +1,6 @@
-// Paints (Confluence 24248323, section 4.2): a theme colour by its role name, a hex colour with optional transparency,
-// or a linear or radial gradient of up to 8 stops. Text is drawn in one solid colour: a role, a hex colour, or
-// `readableOn:<role>`, eBill's choice of dark or light text for whatever colour the business picks for that role.
+// Paints: a theme colour by its role name, a hex colour with optional transparency, or a linear or radial gradient of
+// up to 8 stops. Text is drawn in one solid colour: a role, a hex colour, or `readableOn:<role>`, eBill's choice of
+// dark or light text for whatever colour the business picks for that role.
 import { z } from "zod";
 import { LIMITS } from "./limits.ts";
 

@@ -1,6 +1,6 @@
-// An invoice's lines as eBill sends them (packages/domain/documents, wire-lines.ts): its columns and each column's
-// BTPS role; a line's own discount in "Discount" and "Discount %" when any line has one; a whole-invoice discount as
-// a line of its own, "Discount 10%", its amounts negative. Amounts are whole minor units; the totals add up.
+// An invoice's lines as eBill sends them: its columns and each column's BTPS role; a line's own discount in "Discount"
+// and "Discount %" when any line has one; a whole-invoice discount as a line of its own, "Discount 10%", its amounts
+// negative. Amounts are whole minor units; the totals add up.
 import type { BTPInvoiceDoc, BTPLineRole } from "@btps/sdk/server";
 
 export const LINE_COLUMNS = ["Description", "Quantity", "Unit price", "Tax", "Tax code", "Amount (incl. tax)"] as const;

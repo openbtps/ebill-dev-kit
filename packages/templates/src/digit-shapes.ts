@@ -1,6 +1,6 @@
-// Written by scripts/digit-shapes.mts; never edit by hand. eBill's reference drawings of each character the digit check
-// reads (font-digits.ts): each drawn into DIGIT_GRID × DIGIT_GRID cells, four cells a hexadecimal digit, row by row, from
-// the fonts @btps/boundview bundles, in this order: arimo, tinos, cousine, carlito, caladea, caveat.
+// Written by eBill's digit-shapes script; never edit by hand. eBill's reference drawings of each character the digit
+// check reads (font-digits.ts): each drawn into DIGIT_GRID × DIGIT_GRID cells, four cells a hexadecimal digit, row by
+// row, from the fonts @btps/boundview bundles, in this order: arimo, tinos, cousine, carlito, caladea, caveat.
 
 export const DIGIT_GRID = 20;
 

@@ -1,7 +1,6 @@
-// Dashes on a shape's outline (Confluence 24248323, section 4.1). BoundView draws a dash only on a line, so a dashed
-// rectangle, ellipse, polygon or path is drawn as its fill (when it has one) and its outline cut into dashes: one path of
-// short strokes, the pattern carried round corners as a pen would. Curves are cut into sixteen straight steps, as the
-// receiver reads them.
+// Dashes on a shape's outline. BoundView draws a dash only on a line, so a dashed rectangle, ellipse, polygon or path
+// is drawn as its fill (when it has one) and its outline cut into dashes: one path of short strokes, the pattern
+// carried round corners as a pen would. Curves are cut into sixteen straight steps, as the receiver reads them.
 import { apply, num, type Matrix, type Point } from "./numbers.ts";
 import type { Command } from "./path-commands.ts";
 

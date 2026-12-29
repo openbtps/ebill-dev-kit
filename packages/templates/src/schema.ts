@@ -1,6 +1,6 @@
-// The template JSON (Confluence 24248323, section 4): `format`, `theme`, `words`, optional `layouts`, and `page`. The
-// schema refuses any key it does not know. What a schema cannot say (the words' rules, the fonts, the facts, placed
-// nodes, the limits that add up over a whole template) is said by checks.ts.
+// The template JSON: `format`, `theme`, `words`, optional `layouts`, and `page`. The schema refuses any key it does not
+// know. What a schema cannot say (the words' rules, the fonts, the facts, placed nodes, the limits that add up over a
+// whole template) is said by checks.ts.
 import { z } from "zod";
 import { fontDataSchema, imageDataSchema } from "./carried.ts";
 import { LIMITS, TEMPLATE_FORMAT } from "./limits.ts";
@@ -89,7 +89,7 @@ export const templateSchema = z.strictObject({
   words: bounded(z.record(roleSchema, z.string()), LIMITS.words, "pieces of words"),
   layouts: layoutsSchema.optional(),
   page: pageSchema,
-  /** Its fonts, as BoundView glyph data, by the name `theme.faces` gives each (founder, 2026-12-29: any font BoundView can carry). */
+  /** Its fonts, as BoundView glyph data, by the name `theme.faces` gives each (any font BoundView can carry). */
   fonts: bounded(z.record(z.string().min(1).max(64), fontDataSchema), LIMITS.faces, "fonts").optional(),
   /** Its images, as BoundView images, by name: at most one fewer than BoundView carries, so the logo always fits. */
   images: bounded(z.record(roleSchema, imageDataSchema), LIMITS.images - 1, "images").optional(),

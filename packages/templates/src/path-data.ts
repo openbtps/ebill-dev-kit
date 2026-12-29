@@ -1,6 +1,6 @@
-// A shape's path data as a template may write it (Confluence 24248323, section 4.1): SVG's path commands, arcs and
-// relative commands included. eBill's compiler turns it into the only commands BoundView carries (M, L, H, V, Q, C, Z);
-// here it is only read, never run, and refused unless every command has its full count of numbers.
+// A shape's path data as a template may write it: SVG's path commands, arcs and relative commands included. eBill's
+// compiler turns it into the only commands BoundView carries (M, L, H, V, Q, C, Z); here it is only read, never run,
+// and refused unless every command has its full count of numbers.
 import { z } from "zod";
 import { LIMITS } from "./limits.ts";
 

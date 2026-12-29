@@ -1,8 +1,8 @@
-// Rich text as blocks (Confluence 24248323, section 4.1, the slot helper): a letter's body, or a document's notes, read
-// a line at a time as paragraphs, headings and list items, with each character's emphasis (bold, italic) from
-// markdown's own marks. The marks themselves are never drawn; which characters are marks is the receiver's rule
-// (@btps/sdk's `markdownHidden`, read by `isMark`), so every character a receiver demands is drawn. Plain text is
-// paragraphs alone. Nothing here is run: the text is only read.
+// Rich text as blocks (the slot helper): a letter's body, or a document's notes, read a line at a time as paragraphs,
+// headings and list items, with each character's emphasis (bold, italic) from markdown's own marks. The marks
+// themselves are never drawn; which characters are marks is the receiver's rule (@btps/sdk's `markdownHidden`, read by
+// `isMark`), so every character a receiver demands is drawn. Plain text is paragraphs alone. Nothing here is run: the
+// text is only read.
 import { markdownHidden } from "@btps/sdk/boundview";
 import { charsOf, isMark } from "./text.ts";
 

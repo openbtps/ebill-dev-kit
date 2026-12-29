@@ -6,7 +6,7 @@ Tools for building apps and templates for the eBillAddress Marketplace.
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | [`@ebilladdress/cli`](packages/cli)             | The `ebill` command: create an app, check its files, try it in your developer account, deploy and release |
 | [`@ebilladdress/app-sdk`](packages/app-sdk)     | A small library for your app's server: install flow, API calls, webhook verification                      |
-| [`@ebilladdress/templates`](packages/templates) | eBill's template format, copied unchanged from eBill: schema and checks, samples, engine, font tool       |
+| [`@ebilladdress/templates`](packages/templates) | Generated from eBill's template engine: schema and checks, samples, stress suite, engine, font tool       |
 
 [CONTRACT.md](CONTRACT.md) describes everything between an app and eBill: the install flow, the API, webhooks, scopes and the two app files.
 

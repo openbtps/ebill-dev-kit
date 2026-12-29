@@ -1,10 +1,10 @@
-// Text measured by the receiver's own rule (Confluence 24248323, section 5, step 1): each character's advance, the
-// kerning of each pair, letter spacing after every character, at the size drawn, after the case transform a character
-// at a time (as @btps/sdk's checkBoundView measures). Text wraps at spaces, and a word wider than its line at a
-// character; a document's notes are markdown, whose marks are not drawn. Each line is drawn as runs: a run is one
-// stretch of the source's characters with nothing hidden inside it, set in one style, so a wrapped fact is one fact
-// across its lines. Rich text (a letter's body, a note's bold and italic words) sets each run in its own style, and
-// measures it as the receiver will: as its own element.
+// Text measured by the receiver's own rule: each character's advance, the kerning of each pair, letter spacing after
+// every character, at the size drawn, after the case transform a character at a time (as @btps/sdk's checkBoundView
+// measures). Text wraps at spaces, and a word wider than its line at a character; a document's notes are markdown,
+// whose marks are not drawn. Each line is drawn as runs: a run is one stretch of the source's characters with nothing
+// hidden inside it, set in one style, so a wrapped fact is one fact across its lines. Rich text (a letter's body, a
+// note's bold and italic words) sets each run in its own style, and measures it as the receiver will: as its own
+// element.
 import { markdownHidden, type BTPBoundViewFont } from "@btps/sdk/boundview";
 
 export type Font = BTPBoundViewFont;

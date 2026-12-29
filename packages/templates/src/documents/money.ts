@@ -5,11 +5,9 @@
 //
 // Going out, the value is ours: minor / 10^digits, the nearest double.
 //
-// Coming in, the value is a stranger's number, and any number the SDK's
-// schema accepts has to be read (review of 2026-10-13: the first rule here
-// took only the exact double we would have sent, so an invoice whose total
-// its sender had summed in floating point, 0.1 + 0.2, was dropped while the
-// sender was told "delivered"). readStatedAmount says one of two things:
+// Coming in, the value is a stranger's number, and any number the SDK's schema accepts has to be read (the first rule
+// here took only the exact double we would have sent, so an invoice whose total its sender had summed in floating
+// point, 0.1 + 0.2, was dropped while the sender was told "delivered"). readStatedAmount says one of two things:
 //
 //   usable      the value is a whole number of minor units, give or take
 //               the tolerance below. That number is the amount.

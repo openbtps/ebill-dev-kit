@@ -1,5 +1,5 @@
 // Numbers as a BoundView writes them, and the affine transforms a shape's rotate, scale, skew and flip become
-// (Confluence 24248323, section 4.1: transforms are worked into the coordinates). BoundView takes at most two decimals.
+// (transforms are worked into the coordinates). BoundView takes at most two decimals.
 
 /** An affine transform, as SVG's matrix(a b c d e f). */
 export type Matrix = readonly [number, number, number, number, number, number];

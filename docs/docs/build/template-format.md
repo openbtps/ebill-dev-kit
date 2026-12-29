@@ -11,7 +11,7 @@ HTML or CSS.
 
 The kit checks, compiles and draws your template with **eBillAddress's own code**: the template format's schema and
 checks, its sample documents, and the layout engine that turns a template and a document into the BoundView receivers
-see (`@ebilladdress/templates`, copied unchanged from eBill). What passes on your computer passes when you push.
+see (`@ebilladdress/templates`, generated from eBill's template engine, its code unchanged). What passes on your computer passes when you push.
 
 There are no eBill attributes, classes or markers of any kind. You type the sample's values where you want them (the
 sample invoice's number where the number goes, its total where the total goes) and the kit finds each fact **by its
@@ -192,16 +192,24 @@ name another Chromium-based browser. eBill's engine and the checks need no brows
 | `template-conditions`     | a condition that is not one of eBill's                                                                                      |
 | `template-limits`         | over 8 gradient stops, 500 shapes, 30,000 path characters or 150 pieces of words per page, 20,000 in one path, and the like |
 
-Then `template-stress`: eBill's engine compiles every kind you design with **every sample and stress document** (60
-lines, discounts, the longest names and amounts, a three-page letter, Latin Extended text), and each must pass the
-receiver's checks (`checkBoundView`) and eBill's: every fact shown in full, nothing drawn over one, every fact readable
-against what is behind it, every character drawn. Each failure names the node and the samples it is found with. With a
-browser, `template-design` (something in the design cannot be carried) and `template-compiled` (`template.json` is not
-what your design compiles to: run `ebill app compile`).
+Then `template-stress`: **eBill's own push job's suite**, run here as eBill runs it at push, in its words. eBill's
+engine compiles every kind you design with every sample and stress document (60 lines, discounts, the longest names
+and amounts, a three-page letter, Latin Extended text), and each must pass the receiver's checks (`checkBoundView`) and
+eBill's: every fact shown in full, nothing drawn over one, every fact readable against what is behind it, every
+character drawn. Each failure names the node in `template.json` and the sample that showed it. With a browser,
+`template-design` (something in the design cannot be carried) and `template-compiled` (`template.json` is not what your
+design compiles to: run `ebill app compile`).
 
 **Too long for a BoundView is a warning, never a refusal.** BoundView holds about 17 A4 pages and 1,000 pieces of text.
-When a long sample passes that in your design, `validate` says so, and at about how many line items your design stops
-fitting. Such a document is sent without its picture, and its receiver shows its own view of the facts.
+For an invoice or a receipt, eBill compiles a deliberately long one and says at about how many line items your design
+stops fitting; for another kind, which sample was too long. Such a document is sent without its design, in the
+receiver's own view of its details, and its sender is told why. `validate` prints these as warnings, and so do
+`ebill app deploy` and `ebill app dev` when eBill keeps a push with warnings:
+
+```text
+Warning: template.json:layouts.invoice  (too-long)
+    An invoice stops fitting this design at about 140 line items: a BoundView holds at most 1,000 pieces of text. A longer invoice is sent without this design, in the receiver's own view of its details, and its sender is told why.
+```
 
 **Words a template may say.** Plain words only: no `<` or `>`, no hidden or right-to-left characters, no run of 4 or
 more digits, no web, email or `$` address, nothing that looks like an amount or a date, and no status or trust word

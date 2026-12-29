@@ -1,7 +1,7 @@
-// Laying out the flow (Confluence 24248323, section 5, step 2): `free`, `stack` and `grid` frames behave as CSS's
-// absolute boxes, flexbox and grid do, closely enough for documents. A size hugs its content, fills the room, or is held
-// between a minimum and a maximum; a long name wraps and pushes what follows down. `lay` sets a box's width and height
-// and each child's place inside it; placement (place.ts) then puts the whole on the page.
+// Laying out the flow: `free`, `stack` and `grid` frames behave as CSS's absolute boxes, flexbox and grid do, closely
+// enough for documents. A size hugs its content, fills the room, or is held between a minimum and a maximum; a long
+// name wraps and pushes what follows down. `lay` sets a box's width and height and each child's place inside it;
+// placement (place.ts) then puts the whole on the page.
 import type { Size } from "../node-parts.ts";
 import { childrenOf, insetsOf, type Box, type FrameBox, type Laying, type RepeatBox, type ShapeBox, type TextBox } from "./boxes.ts";
 import { gridIntrinsic, layGrid } from "./grid.ts";

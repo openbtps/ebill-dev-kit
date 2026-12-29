@@ -1,12 +1,11 @@
-// Every font a fact can be drawn in (digit-fonts.ts) has its digits checked (Confluence 24248323, section 15.3;
-// founder, 2026-12-29). Any font BoundView can carry is allowed, and a font could draw the digit 1 as a 7 while every
-// check still reads a 1. So
-// each of ALWAYS (the digits, the currency signs and the separators an amount or a date is written with) must be drawn,
-// distinct from the others, and look like itself. Each is drawn small (glyph-raster.ts), and each group (the digits, the
-// currency signs, the separators) is matched one to one with eBill's reference drawings (`digit-shapes.ts`): the
-// cheapest matching must give every character its own place. Run on all 144 faces of eBill's catalogue that the font
-// tool builds, it passes every one, and refuses each of them with two digits, signs or separators swapped or repeated.
-// Lettering a person must judge (a stamp drawn as shapes) is the release review's; this is the part a machine can do.
+// Every font a fact can be drawn in (digit-fonts.ts) has its digits checked. Any font BoundView can carry is allowed,
+// and a font could draw the digit 1 as a 7 while every check still reads a 1. So each of ALWAYS (the digits, the
+// currency signs and the separators an amount or a date is written with) must be drawn, distinct from the others, and
+// look like itself. Each is drawn small (glyph-raster.ts), and each group (the digits, the currency signs, the
+// separators) is matched one to one with eBill's reference drawings (`digit-shapes.ts`): the cheapest matching must
+// give every character its own place. Run on all 144 faces of eBill's catalogue that the font tool builds, it passes
+// every one, and refuses each of them with two digits, signs or separators swapped or repeated. Lettering a person must
+// judge (a stamp drawn as shapes) is the release review's; this is the part a machine can do.
 import type { FontData } from "./carried.ts";
 import { DIGIT_SHAPES } from "./digit-shapes.ts";
 import { blurred, cellsOf, CHECKED, hexOf, shapesOf } from "./glyph-raster.ts";

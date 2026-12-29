@@ -1,6 +1,6 @@
-// Where each catalogue face's outlines come from (slice 2): its font file and licence on GitHub, at a pinned commit, as
-// `owner/repository/commit/path` (raw.githubusercontent.com serves each). Only the font tool (`scripts/build-fonts.mts`)
-// fetches them, and checks each against the SHA-256 recorded in `scripts/font-pins.json`; nothing at run time does.
+// Where each catalogue face's outlines come from: its font file and licence on GitHub, at a pinned commit, as
+// `owner/repository/commit/path` (raw.githubusercontent.com serves each). Only the font tool fetches them, and checks
+// each against the SHA-256 recorded in `font-pins.json`; nothing at run time does.
 import { FONT_SOURCE_COMMIT, catalogueFamily, faceId, type CatalogueFamily, type Face } from "./fonts.ts";
 
 /** A static font file's name for each weight, as google/fonts names them. */

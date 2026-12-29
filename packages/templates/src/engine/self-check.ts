@@ -1,8 +1,8 @@
-// The self-check (Confluence 24248323, section 5, step 7): the compiled BoundView is checked with the receiver's own
-// checks, and nothing else. BoundView is the rule and eBill adds no limits of its own (founder, 2026-12-29): it must be
-// well formed (@btps/sdk's BtpBoundViewSchema: sizes, counts, fonts, images, paths) and `checkBoundView` must show it
-// (every key fact shown in full, nothing drawn over a fact, 3:1 contrast). Every failure names the template node it
-// comes from, so the developer (or the sender, at Send) sees which part of the template to change.
+// The self-check: the compiled BoundView is checked with the receiver's own checks, and nothing else. BoundView is the
+// rule and eBill adds no limits of its own: it must be well formed (@btps/sdk's BtpBoundViewSchema: sizes, counts,
+// fonts, images, paths) and `checkBoundView` must show it (every key fact shown in full, nothing drawn over a fact, 3:1
+// contrast). Every failure names the template node it comes from, so the developer (or the sender, at Send) sees which
+// part of the template to change.
 import { BtpBoundViewSchema, checkBoundView, type BTPBoundView } from "@btps/sdk/boundview";
 import { FACTS } from "../facts.ts";
 import type { Emitted } from "./emit.ts";

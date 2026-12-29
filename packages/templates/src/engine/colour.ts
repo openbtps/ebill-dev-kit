@@ -1,5 +1,5 @@
 // Colours as WCAG measures them: relative luminance and contrast, and a colour laid over another. The receiver's own
-// contrast check (@btps/sdk, checkBoundView) uses the same arithmetic; eBill's is only stricter (section 8.2).
+// contrast check (@btps/sdk, checkBoundView) uses the same arithmetic; eBill's is only stricter.
 
 export type Rgb = readonly [number, number, number];
 export type Rgba = readonly [number, number, number, number];

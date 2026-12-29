@@ -1,7 +1,7 @@
-// What a document says, as a compiled template shows it (Confluence 24248323, sections 4.1 and 4.3): each fact's value
-// written as the receiver writes it (@btps/sdk's own `boundValue` and `writtenValue`), with the binding a BoundView
-// carries; eBill's own words beside the signed fields (the Ebill addresses, a recipient's email); and whether each of
-// eBill's conditions holds. eBill writes every value: a template only names the fact and how money or a date is written.
+// What a document says, as a compiled template shows it: each fact's value written as the receiver writes it
+// (@btps/sdk's own `boundValue` and `writtenValue`), with the binding a BoundView carries; eBill's own words beside the
+// signed fields (the Ebill addresses, a recipient's email); and whether each of eBill's conditions holds. eBill writes
+// every value: a template only names the fact and how money or a date is written.
 import { boundValue, writtenValue, type BTPBoundViewElement, type BoundValue } from "@btps/sdk/boundview";
 import { symbolOf } from "../documents/typed-money.ts";
 import { FACTS, isFactName, type Kind } from "../facts.ts";
@@ -32,9 +32,9 @@ export interface Written {
 const DATES = { short: "d MMM yyyy", long: "d MMMM yyyy", numeric: "dd/MM/yyyy" } as const;
 
 /**
- * The BoundView format a value is written in: money by `style` (symbol, code or plain), a date, a percentage. Money as eBill
- * writes it everywhere (its Standard view, Compose, the app): the currency's own mark before the amount ("A$1,250.00",
- * "NZ$", "£", "CHF "; packages/domain/documents, typed-money.ts), a comma between thousands and a point before the cents,
+ * The BoundView format a value is written in: money by `style` (symbol, code or plain), a date, a percentage. Money as
+ * eBill writes it everywhere (its Standard view, Compose, the app): the currency's own mark before the amount
+ * ("A$1,250.00", "NZ$", "£", "CHF "; documents/typed-money.ts), a comma between thousands and a point before the cents,
  * until Send passes the sender's preferences.
  */
 export function formatOf(value: BoundValue, style: FieldFormat | undefined): BindFormat | undefined {

@@ -1,14 +1,14 @@
-// eBill's font catalogue (Confluence 24248323, section 15.3): a ready-made set of faces, not a limit and not something
-// a template names. A template carries its own fonts as BoundView glyph data in `template.fonts` (founder, 2026-12-29:
-// any font BoundView can carry); the font tool (`scripts/build-fonts.mts`) makes that data from these faces for eBill's
-// own templates, the samples and the test fixtures, and the dev kit may offer them to a developer. A face is one family
-// at one weight and style, named `family/weight` or `family/weight/italic` here and in the tool, never in a template.
+// eBill's font catalogue: a ready-made set of faces, not a limit and not something a template names. A template carries
+// its own fonts as BoundView glyph data in `template.fonts` (any font BoundView can carry); the font tool makes that
+// data from these faces for eBill's own templates, the samples and the test fixtures, and the dev kit may offer them to
+// a developer. A face is one family at one weight and style, named `family/weight` or `family/weight/italic` here and
+// in the tool, never in a template.
 //
-// Slice 1 listed the families and faces the 74 designs of the "eBill template designs" canvas use, real faces only
-// (a weight the browser synthesised, such as DM Serif Display 700 or Lato 600, is not one). Slice 2 names each family's
-// font file in google/fonts at one pinned commit (FONT_SOURCE_COMMIT); the tool fetches it and checks its SHA-256
-// against `scripts/font-pins.json`. Every family is under the SIL Open Font License, which the tool checks. Adding a
-// family or a face is a line here and a run of the tool with `--pin`, never code.
+// It lists the families and faces eBill's template designs use, real faces only (a weight the browser synthesised, such
+// as DM Serif Display 700 or Lato 600, is not one). It names each family's font file in google/fonts at one pinned
+// commit (FONT_SOURCE_COMMIT); the tool fetches it and checks its SHA-256 against `font-pins.json`. Every family is
+// under the SIL Open Font License, which the tool checks. Adding a family or a face is a line here and a run of the
+// tool with `--pin`, never code.
 
 /** The google/fonts commit every `source` is read at. */
 export const FONT_SOURCE_COMMIT = "d50d12f162efc7bde4ce60f64b03949c56c9f317";

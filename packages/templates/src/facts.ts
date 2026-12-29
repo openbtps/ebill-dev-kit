@@ -1,8 +1,8 @@
-// eBill's fact catalogue (Confluence 24248323, sections 4.1 and 7): every fact a template may place, per kind, and the
-// BTPS 1.2 field its BoundView binds. A template places and styles a fact; eBill writes its value. The required facts
-// of each kind are those BTPS's `keyFacts` demands (@btps/sdk, boundViewChecks.ts), so a template that binds them all,
-// unconditionally, gives receivers a BoundView they show. Facts whose `bind` is null are eBill's own words on the page
-// (the Ebill addresses, a recipient's email): drawn, never bound, as BTPS names no field for them.
+// eBill's fact catalogue: every fact a template may place, per kind, and the BTPS 1.2 field its BoundView binds. A
+// template places and styles a fact; eBill writes its value. The required facts of each kind are those BTPS's
+// `keyFacts` demands (@btps/sdk, boundViewChecks.ts), so a template that binds them all, unconditionally, gives
+// receivers a BoundView they show. Facts whose `bind` is null are eBill's own words on the page (the Ebill addresses, a
+// recipient's email): drawn, never bound, as BTPS names no field for them.
 
 export const KINDS = ["invoice", "receipt", "payslip", "letter", "agreement"] as const;
 export type Kind = (typeof KINDS)[number];

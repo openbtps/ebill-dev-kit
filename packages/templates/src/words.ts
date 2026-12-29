@@ -1,7 +1,6 @@
-// What a template may say (Confluence 24248323, section 8.5). A template's words are printed on every document every
-// business sends with it, beside facts eBill writes, so they may say nothing a reader could take for a fact: no
-// payment or contact details, nothing that looks like an amount or a date, and no status or trust claim. Only eBill
-// writes amounts, dates and statuses.
+// What a template may say. A template's words are printed on every document every business sends with it, beside facts
+// eBill writes, so they may say nothing a reader could take for a fact: no payment or contact details, nothing that
+// looks like an amount or a date, and no status or trust claim. Only eBill writes amounts, dates and statuses.
 import { LIMITS } from "./limits.ts";
 
 // Characters that make text read differently from how it is stored: direction overrides and isolates, zero-width ones.
@@ -36,7 +35,7 @@ function amountByCode(text: string): boolean {
 }
 
 const MONTHS = "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?";
-// A date or a time: digits split by / . or -, a month's name beside a number, a time of day.
+// A date or a time: digits split by /. or -, a month's name beside a number, a time of day.
 const DATE = new RegExp(
   [`\\d{1,4}\\s?[/.\\-]\\s?\\d{1,2}`, `\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTHS})\\b`, `\\b(?:${MONTHS})\\.?\\s+\\d{1,4}`, "\\d{1,2}:\\d{2}"].join("|"),
   "iu",

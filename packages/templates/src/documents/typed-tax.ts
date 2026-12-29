@@ -1,6 +1,5 @@
 // The taxes an invoice's lines may carry, and their words: the web's Compose and eBill's app read them with this one
-// copy (devices C4; moved from web/src/features/documents/invoice/invoice-form.ts, which re-exports it). A line's tax
-// code is "<tax>:<rate>", for example "au-gst:10", or "none".
+// copy. A line's tax code is "<tax>:<rate>", for example "au-gst:10", or "none".
 import { rateOf } from "./typed-money.ts";
 
 export interface Tax {

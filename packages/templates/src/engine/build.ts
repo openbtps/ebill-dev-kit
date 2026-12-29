@@ -1,7 +1,7 @@
-// A template's nodes for one document, as the layout tree (Confluence 24248323, sections 4.1 and 5): each condition
-// decided, each fact written by eBill (a fact the document does not have is not drawn), fixed words from the words
-// table with `{page}`, `{pages}` and `{n}` filled, lists expanded into rows (lists.ts) and decorative repeats ready to
-// be drawn as many times as they fit. Theme components lend a frame their look where it names one.
+// A template's nodes for one document, as the layout tree: each condition decided, each fact written by eBill (a fact
+// the document does not have is not drawn), fixed words from the words table with `{page}`, `{pages}` and `{n}` filled,
+// lists expanded into rows (lists.ts) and decorative repeats ready to be drawn as many times as they fit. Theme
+// components lend a frame their look where it names one.
 import { SLOTS } from "../facts.ts";
 import type { Path } from "../failures.ts";
 import type { FieldNode, FrameNode, ImageNode, Node, RepeatNode, SlotNode, TextNode } from "../nodes.ts";

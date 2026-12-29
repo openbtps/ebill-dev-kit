@@ -1,5 +1,5 @@
-// EBA-222: an invoice's money, as typed into a form and as drawn: the web's Compose and eBill's app read typed money
-// with this one copy (devices C3; moved from web/src/features/documents/invoice/money.ts, which re-exports it).
+// An invoice's money, as typed into a form and as drawn: the web's Compose and eBill's app read typed money with this
+// one copy.
 //
 // MONEY IS NEVER A FLOAT. A price is read digit by digit into whole minor
 // units; a quantity times a price is multiplied as integers and rounded

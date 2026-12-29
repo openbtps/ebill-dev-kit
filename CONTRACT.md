@@ -325,7 +325,7 @@ at most 8; eBill never receives a font file). A `field` names a fact; eBill writ
 template; its columns are eBill's. A node pinned with `place` holds no fact. Unknown keys are refused. A kind with no layout is not
 covered. The rules and checks: [Building a template](docs/docs/build/template-format.md).
 
-The kit checks, compiles and draws this format with eBill's own code (`@ebilladdress/templates`, copied unchanged from eBill: its
+The kit checks, compiles and draws this format with eBill's own code (`@ebilladdress/templates`, generated from eBill's template engine, its code unchanged: its
 schema and static checks, fact catalogue, samples, engine and font tool), so what passes locally passes at push.
 
 #### The early formats 1 and 2

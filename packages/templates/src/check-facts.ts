@@ -1,7 +1,6 @@
-// The checks on facts (Confluence 24248323, sections 5, 7 and 8.1): every fact, list and slot a template names is one
-// eBill knows, of each kind that draws it; none sits in a placed node, in art or in decoration; a money or date format
-// is given only to a money or date fact; and every fact a kind's receivers demand is bound with no condition that
-// could hide it.
+// The checks on facts: every fact, list and slot a template names is one eBill knows, of each kind that draws it; none
+// sits in a placed node, in art or in decoration; a money or date format is given only to a money or date fact; and
+// every fact a kind's receivers demand is bound with no condition that could hide it.
 import { FACTS, isFactName, isListName, KINDS, LISTS, requiredOf, SLOTS, type Kind } from "./facts.ts";
 import { failure, type TemplateFailure } from "./failures.ts";
 import { FIELD_FORMATS, type Node } from "./nodes.ts";

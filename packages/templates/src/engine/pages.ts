@@ -1,9 +1,9 @@
-// eBill makes the pages (Confluence 24248323, section 6; steps 2 to 5 of section 5, paged). The flow is laid out once,
-// then paged (paginate.ts): each page's header and footer regions reserve their room on that page, so nothing flows
-// under them, and the last page's (a remittance slip) are known only once the pages are, so the pager pages again until
-// the page it took to be the last is. Every page is one band of one tall BoundView, its breaks written for print. Page
-// regions and page art are drawn for each page they are on (`every`, `first`, `rest`, `last`; art pinned to `page`,
-// `first-page`, `last-page` or once over the whole `document`), with `{page}` and `{pages}` filled.
+// eBill makes the pages. The flow is laid out once, then paged (paginate.ts): each page's header and footer regions
+// reserve their room on that page, so nothing flows under them, and the last page's (a remittance slip) are known only
+// once the pages are, so the pager pages again until the page it took to be the last is. Every page is one band of one
+// tall BoundView, its breaks written for print. Page regions and page art are drawn for each page they are on (`every`,
+// `first`, `rest`, `last`; art pinned to `page`, `first-page`, `last-page` or once over the whole `document`), with
+// `{page}` and `{pages}` filled.
 import { LIMITS, COMPILED } from "../limits.ts";
 import { PAGE_SIZES, type PageRegion, type Template } from "../schema.ts";
 import type { Box } from "./boxes.ts";

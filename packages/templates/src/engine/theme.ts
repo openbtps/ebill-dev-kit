@@ -1,7 +1,7 @@
 // A template's theme, resolved for compiling: colours by role, paints in page coordinates, type styles with their
-// faces, and spacing (Confluence 24248323, sections 4 and 4.2). A business's colours are used exactly as picked: eBill
-// never deepens, lightens or swaps one. `readableOn:<role>` is the designer's own choice of text for a colour: of the
-// template's text and page colours, the one that reads best on it.
+// faces, and spacing. A business's colours are used exactly as picked: eBill never deepens, lightens or swaps one.
+// `readableOn:<role>` is the designer's own choice of text for a colour: of the template's text and page colours, the
+// one that reads best on it.
 import type { BTPBoundViewElement } from "@btps/sdk/boundview";
 import type { Spacing } from "../node-parts.ts";
 import type { Paint, TextColour } from "../paint.ts";

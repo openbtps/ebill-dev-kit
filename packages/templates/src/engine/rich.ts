@@ -1,8 +1,8 @@
-// Rich text drawn (Confluence 24248323, section 4.1, the slot helper): a letter's body, or a document's notes, as a
-// column of blocks in the template's styles for paragraphs, headings and lists, its bold and italic words in the faces
-// the template names for them. Every block is the same fact, each of its runs bound to the range of the value it shows,
-// so the whole value is covered and wraps by the receiver's rule. A list item's bullet is a small circle (a shape, so
-// no font needs a bullet glyph); a numbered item's number is drawn as it is written, as a label.
+// Rich text drawn (the slot helper): a letter's body, or a document's notes, as a column of blocks in the template's
+// styles for paragraphs, headings and lists, its bold and italic words in the faces the template names for them. Every
+// block is the same fact, each of its runs bound to the range of the value it shows, so the whole value is covered and
+// wraps by the receiver's rule. A list item's bullet is a small circle (a shape, so no font needs a bullet glyph); a
+// numbered item's number is drawn as it is written, as a label.
 import type { RichStyles } from "../node-parts.ts";
 import { blocksOf, BOLD, ITALIC, type Block } from "./blocks.ts";
 import { UNPLACED, type Box, type FrameBox, type ShapeBox, type TextBox, type TextContent } from "./boxes.ts";
