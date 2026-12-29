@@ -13,7 +13,16 @@ const sidebars: SidebarsConfig = {
     {
       type: "category",
       label: "Build",
-      items: ["build/install", "build/calling-the-api", "build/webhooks", "build/settings", "build/templates", "build/paid-apps", "build/secrets"],
+      items: [
+        "build/install",
+        "build/calling-the-api",
+        "build/webhooks",
+        "build/settings",
+        "build/templates",
+        "build/paid-apps",
+        "build/subscriptions",
+        "build/secrets",
+      ],
     },
     {
       type: "category",

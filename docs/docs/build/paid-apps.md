@@ -4,7 +4,7 @@ title: Paid apps
 
 # Paid apps
 
-An app or a template can be free, or bought once:
+An app or a template can be free, or bought once (an integration can also be sold by [subscription](subscriptions.md)):
 
 ```toml
 [pricing]

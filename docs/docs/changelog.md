@@ -19,6 +19,9 @@ the payloads it was written for.
   step); `text` takes `max_length` and `placeholder`, `number` takes `step`, `date` takes `min` and `max`. A section's `fields` is
   now `components`, and the type `boolean` is now `switch`: both are refused with what to write instead. New checks:
   `settings-component-type`, `settings-renamed`, `settings-button-host`. The CLI exports `COMPONENT_TYPES` in place of `SETTING_TYPES`.
+- App subscriptions: `[pricing] model = "subscription"`, for an integration, sold by the month (A$5 to A$10,000) and optionally by
+  the year (at most 12 months' price), with a 14-day free trial. `ebill app validate` refuses it on a template (`template-pricing`).
+  See [Subscriptions](build/subscriptions.md).
 - Template format 2 (BTPS 1.2): `ebill app validate` checks payslip and letter templates (and an invoice's in format 2) with the same rules, paths
   and words as eBill's own checks. `ebill app init --template` takes `--format 1|2` and `--kind invoice|payslip|letter`. A new check, `item-once`,
   says a kind, a letterhead field or a signature slot is listed twice.
