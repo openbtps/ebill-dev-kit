@@ -78,3 +78,5 @@ Stripe keeps its card fee on a refunded payment, and that fee is yours to bear. 
 each new sale's share first pays back what you owe, and you are paid the rest. If a month's sales don't cover it, the rest carries
 over to the next sales, so a payout is never negative. **Payouts** in the developer portal shows it as its own line, "Stripe fee kept
 on refunds", and what is still to come out. You see amounts only, never who was refunded.
+
+A purchase is not refunded when you retire the app: buyers are given at least 30 days' notice. See [Unlist and retire](unlist-and-retire.md).
