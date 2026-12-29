@@ -1,15 +1,15 @@
-// The template checks beyond the static ones, for `ebill app validate` and `deploy` on a template app in the template
-// format: the stress checks (eBill's engine, in Node, as at push), and, in a browser, that template.json is what the
-// design compiles to (only template.json is pushed, so it must be the design's). Without a browser the design's checks
-// are skipped and said to be; the static and stress checks still run.
+// The template checks beyond the static ones, for `ebill app validate` and `deploy` on a template app: the stress checks
+// (eBill's engine, in Node, as at push), and, in a browser, that template.json is what the design compiles to (only
+// template.json is pushed, so it must be the design's). Without a browser the design's checks are skipped and said to
+// be; the static and stress checks still run.
 import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Failure } from "../manifest.ts";
-import { TEMPLATE_FILE } from "../template-parts.ts";
+import { TEMPLATE_FILE } from "../template.ts";
 import { NoBrowserError, openBrowser } from "./browser.ts";
 import { DESIGN_DIR, compileProject } from "./project.ts";
 import { templateStress } from "./stress.ts";
-import { isTemplateFormat, validateTemplateFormat } from "./validate.ts";
+import { validateTemplateFormat } from "./validate.ts";
 
 /**
  * Whether two templates are the same: as JSON, each number to a tenth of a pixel, so that a rounding difference between
@@ -37,7 +37,7 @@ export async function templateChecks(dir: string, env?: Record<string, string | 
   } catch {
     return { failures: [], notes: [] };
   }
-  if (!isTemplateFormat(raw) || validateTemplateFormat(raw).length > 0) return { failures: [], notes: [] };
+  if (validateTemplateFormat(raw).length > 0) return { failures: [], notes: [] };
   const { failures: stress, warnings } = templateStress(raw);
   if (!(await exists(join(dir, DESIGN_DIR)))) return { failures: stress, notes: warnings };
   let browser;

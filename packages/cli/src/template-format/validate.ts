@@ -1,6 +1,6 @@
 // The template format's static checks: eBill's own, from @ebilladdress/templates,
 // with eBill's words, so that what passes here passes at push. `ebill app validate` prints each as `template-<check>`
-// (eBill's "size" as template-json-size: template-size is an early format's).
+// (eBill's "size" as template-json-size).
 import { checkTemplate, type TemplateCheck, type TemplateFailure } from "@ebilladdress/templates";
 import type { Failure } from "../manifest.ts";
 
@@ -25,6 +25,3 @@ export const asFailure = (failure: TemplateFailure): Failure => ({ check: CHECK_
 export function validateTemplateFormat(raw: unknown): Failure[] {
   return checkTemplate(raw).map(asFailure);
 }
-
-/** Whether `raw` is meant as the template format rather than an early format: it has a theme. */
-export const isTemplateFormat = (raw: unknown): boolean => typeof raw === "object" && raw !== null && "theme" in raw;

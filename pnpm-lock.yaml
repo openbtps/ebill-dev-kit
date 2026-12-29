@@ -94,18 +94,6 @@ importers:
         specifier: ~6.0.3
         version: 6.0.3
 
-  examples/format-2-templates:
-    devDependencies:
-      '@ebilladdress/cli':
-        specifier: workspace:^
-        version: link:../../packages/cli
-
-  examples/harbour-template:
-    devDependencies:
-      '@ebilladdress/cli':
-        specifier: workspace:^
-        version: link:../../packages/cli
-
   examples/hello-invoice:
     dependencies:
       '@ebilladdress/app-sdk':

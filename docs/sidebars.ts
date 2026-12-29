@@ -19,7 +19,6 @@ const sidebars: SidebarsConfig = {
         "build/webhooks",
         "build/settings",
         "build/template-format",
-        "build/templates",
         "build/paid-apps",
         "build/subscriptions",
         "build/secrets",

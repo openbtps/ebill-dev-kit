@@ -15,8 +15,6 @@ Two finished examples, checked in CI like the packages:
 - [`examples/hello-invoice`](examples/hello-invoice): an integration that hears when an invoice arrives and reads it, end to end in your developer account.
 - [`examples/tide-template`](examples/tide-template): the worked example of the template format: an invoice, a receipt, a payslip,
   a letter and an agreement designed in plain HTML and CSS, and the `template.json` they compile to.
-- [`examples/harbour-template`](examples/harbour-template): a template for invoices and receipts (format 1).
-- [`examples/format-2-templates`](examples/format-2-templates): a payslip template and a letter template (format 2, BTPS 1.2).
 
 Status: version 0.1, an early preview. The packages are not on npm yet: each tagged release attaches them as tarballs with `SHA256SUMS` ([Releases until npm](docs/docs/publish/releases.md)).
 

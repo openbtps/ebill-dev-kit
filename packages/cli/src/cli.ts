@@ -45,11 +45,6 @@ function parseVersion(value: string): string {
   return value;
 }
 
-function parseFormat(value: string): number {
-  if (!/^[0-9]+$/.test(value)) throw new InvalidArgumentError("Use 1 or 2.");
-  return Number(value);
-}
-
 function parsePort(value: string): number {
   const port = Number(value);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new InvalidArgumentError("Use a port number from 1 to 65535.");
@@ -122,13 +117,7 @@ export function buildProgram(io: Io, setExit: (code: number) => void): Command {
     .argument("[dir]", "folder to create the app in", ".")
     .option("--handle <handle>", "app handle (default: from the folder name)")
     .option("--template", "a template app in the template format: a starter design (design/, plain HTML and CSS) and the template.json it compiles to")
-    .option(
-      "--format <format>",
-      "with --template: an early format instead, 1 or 2, removed before launch (default: 1 for an invoice's, 2 for a payslip's or a letter's)",
-      parseFormat,
-    )
-    .option("--kind <kind>", "with --template: an early format's kind: invoice (and receipt, the default), payslip, or letter (and agreement)")
-    .action(async (dir: string, options: { handle?: string; template?: boolean; format?: number; kind?: string }) => {
+    .action(async (dir: string, options: { handle?: string; template?: boolean }) => {
       try {
         const result = await initApp(folder(dir), options);
         const where = relative(io.cwd, result.dir) || ".";

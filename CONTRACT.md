@@ -315,7 +315,7 @@ Unknown keys are refused, so a typo does not pass silently.
 
 #### The template format
 
-A template is made in **the template format** (EBA-595): designed in plain HTML and CSS on the developer's computer, with the kit's
+A template is made in **the template format**: designed in plain HTML and CSS on the developer's computer, with the kit's
 sample documents and no eBill markers, and compiled by `ebill app compile` into `template.json`. Only `template.json` is pushed; eBill
 never receives, stores, parses or runs HTML or CSS. Its JSON has `format` (`1`), `theme` (colours by role, each editable by a business
 or not; font faces by role, each a font the template carries; type styles), `words` (every piece of fixed text, checked in one place),
@@ -328,56 +328,8 @@ covered. The rules and checks: [Building a template](docs/docs/build/template-fo
 The kit checks, compiles and draws this format with eBill's own code (`@ebilladdress/templates`, generated from eBill's template engine, its code unchanged: its
 schema and static checks, fact catalogue, samples, engine and font tool), so what passes locally passes at push.
 
-#### The early formats 1 and 2
-
-Removed before launch, kept here until then. `ebill app init --template --format 1|2` still writes one.
-
-How a document looks, never what it says. eBill draws every document from it on the reader's device. No key can change an amount, a date,
-who a document is from or to, payment details or the verified badge; no key hides a signed field, names anything to fetch, or runs.
-Unknown keys are refused.
-
-| Key                                          | Rule                                                                         |
-| -------------------------------------------- | ---------------------------------------------------------------------------- |
-| `format`                                     | `1` or `2` (BTPS 1.2: format 2 adds payslips and letters, below)             |
-| `kinds`                                      | `invoice` and or `receipt` (a payslip's and a letter's are below)            |
-| `page.font`                                  | `geist`, `source-serif-4`, `atkinson-hyperlegible-next` or `geist-mono`      |
-| `page.size`, `page.density`                  | `small`, `normal` or `large`; `compact` or `comfortable`                     |
-| `page.background`, `text`, `muted`, `accent` | `#rrggbb`; text and muted contrast at least 4.5:1, the accent at least 3:1   |
-| `logo.position`, `logo.size`                 | `top-left`, `top-center`, `top-right` or `none`; `small`, `medium`, `large`  |
-| `sections`                                   | their order; each once; all but `terms` and `footer` required                |
-| `labels`                                     | your words for the labels below: 1 to 40 characters of plain text            |
-| `lines.style`, `lines.header`                | `plain`, `striped` or `boxed`; `plain` or `accent`                           |
-| `totals.style`                               | `plain`, `boxed` or `accent`                                                 |
-| `text.terms`, `text.footer` (optional)       | plain text, up to 2000 and 300 characters; required when `sections` has them |
-
-Sections: `header`, `parties`, `details`, `lines`, `totals`, `payment`, `notes`, `terms`, `footer`. Labels: `title`, `from`, `to`,
-`number`, `issued`, `due`, `description`, `quantity`, `unitPrice`, `tax`, `lineTotal`, `subtotal`, `taxTotal`, `total`, `amountDue`,
-`paid`, `notes`, `payment`. The logo is always the sender's own. At most 16 KB; `ebill app init --template` writes one that passes.
-
-Your labels and text are printed on every document a sender draws with your template, so they may never say where to pay
-or whom to contact: no number of four or more digits, no web, email or BTPS address, and no hidden or direction-changing
-characters. Payment details are always the sender's own.
-
-#### Format 2: payslips and letters
-
-Format 2 (BTPS 1.2) is format 1 for invoices and receipts, word for word but for its number (`"format": 2`), and adds two more
-kinds. Which a template is for is its `kinds`: `["payslip"]`, `["letter"]`, `["agreement"]` or `["letter", "agreement"]`; a template
-is for one of the three families and never mixes them. Every rule above still holds: words only, nothing hidden, fetched or run,
-contrast, and at most 16 KB.
-
-- **A payslip's template** has an invoice's keys (`page`, `logo`, `sections`, `labels`, `lines`, `totals`, `text`) with the payslip's own
-  sections and labels. Sections: `header`, `parties`, `period`, `earnings`, `deductions`, `contributions`, `leave`, `totals`, `terms`,
-  `footer`; every one but `terms` and `footer` is required, each once. Labels: `title`, `employer`, `employee`, `employeeId`,
-  `payPeriod`, `payDate`, `payRate`, `earnings`, `deductions`, `contributions`, `leave`, `description`, `rate`, `quantity`, `amount`,
-  `balance`, `gross`, `taxWithheld`, `net`, `yearToDate`.
-- **A letter's template** (which also draws an agreement) has `page`, `logo`, a `letterhead` and an optional `footer`, and never a body,
-  which is the sender's own text: no `sections`, no `labels`. `letterhead.fields` lists `name`, `address`, `email`, `phone` and
-  `identifiers`, each once and all five, in the order to place them; `letterhead.align` is `start`, `center` or `end`. `footer.signOff`
-  is plain text up to 300 characters; `footer.signature.slots` lists at least one of `signature.drawn`, `signature.typed`,
-  `signature.name` and `signature.title`, each once, and `footer.signature.align` places them.
-
-`ebill app init --template --format 1` writes format 1's invoice starter; `--format 2` writes the same as format 2, and `--kind payslip` or
-`--kind letter` writes that kind's starter (both format 2). Examples: [`examples/format-2-templates`](examples/format-2-templates).
+A `template.json` in the early formats 1 and 2 (which listed `kinds` and had no `theme`) is no longer taken: `ebill app validate` says
+so (`template-early-format`), and it is made again in the template format.
 
 ### What the CLI cannot check
 

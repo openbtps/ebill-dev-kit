@@ -7,7 +7,7 @@
 import { compileTemplate, KINDS, type CompileResult, type Template } from "@ebilladdress/templates";
 import type { AnySample } from "@ebilladdress/templates/samples";
 import { stressCheck, type StressProblem } from "@ebilladdress/templates/stress";
-import { TEMPLATE_FILE } from "../template-parts.ts";
+import { TEMPLATE_FILE } from "../template.ts";
 import type { Failure } from "../manifest.ts";
 import { inputOf, samplesFor } from "./sample-data.ts";
 import { CHECK_NAMES } from "./validate.ts";

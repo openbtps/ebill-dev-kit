@@ -59,21 +59,17 @@ describe("ebill app init", () => {
     assert.match(bad.err, /not a valid handle/);
   });
 
-  test("--template takes --format and --kind: a payslip's or a letter's starter is format 2, and what cannot be is refused", async () => {
-    const payslip = await ebill("app", "init", "pay", "--template", "--kind", "payslip");
-    assert.equal(payslip.code, EXIT.ok);
-    assert.match(await readFile(join(root, "pay", "template.json"), "utf8"), /"payslip"/);
-    assert.deepEqual(await validateApp(join(root, "pay")), []);
-    const letter = await ebill("app", "init", "note", "--template", "--kind", "letter", "--format", "2");
-    assert.equal(letter.code, EXIT.ok);
-    const old = await ebill("app", "init", "old", "--template", "--kind", "payslip", "--format", "1");
-    assert.equal(old.code, EXIT.failed);
-    assert.match(old.err, /format 2/);
-    assert.match((await ebill("app", "init", "x1", "--template", "--format", "three")).err, /Use 1 or 2/);
-    assert.match((await ebill("app", "init", "x2", "--template", "--format", "3")).err, /not one eBill draws/);
-    assert.match((await ebill("app", "init", "x3", "--format", "2")).err, /add --template/);
+  test("--format and --kind, the early template formats' options, are gone: refused, and nothing written", async () => {
+    for (const argv of [
+      ["app", "init", "x1", "--template", "--format", "2"],
+      ["app", "init", "x2", "--template", "--kind", "payslip"],
+    ]) {
+      const result = await ebill(...argv);
+      assert.equal(result.code, EXIT.failed, argv.join(" "));
+      assert.match(result.err, /unknown option/, argv.join(" "));
+    }
     assert.deepEqual(
-      (await readdir(root)).filter((name) => /^x\d|^old$/.test(name)),
+      (await readdir(root)).filter((name) => /^x\d$/.test(name)),
       [],
       "nothing was written",
     );

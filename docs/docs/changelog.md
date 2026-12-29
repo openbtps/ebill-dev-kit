@@ -14,6 +14,12 @@ the payloads it was written for.
 
 ## Unreleased
 
+- **The early template formats 1 and 2 are removed**: the template format is the only way to make a template.
+  `ebill app init --template` no longer takes `--format` or `--kind`, and starts a design in the template format.
+  `ebill app validate` refuses a `template.json` in an early format with one failure, `template-early-format`, saying how to
+  make it again. Their checks are gone: `template-size`, `template-value`, `contrast`, `section-once`, `section-required` and
+  `section-text`. `InitOptions` loses `format` and `kind`. The examples `harbour-template` and `format-2-templates` are
+  removed; `tide-template` is the worked example.
 - Settings are blocks: each `[[settings.sections]]` has a `key`, a `title`, an optional `description` and `components`. New
   component types `textarea`, `checkbox` and `button` (a link to a page on your own domain, shown after a "You're leaving eBill"
   step); `text` takes `max_length` and `placeholder`, `number` takes `step`, `date` takes `min` and `max`. A section's `fields` is
@@ -39,9 +45,6 @@ samples` and `ebill app fonts` (eBill's font catalogue, added to a design at the
   one, with Geist and Geist Mono. See [Building a template](./build/template-format.md).
 - `ebill app deploy` and `ebill app dev` print the warnings eBill's checks give on a push they keep (the answer's
   `warnings`, `{ check, path, reason }` as its `failures`); only failures make them fail.
-- Template format 2 (BTPS 1.2): `ebill app validate` checks payslip and letter templates (and an invoice's in format 2) with the same rules, paths
-  and words as eBill's own checks. `ebill app init --template` takes `--format 1|2` and `--kind invoice|payslip|letter`. A new check, `item-once`,
-  says a kind, a letterhead field or a signature slot is listed twice.
 - `listDocuments` and `documents` take `updatedSince`, and each document has `updatedAt`.
 - `sendPaymentEvent` sends a payment event (`payments:write`).
 - The `payment.updated` webhook topic (`payments:read`): a payment's status changed.
