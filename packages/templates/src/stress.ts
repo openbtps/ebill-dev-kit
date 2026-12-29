@@ -9,11 +9,12 @@
 // deliberately long one (LONG_LINES lines) shorter and shorter until it fits; for another kind, which sample was too
 // long.
 import { checkTemplate, parseTemplate } from "./checks.ts";
+import { withEachFontSet } from "./customise.ts";
 import { compileTemplate, compileView, type Compiled } from "./engine/compile.ts";
 import type { CompileFailure } from "./engine/failures.ts";
 import { KINDS, type Kind } from "./facts.ts";
 import { COMPILED } from "./limits.ts";
-import { longBill, SAMPLES, type AnySample } from "./samples/index.ts";
+import { fullSampleOf, longBill, SAMPLES, type AnySample } from "./samples/index.ts";
 import type { Template } from "./schema.ts";
 
 /** What the suite says of a template: where (`layouts.invoice…`), which check, and why, in the developer's words. */
@@ -125,6 +126,31 @@ function compileSamples(template: Template, kinds: readonly Kind[]): { failures:
   return { failures: once(found), tooLong };
 }
 
+/**
+ * Every font choice the template offers: each of the designer's font sets, compiled with each kind's full sample, as a
+ * business that chose it would send it. A business's colours are its own, used exactly as picked and checked at Send on
+ * the real document: there is nothing of them to compile at push.
+ */
+function fontSetFailures(template: Template, kinds: readonly Kind[]): StressProblem[] {
+  const found: { failure: CompileFailure; problem: StressProblem }[] = [];
+  for (const [name, set] of withEachFontSet(template)) {
+    for (const kind of kinds) {
+      const sample = fullSampleOf(kind) as AnySample;
+      const result = compileTemplate(set, sample);
+      if (result.ok) continue;
+      for (const failure of result.failures) {
+        if (failure.check === "too-long") continue;
+        const problem = problemOf(sample, failure);
+        found.push({
+          failure: { ...failure, node: `theme.fontSets.${name}` },
+          problem: { ...problem, reason: `${problem.reason}, with the font set "${name}"` },
+        });
+      }
+    }
+  }
+  return once(found);
+}
+
 /** The suite on `raw`, a template's JSON as pushed. */
 export function stressCheck(raw: unknown): StressResult {
   const failures = checkTemplate(raw);
@@ -133,6 +159,8 @@ export function stressCheck(raw: unknown): StressResult {
   const kinds = KINDS.filter((kind) => template.layouts?.[kind] !== undefined);
   const compiled = compileSamples(template, kinds);
   if (compiled.failures.length > 0) return { failures: compiled.failures, warnings: [] };
+  const sets = fontSetFailures(template, kinds);
+  if (sets.length > 0) return { failures: sets, warnings: [] };
   const warnings = kinds.flatMap((kind) => {
     const bill = kind === "invoice" || kind === "receipt" ? billWarning(template, kind) : undefined;
     const sample = compiled.tooLong.get(kind);

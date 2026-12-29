@@ -2,6 +2,7 @@
 // spacing, a piece of words, a node's `#id`, an image. Every face names a font the template carries as BoundView glyph
 // data (any font BoundView can carry; eBill never parses a font file), at most LIMITS.faces of them, and every font a
 // fact can be drawn in draws its digits, currency signs and separators legibly (digit-fonts.ts, font-digits.ts).
+import { fontSetsOf, withEachFontSet } from "./customise.ts";
 import { digitFonts } from "./digit-fonts.ts";
 import { failure, type Path, type TemplateFailure } from "./failures.ts";
 import { digitProblems } from "./font-digits.ts";
@@ -51,8 +52,9 @@ function namesIn(value: unknown, path: Path, refs: Refs, depth = 0): void {
 
 function referenceFailures(template: Template): TemplateFailure[] {
   const refs: Refs = { colour: [], style: [], face: [], spacing: [] };
-  const { colours, faces, styles, spacing, ...rest } = template.theme;
-  namesIn({ ...rest, styles }, ["theme"], refs);
+  // A font set's faces are font keys by face role, checked with the fonts (fontFailures), not names of styles.
+  const { colours, faces, styles, spacing, components, art } = template.theme;
+  namesIn({ components, art, styles }, ["theme"], refs);
   namesIn(template.layouts, ["layouts"], refs);
   namesIn(template.page, ["page"], refs);
   const tables: Record<keyof Refs, Record<string, unknown>> = { colour: colours, style: styles, face: faces, spacing: spacing ?? {} };
@@ -92,6 +94,34 @@ function nodeFailures(template: Template): TemplateFailure[] {
  * a rich text's bold or italic), has its digits checked; a font only static words are drawn in does not.
  */
 function fontFailures(template: Template): TemplateFailure[] {
+  return [...facesFailures(template, ["theme", "faces"]), ...fontSetFailures(template)];
+}
+
+/**
+ * Each of the designer's font sets changes only faces the theme has, and draws what the theme's own faces draw: the
+ * same checks, on the template as that set makes it.
+ */
+function fontSetFailures(template: Template): TemplateFailure[] {
+  const failures: TemplateFailure[] = [];
+  for (const [name, set] of fontSetsOf(template)) {
+    for (const role of Object.keys(set.faces)) {
+      if (!Object.hasOwn(template.theme.faces, role))
+        failures.push(failure("fonts", ["theme", "fontSets", name, "faces", role], `"${role}" is not a face of the theme's "faces"`));
+    }
+  }
+  // A font the set newly draws a fact in has its digits checked; a face the set names, its font carried.
+  const own = new Set(facesFailures(template, ["theme", "faces"]).map((one) => JSON.stringify(one)));
+  for (const [name, set] of withEachFontSet(template)) {
+    const named = Object.keys(template.theme.fontSets?.[name]?.faces ?? {}).map((face) => `theme.fontSets.${name}.faces.${face}`);
+    for (const one of facesFailures(set, ["theme", "fontSets", name, "faces"])) {
+      const kept = one.path.startsWith("fonts.") ? !own.has(JSON.stringify(one)) : !one.path.startsWith("theme.fontSets.") || named.includes(one.path);
+      if (kept) failures.push(one);
+    }
+  }
+  return failures;
+}
+
+function facesFailures(template: Template, at: Path): TemplateFailure[] {
   const failures: TemplateFailure[] = [];
   const fonts = template.fonts ?? {};
   const checked = digitFonts(template);
@@ -100,11 +130,11 @@ function fontFailures(template: Template): TemplateFailure[] {
     for (const { char, reason } of digitProblems(font)) failures.push(failure("fonts", ["fonts", key, "glyphs", char], reason));
   }
   for (const [name, id] of Object.entries(template.theme.faces)) {
-    if (!Object.hasOwn(fonts, id)) failures.push(failure("fonts", ["theme", "faces", name], `"${id}" is not a font the template carries in "fonts"`));
+    if (!Object.hasOwn(fonts, id)) failures.push(failure("fonts", [...at, name], `"${id}" is not a font the template carries in "fonts"`));
   }
   const distinct = new Set(Object.values(template.theme.faces)).size;
   if (distinct > LIMITS.faces) {
-    failures.push(failure("fonts", ["theme", "faces"], `uses ${String(distinct)} fonts; a BoundView carries at most ${String(LIMITS.faces)}`));
+    failures.push(failure("fonts", at, `uses ${String(distinct)} fonts; a BoundView carries at most ${String(LIMITS.faces)}`));
   }
   return failures;
 }

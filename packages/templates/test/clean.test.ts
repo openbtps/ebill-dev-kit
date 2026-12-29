@@ -35,6 +35,9 @@ test("a reference is taken out of a comment and the rest of it kept; code is nev
   assert.equal(cleanText("Limits (founder, 2026-12-29: at most 2 MB) hold."), "Limits (at most 2 MB) hold.");
   assert.equal(cleanText("Glyphs (slice 2; founder, 2026-12-29), cut."), "Glyphs, cut.");
   assert.equal(cleanText("EBA-222: an invoice's money (devices C3; moved from web/src/x.ts, which re-exports it)."), "An invoice's money.");
+  assert.equal(cleanText('EBA-1 slice 8 (section 8.2: "every choice it offers"): each one, compiled.'), "Every choice it offers: each one, compiled.");
+  assert.equal(cleanText("Exported as `@ebill-sass/domain-templates/customise`."), "Exported as `@ebilladdress/templates/customise`.");
+  assert.equal(cleanSource("// Reads well (Confluence 123, section\n// 9.1). Never refused.\n"), "// Reads well. Never refused.\n");
   const code = 'const url = "see Confluence 123"; // (EBA-595, Confluence 123)\n';
   assert.equal(cleanSource(code), 'const url = "see Confluence 123";\n');
 });

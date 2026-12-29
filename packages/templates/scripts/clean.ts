@@ -42,13 +42,18 @@ const PART_REWRITES: [RegExp, string][] = [
 /** Rewrites anywhere in a comment's text. */
 const REWRITES: [RegExp, string][] = [
   [/^EBA-\d+: (\w)/, (_: string, first: string) => first.toUpperCase()] as unknown as [RegExp, string],
+  // "EBA-1 slice 8 (section 8.2: "what the design says"): the rest" keeps what the design says, as the sentence's head.
+  [
+    /^EBA-\d+(?: slice \d+[a-z]?)? \((?:sections? [\d.]+: )?"(\w)([^"]*)"\): /,
+    (_: string, first: string, rest: string) => `${first.toUpperCase()}${rest}: `,
+  ] as unknown as [RegExp, string],
   [
     /Slice 1 listed the families and faces the 74 designs of the "eBill template designs" canvas use/,
     "It lists the families and faces eBill's template designs use",
   ],
   [/Slice 2 names each family's/, "It names each family's"],
   [/ Slice 0 measured what they cost\./, ""],
-  [/`@ebill-sass\/domain-templates\/fonts`/, "`@ebilladdress/templates/fonts`"],
+  [/`@ebill-sass\/domain-templates\/(\w+)`/, "`@ebilladdress/templates/$1`"],
   [/eBill's own `scripts\/build-fonts\.mts`/, "eBill's own font tool"],
   [/`scripts\/build-fonts\.mts` does both/, "eBill's font tool does both"],
   [/`scripts\/font-pins\.json`/, "`font-pins.json`"],
@@ -185,7 +190,8 @@ function cleanBlock(block: Block): string {
     const [prefix, text] = block.prefix(line);
     const plain = text.replace(/\*\/$/, "").trim();
     // Paragraphs end at a blank line, an opening or closing line, and before a list item or an indented line.
-    const breaks = plain === "" || /^[-*•]|^\d+\.|^ {2,}/.test(text) || /^\s*\/\*\*?\s*$/.test(line);
+    // A number only starts a list item with a space after its point: "9.1)" goes on the line before.
+    const breaks = plain === "" || /^[-*•]|^\d+\. |^ {2,}/.test(text) || /^\s*\/\*\*?\s*$/.test(line);
     if (breaks) flush();
     if (plain === "" || /^\s*\/\*\*?\s*$/.test(line)) {
       out.push(line);

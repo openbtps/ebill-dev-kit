@@ -50,6 +50,8 @@ export const LIMITS = {
   words: 200,
   /** Colours in the theme. */
   colours: 24,
+  /** The designer's font sets a business may choose between. */
+  fontSets: 4,
   /** Named type styles, spacings, art pieces. */
   styles: 32,
   spacing: 16,

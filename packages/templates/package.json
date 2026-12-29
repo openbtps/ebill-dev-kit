@@ -42,6 +42,11 @@
       "types": "./dist/fonts-index.d.ts",
       "default": "./dist/fonts-index.js"
     },
+    "./customise": {
+      "@ebilladdress/source": "./src/customise-index.ts",
+      "types": "./dist/customise-index.d.ts",
+      "default": "./dist/customise-index.js"
+    },
     "./values": {
       "@ebilladdress/source": "./src/engine/values.ts",
       "types": "./dist/engine/values.d.ts",
