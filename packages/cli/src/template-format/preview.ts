@@ -2,15 +2,17 @@
 // kind the design draws, with the full sample, each "missing optional" variant and each stress document. The compiled
 // side is eBill's engine (@ebilladdress/templates) drawn by BTPS's own viewer (@btps/boundview's renderBoundView, the
 // one eBill's web app draws a BoundView with). Under each, what the compiler could not carry and what the checks found.
-// Written as a folder of pictures and an index.html to open.
+// A template with font sets has each kind's full sample drawn in each set too, with a switch between them, as a business
+// choosing one sees it. Written as a folder of pictures and an index.html to open.
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { boundViewToSvg, renderBoundView } from "@btps/boundview";
-import { PAGE_SIZES } from "@ebilladdress/templates";
+import { compileTemplate, customised, fontSetsOf, PAGE_SIZES, type Kind, type Template } from "@ebilladdress/templates";
 import type { Browser } from "playwright-core";
 import { loadDesign, newPage, serveFolder } from "./browser.ts";
 import type { Compiled } from "./compile.ts";
 import { DESIGN_DIR, type Design } from "./project.ts";
+import { fullSample, inputOf } from "./sample-data.ts";
 import { stressAll, type Stressed } from "./stress.ts";
 import { validateTemplateFormat } from "./validate.ts";
 
@@ -34,6 +36,41 @@ async function drawn(stressed: Stressed): Promise<{ file: string; bytes: Uint8Ar
   const png = await renderBoundView(document, { scale: 1 });
   if (png) return { file: `${name}.png`, bytes: png, shown: true };
   return { file: `${name}.svg`, bytes: boundViewToSvg(stressed.sample.document as Record<string, unknown>, view), shown: false };
+}
+
+/**
+ * `kind`'s full sample drawn with the designer's own faces and with each font set, one shown at a time: what a business
+ * sees as it chooses between them. Undefined when the template has no font sets.
+ */
+async function fontSetSection(template: Template, kind: Kind, out: string): Promise<string | undefined> {
+  const sets = fontSetsOf(template);
+  if (sets.length === 0) return undefined;
+  const sample = fullSample(kind);
+  const choices: { id: string; label: string; about?: string; template: Template }[] = [
+    { id: "own", label: "The design's own faces", template },
+    ...sets.map(([name, set]) => ({
+      id: name,
+      label: set.label,
+      ...(set.about !== undefined && { about: set.about }),
+      template: customised(template, { colours: {}, fontSet: name }),
+    })),
+  ];
+  const figures: string[] = [];
+  for (const choice of choices) {
+    const result = compileTemplate(choice.template, inputOf(sample));
+    const picture = await drawn({ sample: { ...sample, id: `${sample.id}-set-${choice.id}` }, result });
+    if (picture) await writeFile(join(out, picture.file), picture.bytes);
+    const failures = result.ok ? [] : result.failures;
+    figures.push(
+      `<figure data-set="${choice.id}"${choice.id === "own" ? "" : " hidden"}><figcaption>${escapeHtml(choice.label)}${choice.about ? `: ${escapeHtml(choice.about)}` : ""}</figcaption>${picture ? `<img src="${picture.file}" alt="">` : "<p>Nothing could be drawn.</p>"}${failures.length > 0 ? `<ul class="bad">${failures.map((failure) => `<li><code>${escapeHtml(failure.node)}</code> (${escapeHtml(failure.check)}): ${escapeHtml(failure.reason)}</li>`).join("")}</ul>` : ""}</figure>`,
+    );
+  }
+  const options = choices.map((choice) => `<option value="${choice.id}">${escapeHtml(choice.label)}</option>`).join("");
+  return `<section class="pair sets">
+  <h3>Font sets <span class="tag">${escapeHtml(sample.id)}</span></h3>
+  <label>Draw it in <select class="set-switch">${options}</select></label>
+  ${figures.join("\n  ")}
+</section>`;
 }
 
 /** Writes the preview of `compiled` (made from `design`) into `dir`/.ebill-preview, and returns its index page. */
@@ -84,6 +121,8 @@ export async function writePreview(dir: string, design: Design, compiled: Compil
   ${failures.length > 0 ? `<ul class="bad">${failures.map((failure) => `<li><code>${escapeHtml(failure.node)}</code> (${escapeHtml(failure.check)}): ${escapeHtml(failure.reason)}</li>`).join("")}</ul>` : '<p class="ok">It passes every check eBill makes at push and Send.</p>'}
 </section>`);
     }
+    const sets = statics.length === 0 ? await fontSetSection(compiled.template, kind, out) : undefined;
+    if (sets) rows.unshift(sets);
     sections.push(`<h2>${kind}</h2>
 ${problems.length > 0 ? `<ul class="bad">${problems.map((problem) => `<li><code>${escapeHtml(problem.selector)}</code>${problem.property ? ` <code>${escapeHtml(problem.property)}</code>` : ""}${problem.rule ? ` (${escapeHtml(problem.rule)})` : ""}: ${escapeHtml(problem.reason)}</li>`).join("")}</ul>` : '<p class="ok">Everything in this design was carried.</p>'}
 ${rows.join("\n")}`);
@@ -97,11 +136,18 @@ figcaption{font-size:12px;color:#5b6676;margin-bottom:6px}
 .bad{color:#9b1c1c}.ok{color:#1f6f43}
 .tag{font-size:11px;padding:2px 6px;border-radius:4px;background:#d9dee5}
 .pair{margin:24px 0}
+.sets figure{max-width:50%}
 </style></head><body>
 <h1>Template preview</h1>
 <p>The compiled side is eBill's own engine, drawn by BTPS's viewer: what a receiver sees. Only template.json is pushed; your HTML and CSS stay on your machine.</p>
 ${statics.length > 0 ? `<h2>Push checks</h2><ul class="bad">${statics.map((failure) => `<li><code>${escapeHtml(failure.path)}</code> (${escapeHtml(failure.check)}): ${escapeHtml(failure.reason)}</li>`).join("")}</ul>` : '<p class="ok">template.json passes the static checks eBill makes at push.</p>'}
 ${sections.join("\n")}
+<script>
+for (const select of document.querySelectorAll(".set-switch"))
+  select.addEventListener("change", () => {
+    for (const figure of select.closest("section").querySelectorAll("figure[data-set]")) figure.hidden = figure.dataset.set !== select.value;
+  });
+</script>
 </body></html>`;
   const file = join(out, "index.html");
   await writeFile(file, index);

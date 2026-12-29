@@ -10,7 +10,7 @@ pushed**: your HTML and CSS never leave this computer.
 - `design/invoice.html`: the invoice, written with eBill's sample invoice. Add `receipt.html`, `payslip.html`,
   `letter.html` or `agreement.html` beside it for those kinds: the template covers the kinds you design.
 - `design/template.css`: the look. The colours on `:root` are the theme's.
-- `design/template.toml`: the page size, and which colours a business may change.
+- `design/template.toml`: the page size, which colours a business may change, and any font sets it may choose.
 - `design/fonts/`: the design's fonts (Geist and Geist Mono, from eBill's catalogue) and `fonts.css`. The template
   carries its fonts, made from these files; `ebill app fonts` adds more of the catalogue, and any font file of your own
   works too.
