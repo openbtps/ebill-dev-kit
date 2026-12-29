@@ -29,7 +29,7 @@ const said = (raw: unknown): string[] => validateTemplate(raw).map((failure) => 
 test("the template format is checked by eBill's own static checks: the starter is clean, an unknown key is refused", async () => {
   const raw = (await starter()) as Record<string, unknown>;
   assert.deepEqual(said(raw), []);
-  assert.deepEqual(said({ ...raw, script: "alert(1)" }), ["template-schema template.json"]);
+  assert.deepEqual(said({ ...raw, script: "alert(1)" }), ["template-schema (the template)"]);
 });
 
 test("an early format, 1 or 2, of any kind, is told it is one and how to make it again, and nothing else", () => {
@@ -51,7 +51,13 @@ test("init --template makes a template app that validates; an early format's tem
     await writeFile(join(made.dir, TEMPLATE_FILE), JSON.stringify(EARLY));
     let out = "";
     let err = "";
-    const code = await run(["app", "validate", "kauri"], { stdout: (text) => (out += text), stderr: (text) => (err += text), cwd: dir, env: {}, configDir: join(dir, ".config") });
+    const code = await run(["app", "validate", "kauri"], {
+      stdout: (text) => (out += text),
+      stderr: (text) => (err += text),
+      cwd: dir,
+      env: {},
+      configDir: join(dir, ".config"),
+    });
     assert.equal(code, EXIT.failed, out);
     assert.match(err, /1 problem in kauri:\n\n {2}template\.json {2}\(template-early-format\)\n {4}is in an early template format \(1 or 2\)/);
     await rm(join(made.dir, TEMPLATE_FILE));
