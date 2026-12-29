@@ -17,7 +17,6 @@ Requires Node.js 22.12 or later. `compile`, `preview` and `validate` of a templa
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ebill app init [dir] [--handle <handle>]`   | Writes `ebill.app.toml`, `listing.toml`, `server.ts` and `README.md`. Never overwrites a file.                                                                |
 | `ebill app init [dir] --template`            | A template in the template format: a starter design in `design/` (plain HTML and CSS, eBill's fonts) and the `template.json` it compiles to                   |
-| `... --template --format 2 --kind payslip`   | An early format (removed before launch): `--format 1\|2` and `--kind invoice\|payslip\|letter`                                                                |
 | `ebill app samples [kind] [--sample <name>]` | Lists a sample document's values, to type into a template's design                                                                                            |
 | `ebill app compile [dir]`                    | Compiles `design/` into `template.json`, the only file of a template that is pushed; says what cannot be carried, at your element and CSS rule                |
 | `ebill app preview [dir]`                    | Writes `.ebill-preview/index.html`: your design beside the compiled template, for every sample and stress document                                            |

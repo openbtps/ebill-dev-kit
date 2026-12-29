@@ -4,7 +4,7 @@ import { access, readFile, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import type { Browser } from "playwright-core";
 import { parse } from "smol-toml";
-import { TEMPLATE_FILE } from "../template-parts.ts";
+import { TEMPLATE_FILE } from "../template.ts";
 import { KINDS, PAGE_SIZES, type Kind } from "@ebilladdress/templates";
 import { capture, loadDesign, newPage, openBrowser, serveFolder } from "./browser.ts";
 import type { CapturedFontFace } from "./capture.ts";

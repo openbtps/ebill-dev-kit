@@ -135,17 +135,11 @@ export const CHECKS = {
     what: "A template is priced by subscription. A template is free or bought once.",
     fix: 'Set `[pricing] model` to "free" or "one_time". Only an integration may be sold by subscription.',
   },
-  "template-size": { where: "both", what: "`template.json` is over 16 KB.", fix: "Shorten its labels and text." },
-  "template-value": {
-    where: "both",
-    what: "A template value breaks a rule: a colour, a label, or words that may not appear.",
-    fix: "Read the reason. Words may hold no number of four or more digits, no web, email or BTPS address, and no hidden characters.",
+  "template-early-format": {
+    where: "cli",
+    what: "`template.json` is in an early template format (1 or 2), which eBill no longer takes.",
+    fix: "Make it in the template format: `ebill app init --template` in a new folder starts a design, and `ebill app compile` writes its `template.json`.",
   },
-  contrast: { where: "both", what: "A text colour doesn't contrast enough with the background.", fix: "Text and muted text need 4.5:1, the accent 3:1." },
-  "section-once": { where: "both", what: "A section is listed twice.", fix: "List each section once." },
-  "section-required": { where: "both", what: "A required section is missing.", fix: "List every section but `terms` and `footer`." },
-  "item-once": { where: "both", what: "A kind, a letterhead field or a signature slot is listed twice.", fix: "List each once." },
-  "section-text": { where: "both", what: "`terms` or `footer` is listed with no text for it.", fix: "Add `text.terms` or `text.footer`, or drop the section." },
 
   // template.json in the template format, compiled from a design by `ebill app compile`. The static checks are
   // eBill's own (@ebilladdress/templates, the code eBill runs at push), each `template-<check>`, in eBill's words.
