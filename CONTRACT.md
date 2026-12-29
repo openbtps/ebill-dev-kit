@@ -70,7 +70,7 @@ Every call sends `Authorization: Bearer <access_token>`. Request and response bo
 | `GET /v1/installation`          | `{ id, organisation: { id }, app: { handle, version }, scopes: string[], installedAt }`  |
 | `GET /v1/installation/settings` | `{ values: Record<string, unknown>, updatedAt }`, keyed by the setting keys you declared |
 
-Your app is never told who installed it (EBA-611). `organisation.id` is your app's own id for the organisation: the same in every call,
+Your app is never told who installed it. `organisation.id` is your app's own id for the organisation: the same in every call,
 also after the organisation installs your app again, and the same as Sign in with eBill's `ebill_org`, but another app is given another
 id for the same organisation, so two apps cannot match one. There is no organisation name. What the organisation lets your app read,
 its documents, carries its own details as documents do. To tell your users apart, use what they give you in your own app.
