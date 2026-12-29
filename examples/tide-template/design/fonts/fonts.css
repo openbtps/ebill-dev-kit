@@ -1,0 +1,15 @@
+/* The design's fonts. Each file's licence is beside it. */
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("atkinson-hyperlegible-next/AtkinsonHyperlegibleNext[wght].ttf");
+  font-weight: 400 700;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Lora";
+  src: url("lora/Lora[wght].ttf");
+  font-weight: 400 700;
+  font-style: normal;
+}

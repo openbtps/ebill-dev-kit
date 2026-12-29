@@ -18,6 +18,7 @@ const sidebars: SidebarsConfig = {
         "build/calling-the-api",
         "build/webhooks",
         "build/settings",
+        "build/template-format",
         "build/templates",
         "build/paid-apps",
         "build/subscriptions",

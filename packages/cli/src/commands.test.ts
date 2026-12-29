@@ -28,6 +28,8 @@ class FakeEbill {
   refuse = false;
   rejectPush = false;
   sandbox = true;
+  /** What eBill's checks only say on a push it keeps. */
+  warnings: { check: string; path: string; reason: string }[] = [];
   seen: string[] = [];
   versions: Version[] = [];
 
@@ -71,7 +73,7 @@ class FakeEbill {
       const version = (JSON.parse(sent) as { manifest: { app: { version: string } } }).manifest.app.version;
       const made = { id: `v-${version}`, version, state: "review_pending", submittedAt: "2027-01-01T00:00:00Z", reviewNote: null };
       this.versions.unshift(made);
-      return json(200, { state: "review_pending", failures: [], version: made });
+      return json(200, { state: "review_pending", failures: [], warnings: this.warnings, version: made });
     }
     if (url.pathname === "/developer/v1/apps/app-1/dev") {
       if (!this.sandbox) return json(409, { error: "no_sandbox", message: "Make your sandbox in eBill's developer portal, then run `ebill app dev` again." });
@@ -79,6 +81,7 @@ class FakeEbill {
       return json(200, {
         state: "dev",
         failures: [],
+        warnings: this.warnings,
         version: { id: "v-dev", version, state: "dev", submittedAt: "2027-01-01T00:00:00Z", reviewNote: null },
         sandbox: { organisationId: "sandbox-1", name: "developer.acme$ebilladdress.com" },
         installation: { installationId: "inst-1", redirectUrl: "https://acme.example/cb?code=abc&state=xyz" },
@@ -199,6 +202,29 @@ describe("the app's versions", () => {
     const mismatched = await ebill({ EBILL_TOKEN: TOKEN }, "app", "deploy", "--dir", "acme", "--version", "9.9.9");
     assert.equal(mismatched.code, EXIT.failed);
     assert.match(mismatched.err, /is not the version in ebill\.app\.toml/);
+  });
+
+  test("a push eBill keeps with warnings says each, as a warning: deploy and dev still succeed", async () => {
+    ebillServer.warnings = [
+      {
+        check: "too-long",
+        path: "template.json:layouts.invoice",
+        reason: "An invoice stops fitting this design at about 150 line items: a BoundView holds at most 1,000 pieces of text.",
+      },
+    ];
+    for (const argv of [
+      ["app", "deploy", "--dir", "acme"],
+      ["app", "dev", "--dir", "acme"],
+    ]) {
+      const result = await ebill({ EBILL_TOKEN: TOKEN }, ...argv);
+      assert.equal(result.code, EXIT.ok, result.err);
+      assert.equal(result.err, "");
+      assert.match(
+        result.out,
+        /1 warning from eBill's checks \(the push is kept\):\n\n {2}template\.json:layouts\.invoice {2}\(too-long\)\n {4}An invoice stops fitting this design at about 150 line items/,
+      );
+    }
+    ebillServer.warnings = [];
   });
 
   test("release moves installations; rollback only to a version released before; an unknown version is said", async () => {

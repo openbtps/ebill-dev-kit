@@ -54,6 +54,8 @@ export interface CheckFailure {
 export interface Pushed {
   state: "rejected" | "review_pending";
   failures: CheckFailure[];
+  /** What eBill's checks only say, and keep the push (a template too long for a BoundView past some length). */
+  warnings?: CheckFailure[];
   version?: AppVersion;
 }
 
@@ -65,10 +67,11 @@ export interface Released {
 
 /** A dev push: refused with every failure, or installed in the developer account (`sandbox` on the wire), with where the app's server signs in. */
 export type DevInstalled =
-  | { state: "rejected"; failures: CheckFailure[] }
+  | { state: "rejected"; failures: CheckFailure[]; warnings?: CheckFailure[] }
   | {
       state: "dev";
       failures: [];
+      warnings?: CheckFailure[];
       version: AppVersion;
       sandbox: { organisationId: string; name: string };
       installation: { installationId: string; redirectUrl: string };

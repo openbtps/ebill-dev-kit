@@ -1,0 +1,18 @@
+{
+  "name": "@ebilladdress/example-tide-template",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The worked example of the template format: a design in plain HTML and CSS, compiled into template.json.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --conditions=@ebilladdress/source --test \"*.test.ts\""
+  },
+  "devDependencies": {
+    "@ebilladdress/cli": "workspace:^"
+  }
+}

@@ -23,6 +23,14 @@ export const isControl = (character: string): boolean => {
 };
 export const plain = (text: string): string => Array.from(text, (character) => (isControl(character) ? " " : character)).join("");
 
+/** eBill's warnings on a push it kept: said, never failed on. */
+function sayWarnings(context: Context, warnings: readonly CheckFailure[] | undefined): void {
+  if (!warnings || warnings.length === 0) return;
+  context.stdout(
+    `${String(warnings.length)} warning${warnings.length === 1 ? "" : "s"} from eBill's checks (the push is kept):\n\n${formatCheckFailures(warnings)}\n`,
+  );
+}
+
 export function formatCheckFailures(failures: readonly CheckFailure[]): string {
   return failures.map((failure) => `  ${plain(failure.path)}  (${plain(failure.check)})\n    ${plain(failure.reason)}\n`).join("");
 }
@@ -160,6 +168,7 @@ export async function deploy(context: Context, dir: string, version: string | un
       context.fail();
       return;
     }
+    sayWarnings(context, pushed.warnings);
     context.stdout(`Deployed ${found.app.handle} ${inFile}. It waits for eBill's review; "ebill app status" shows where it is.\n`);
   });
 }
@@ -181,6 +190,7 @@ export async function dev(context: Context, dir: string, port: number): Promise<
       context.fail();
       return;
     }
+    sayWarnings(context, installed.warnings);
     context.stdout(
       `Installed ${found.app.handle} ${plain(installed.version.version)} in ${plain(installed.sandbox.name)}, your developer account: it reaches only the test partners who agreed to it.\n\n` +
         `Sign your app's server in to it: open this link, which carries a code your server trades at /oauth/token.\n\n  ${plain(installed.installation.redirectUrl)}\n\n` +

@@ -28,7 +28,11 @@ colours, the order of the sections, your words for the labels, and static terms 
   it was drawn, on any provider that reads templates.
 - It can never change what a document says: no amount, date, sender, receiver or payment details, and no hidden field.
 
-See [Templates](../build/templates.md).
+In **the template format**, which replaces the early formats before launch, a template is the whole look of the kinds of
+document it covers (any of invoice, receipt, payslip, letter and agreement): you design it in plain HTML and CSS with the kit's sample documents, and the kit compiles it into `template.json`, the
+only file pushed. eBillAddress draws each document from it with its own engine, so a fact can never be hidden, covered or changed.
+
+See [Building a template](../build/template-format.md), and for the early formats, [Templates (early formats)](../build/templates.md).
 
 ## What no app can do
 

@@ -14,3 +14,8 @@ export {
   validateListing,
   type Failure,
 } from "./manifest.ts";
+export { templateChecks } from "./template-format/app.ts";
+export { compileDesigns, type Compiled, type DesignConfig, type FaceWanted } from "./template-format/compile.ts";
+export { compileProject, readDesign } from "./template-format/project.ts";
+export { stressAll, templateStress } from "./template-format/stress.ts";
+export { validateTemplateFormat } from "./template-format/validate.ts";

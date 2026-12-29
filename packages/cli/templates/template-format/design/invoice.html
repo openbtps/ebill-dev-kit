@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Invoice</title>
+    <link rel="stylesheet" href="template.css" />
+  </head>
+  <!--
+    An invoice, written with eBill's sample invoice: "ebill app samples invoice" lists its values. Wherever a sample
+    value is written, the compiler shows that fact; everything else is your own words. No attributes or markers.
+  -->
+  <body>
+    <header class="band">
+      <div class="heading">
+        <h1>Tax invoice</h1>
+        <div class="number">HV-2026-0412</div>
+      </div>
+      <img class="logo" src="sample-logo.png" alt="" />
+    </header>
+
+    <section class="parties">
+      <div class="party">
+        <div class="label">From</div>
+        <div class="name">Harbour &amp; Vine Studio Pty Ltd</div>
+        <div>Level 3, 18 Pier Street, Pyrmont NSW 2009, Australia</div>
+        <div>accounts@harbourvine.example.com</div>
+        <div class="address">harbourvine$ebilladdress.example</div>
+        <div class="ids">
+          <div>ABN <span class="id">51824753556</span></div>
+          <div>ACN <span class="id">824753556</span></div>
+        </div>
+      </div>
+      <div class="party">
+        <div class="label">Billed to</div>
+        <div class="name">Kauri Constructions Pty Ltd</div>
+        <div class="address">kauri$ebilladdress.example</div>
+        <div>ap@kauri.example.com</div>
+      </div>
+    </section>
+
+    <section class="details">
+      <div>
+        <div class="label">Issued</div>
+        <div>1 Dec 2026</div>
+      </div>
+      <div>
+        <div class="label">Due</div>
+        <div class="strong">31 Dec 2026</div>
+      </div>
+    </section>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th class="num">Qty</th>
+          <th class="num">Unit price</th>
+          <th class="num">Tax</th>
+          <th class="num">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Brand identity: discovery workshop and research</td>
+          <td class="num">1</td>
+          <td class="num">A$2,400.00</td>
+          <td class="num">A$240.00</td>
+          <td class="num amount">A$2,640.00</td>
+        </tr>
+        <tr>
+          <td>Logo design, three directions and refinement</td>
+          <td class="num">1</td>
+          <td class="num">A$3,850.00</td>
+          <td class="num">A$385.00</td>
+          <td class="num amount">A$4,235.00</td>
+        </tr>
+        <tr>
+          <td>Stationery set: letterhead, cards, invoice</td>
+          <td class="num">3</td>
+          <td class="num">A$450.00</td>
+          <td class="num">A$135.00</td>
+          <td class="num amount">A$1,485.00</td>
+        </tr>
+        <tr>
+          <td>Printing (GST-free export order)</td>
+          <td class="num">250</td>
+          <td class="num">A$1.80</td>
+          <td class="num">A$0.00</td>
+          <td class="num amount">A$450.00</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <section class="totals">
+      <div class="row"><span>Subtotal</span><span>A$8,050.00</span></div>
+      <div class="row"><span>GST</span><span>A$760.00</span></div>
+      <div class="row total"><span>Total</span><span>A$8,810.00</span></div>
+    </section>
+
+    <section class="notes">
+      <div class="label">Notes</div>
+      <div class="note">
+        <p>Thank you for choosing <strong>Harbour &amp; Vine</strong>. Please quote the invoice number with your payment.</p>
+        <ul>
+          <li>Payment by bank transfer</li>
+          <li>Questions? Reply to this invoice</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Harbour &amp; Vine Studio Pty Ltd</span>
+      <span>Page {page} of {pages}</span>
+    </footer>
+  </body>
+</html>

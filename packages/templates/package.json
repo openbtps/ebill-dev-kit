@@ -1,0 +1,77 @@
+{
+  "name": "@ebilladdress/templates",
+  "version": "0.1.0",
+  "description": "Generated from eBill's template engine; do not edit by hand. eBill's template format as eBill runs it: the template JSON's schema and static checks, the fact catalogue, the sample and stress documents, the stress suite, the engine that compiles a template into a BoundView, and the font tool, so that what passes in the dev kit passes at push.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/openbtps/ebill-dev-kit.git",
+    "directory": "packages/templates"
+  },
+  "homepage": "https://github.com/openbtps/ebill-dev-kit/tree/main/packages/templates#readme",
+  "bugs": "https://github.com/openbtps/ebill-dev-kit/issues",
+  "keywords": [
+    "ebilladdress",
+    "ebill",
+    "boundview",
+    "btps",
+    "templates"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "exports": {
+    ".": {
+      "@ebilladdress/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./samples": {
+      "@ebilladdress/source": "./src/samples/index.ts",
+      "types": "./dist/samples/index.d.ts",
+      "default": "./dist/samples/index.js"
+    },
+    "./stress": {
+      "@ebilladdress/source": "./src/stress.ts",
+      "types": "./dist/stress.d.ts",
+      "default": "./dist/stress.js"
+    },
+    "./fonts": {
+      "@ebilladdress/source": "./src/fonts-index.ts",
+      "types": "./dist/fonts-index.d.ts",
+      "default": "./dist/fonts-index.js"
+    },
+    "./values": {
+      "@ebilladdress/source": "./src/engine/values.ts",
+      "types": "./dist/engine/values.d.ts",
+      "default": "./dist/engine/values.js"
+    },
+    "./font-pins.json": "./font-pins.json",
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "font-pins.json",
+    "UPSTREAM.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --conditions=@ebilladdress/source --test \"test/**/*.test.ts\"",
+    "sync": "scripts/sync.sh",
+    "prepack": "pnpm run build"
+  },
+  "dependencies": {
+    "@btps/sdk": "1.2.0-rc.3.7",
+    "zod": "^4.6.7"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

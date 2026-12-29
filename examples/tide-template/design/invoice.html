@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tide: invoice</title>
+    <link rel="stylesheet" href="template.css" />
+  </head>
+  <!-- eBill's sample invoice (ebill app samples invoice), typed where each fact goes. -->
+  <body>
+    <div class="rail"></div>
+    <div class="diamond"></div>
+
+    <div class="head">
+      <div>
+        <h1>Tax invoice</h1>
+        <div class="ref">No. HV-2026-0412</div>
+      </div>
+      <img class="logo" src="sample-logo.png" alt="" />
+    </div>
+
+    <div class="cols">
+      <div class="stack">
+        <div class="k">From</div>
+        <div class="strong">Harbour &amp; Vine Studio Pty Ltd</div>
+        <div>Level 3, 18 Pier Street, Pyrmont NSW 2009, Australia</div>
+        <div class="ref">harbourvine$ebilladdress.example</div>
+        <div class="ids">
+          <div>ABN 51824753556</div>
+          <div>ACN 824753556</div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="k">To</div>
+        <div class="strong">Kauri Constructions Pty Ltd</div>
+        <div class="ref">kauri$ebilladdress.example</div>
+        <div>ap@kauri.example.com</div>
+      </div>
+      <div class="stack">
+        <div class="k">Issued</div>
+        <div>1 December 2026</div>
+        <div class="k">Due</div>
+        <div class="strong">31 December 2026</div>
+      </div>
+    </div>
+
+    <div class="lines">
+      <div class="row top"><span>Item</span><span class="r">Amount</span></div>
+      <div class="row"><span>Brand identity: discovery workshop and research</span><span class="r">A$2,640.00</span></div>
+      <div class="row"><span>Logo design, three directions and refinement</span><span class="r">A$4,235.00</span></div>
+      <div class="row"><span>Stationery set: letterhead, cards, invoice</span><span class="r">A$1,485.00</span></div>
+      <div class="row"><span>Printing (GST-free export order)</span><span class="r">A$450.00</span></div>
+    </div>
+
+    <div class="sum">
+      <div class="line"><span>Subtotal</span><span>A$8,050.00</span></div>
+      <div class="line"><span>Tax</span><span>A$760.00</span></div>
+      <div class="line due"><span>Total</span><span>A$8,810.00</span></div>
+    </div>
+
+    <div class="note">
+      <p>Thank you for choosing <strong>Harbour &amp; Vine</strong>. Please quote the invoice number with your payment.</p>
+      <ul>
+        <li>Payment by bank transfer</li>
+        <li>Questions? Reply to this invoice</li>
+      </ul>
+    </div>
+
+    <footer class="foot">
+      <span>Harbour &amp; Vine Studio Pty Ltd</span>
+      <span>Page {page} of {pages}</span>
+    </footer>
+  </body>
+</html>

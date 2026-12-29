@@ -1,0 +1,21 @@
+{
+  "//": "eBill's own compiler options (ebill-sass tsconfig.base.json), as the copied code is written for them.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "strict": true,
+    "declaration": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "noUncheckedIndexedAccess": true,
+    "rewriteRelativeImportExtensions": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "customConditions": ["@ebilladdress/source"]
+  },
+  "include": ["src", "test", "scripts"]
+}

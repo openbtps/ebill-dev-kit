@@ -6,6 +6,14 @@ import { deploy, dev, login, logout, release, status, versions, type Context } f
 import { isLocalApi } from "./credentials.ts";
 import { INIT_FILES, InitConflictError, initApp } from "./init.ts";
 import { APP_FILE, LISTING_FILE, SKIPPED_CHECKS, validateApp, type Failure } from "./manifest.ts";
+import { KINDS, type Kind } from "@ebilladdress/templates";
+import { templateChecks } from "./template-format/app.ts";
+import { validateTemplateFormat } from "./template-format/validate.ts";
+import { NoBrowserError, openBrowser } from "./template-format/browser.ts";
+import { describeSample } from "./template-format/describe.ts";
+import { addCatalogueFaces, catalogueIds } from "./template-format/fonts.ts";
+import { writePreview } from "./template-format/preview.ts";
+import { DESIGN_DIR, DesignError, compileProject, formatProblems, writeTemplate } from "./template-format/project.ts";
 
 export interface Io {
   stdout: (text: string) => void;
@@ -77,8 +85,16 @@ export function buildProgram(io: Io, setExit: (code: number) => void): Command {
   const folder = (dir: string): string => resolve(io.cwd, dir);
 
   const checkOptions = { localHttp: isLocalApi(context.place) };
-  const runValidation = async (dir: string): Promise<boolean> => {
+  const env = io.env ?? process.env;
+  /** Every check: the files', then for a template in the template format, its design's and the stress checks. */
+  const allChecks = async (dir: string): Promise<{ failures: Failure[]; notes: string[] }> => {
     const failures = await validateApp(dir, checkOptions);
+    if (failures.length > 0) return { failures, notes: [] };
+    return templateChecks(dir, env);
+  };
+  const runValidation = async (dir: string): Promise<boolean> => {
+    const { failures, notes } = await allChecks(dir);
+    for (const note of notes) io.stdout(`${note}\n`);
     const where = relative(io.cwd, dir) || ".";
     if (failures.length === 0) {
       io.stdout(`${APP_FILE} and ${LISTING_FILE} in ${where}: no problems found.\n`);
@@ -105,15 +121,22 @@ export function buildProgram(io: Io, setExit: (code: number) => void): Command {
     .description(`Create ${INIT_FILES.join(", ")} in a folder.`)
     .argument("[dir]", "folder to create the app in", ".")
     .option("--handle <handle>", "app handle (default: from the folder name)")
-    .option("--template", "a template app: a starter template.json in place of the server")
-    .option("--format <format>", "with --template: the template format, 1 or 2 (default: 1 for an invoice's, 2 for a payslip's or a letter's)", parseFormat)
-    .option("--kind <kind>", "with --template: what it draws: invoice (and receipt, the default), payslip, or letter (and agreement)")
+    .option("--template", "a template app in the template format: a starter design (design/, plain HTML and CSS) and the template.json it compiles to")
+    .option(
+      "--format <format>",
+      "with --template: an early format instead, 1 or 2, removed before launch (default: 1 for an invoice's, 2 for a payslip's or a letter's)",
+      parseFormat,
+    )
+    .option("--kind <kind>", "with --template: an early format's kind: invoice (and receipt, the default), payslip, or letter (and agreement)")
     .action(async (dir: string, options: { handle?: string; template?: boolean; format?: number; kind?: string }) => {
       try {
         const result = await initApp(folder(dir), options);
         const where = relative(io.cwd, result.dir) || ".";
+        const shown = result.files.filter((file) => !file.startsWith("design/fonts/"));
+        const fonts = result.files.length - shown.length;
         io.stdout(
-          `Created in ${where}:\n${result.files.map((file) => `  ${file}\n`).join("")}\nNext: put your client id in ${APP_FILE}, then run "ebill app validate".\n`,
+          `Created in ${where}:\n${shown.map((file) => `  ${file}\n`).join("")}${fonts > 0 ? `  design/fonts/ (eBill's fonts, ${String(fonts)} files)\n` : ""}\nNext: put your client id in ${APP_FILE}, then run "ebill app validate".\n` +
+            (fonts > 0 ? 'Design in design/, then "ebill app preview" to see it compiled, and "ebill app compile" to write template.json.\n' : ""),
         );
       } catch (error) {
         if (error instanceof InitConflictError || error instanceof TypeError) {
@@ -133,12 +156,133 @@ export function buildProgram(io: Io, setExit: (code: number) => void): Command {
     .action(async (dir: string, options: { json?: boolean }) => {
       const target = folder(dir);
       if (options.json) {
-        const failures = await validateApp(target, checkOptions);
-        io.stdout(`${JSON.stringify({ ok: failures.length === 0, failures, skipped: SKIPPED_CHECKS }, null, 2)}\n`);
+        const { failures, notes } = await allChecks(target);
+        io.stdout(`${JSON.stringify({ ok: failures.length === 0, failures, skipped: SKIPPED_CHECKS, notes }, null, 2)}\n`);
         if (failures.length > 0) setExit(EXIT.failed);
         return;
       }
       if (!(await runValidation(target))) setExit(EXIT.failed);
+    });
+
+  /** Runs `work` with the design compiled; tells the developer what could not be carried, or that there is no browser. */
+  const withCompiled = async (
+    dir: string,
+    work: (compiled: Awaited<ReturnType<typeof compileProject>>, browser: Awaited<ReturnType<typeof openBrowser>>) => Promise<void>,
+  ): Promise<void> => {
+    let browser: Awaited<ReturnType<typeof openBrowser>>;
+    try {
+      browser = await openBrowser(env);
+    } catch (error) {
+      if (!(error instanceof NoBrowserError)) throw error;
+      io.stderr(`${error.message}\n`);
+      setExit(EXIT.unavailable);
+      return;
+    }
+    try {
+      const compiled = await compileProject(dir, { browser, env });
+      await work(compiled, browser);
+    } catch (error) {
+      if (!(error instanceof DesignError)) throw error;
+      io.stderr(`${error.message}\n`);
+      setExit(EXIT.failed);
+    } finally {
+      await browser.close();
+    }
+  };
+
+  app
+    .command("compile")
+    .description("Compile a template's design (design/, plain HTML and CSS) into template.json, the only file eBill receives.")
+    .argument("[dir]", "template folder", ".")
+    .action(async (dir: string) => {
+      const target = folder(dir);
+      await withCompiled(target, async (compiled) => {
+        if (compiled.problems.length > 0) {
+          io.stderr(
+            `${String(compiled.problems.length)} thing${compiled.problems.length === 1 ? "" : "s"} in the design cannot be carried:\n\n${formatProblems(compiled)}\ntemplate.json was not written.\n`,
+          );
+          setExit(EXIT.failed);
+          return;
+        }
+        const path = await writeTemplate(target, compiled);
+        const statics = validateTemplateFormat(compiled.template);
+        if (statics.length > 0) {
+          io.stderr(
+            `Wrote ${relative(io.cwd, path) || path}, but eBill's checks refuse it:\n\n${formatFailures(statics)}\nChange the design, then compile again.\n`,
+          );
+          setExit(EXIT.failed);
+          return;
+        }
+        io.stdout(
+          `Wrote ${relative(io.cwd, path) || path} from ${compiled.design.kinds.map(({ kind }) => `design/${kind}.html`).join(", ")}. Run "ebill app validate" before you deploy.\n`,
+        );
+      });
+    });
+
+  app
+    .command("preview")
+    .description("Show a template's design beside the compiled template, with every sample and stress document.")
+    .argument("[dir]", "template folder", ".")
+    .action(async (dir: string) => {
+      const target = folder(dir);
+      await withCompiled(target, async (compiled, browser) => {
+        const result = await writePreview(target, compiled.design, compiled, browser);
+        if (compiled.problems.length > 0) {
+          io.stderr(
+            `${String(compiled.problems.length)} thing${compiled.problems.length === 1 ? "" : "s"} in the design cannot be carried:\n\n${formatProblems(compiled)}\n`,
+          );
+          setExit(EXIT.failed);
+        }
+        if (result.failing > 0) setExit(EXIT.failed);
+        io.stdout(
+          `Preview: ${result.index}\n${result.failing > 0 ? `${String(result.failing)} sample${result.failing === 1 ? "" : "s"} did not pass eBill's checks: what each found is listed under its drawing.\n` : ""}`,
+        );
+      });
+    });
+
+  app
+    .command("samples")
+    .description("List a sample document's values, to type into a template's design where each fact goes.")
+    .argument("[kind]", `the kind: ${KINDS.join(", ")}`, "invoice")
+    .option("--sample <name>", "a variant or stress document rather than the full sample")
+    .action((kind: string, options: { sample?: string }) => {
+      if (!KINDS.includes(kind as Kind)) {
+        io.stderr(`"${kind}" is not a kind of document: use ${KINDS.join(", ")}.\n`);
+        setExit(EXIT.failed);
+        return;
+      }
+      try {
+        io.stdout(describeSample(kind as Kind, options.sample));
+      } catch (error) {
+        if (!(error instanceof TypeError)) throw error;
+        io.stderr(`${error.message}\n`);
+        setExit(EXIT.failed);
+      }
+    });
+
+  app
+    .command("fonts")
+    .description("List the faces of eBill's font catalogue, or add some to a template's design (design/fonts/), fetched at the commit eBill pins.")
+    .argument("[faces...]", "faces to add, by id: geist/600, eb-garamond/400/italic")
+    .option("--dir <dir>", "template folder", ".")
+    .action(async (faces: string[], options: { dir: string }) => {
+      if (faces.length === 0) {
+        io.stdout(
+          `eBill's font catalogue (add a face with "ebill app fonts <id>"):\n${catalogueIds()
+            .map((id) => `  ${id}\n`)
+            .join("")}`,
+        );
+        return;
+      }
+      try {
+        const written = await addCatalogueFaces(resolve(folder(options.dir), DESIGN_DIR), faces, context.fetch);
+        io.stdout(
+          `Added ${faces.join(", ")}:\n${written.map((file) => `  ${DESIGN_DIR}/${file}\n`).join("")}Name each by its family in your CSS; ${DESIGN_DIR}/fonts/fonts.css has its @font-face.\n`,
+        );
+      } catch (error) {
+        io.stderr(`${error instanceof Error ? error.message : String(error)}\n`);
+        setExit(EXIT.failed);
+      }
     });
 
   app

@@ -313,6 +313,25 @@ Unknown keys are refused, so a typo does not pass silently.
 
 ### `template.json` (template apps)
 
+#### The template format
+
+A template is made in **the template format** (EBA-595): designed in plain HTML and CSS on the developer's computer, with the kit's
+sample documents and no eBill markers, and compiled by `ebill app compile` into `template.json`. Only `template.json` is pushed; eBill
+never receives, stores, parses or runs HTML or CSS. Its JSON has `format` (`1`), `theme` (colours by role, each editable by a business
+or not; font faces by role, each a font the template carries; type styles), `words` (every piece of fixed text, checked in one place),
+`layouts` (a tree per kind it covers of `frame`, `shape`, `text`, `field` and `repeat` nodes, with `slot`s for the logo, the signature
+and a letter's body), `page` (size, margin, background, header and footer regions, art) and `fonts` (each face as BoundView glyph data,
+at most 8; eBill never receives a font file). A `field` names a fact; eBill writes its value. A `repeat` over a list is styled by the
+template; its columns are eBill's. A node pinned with `place` holds no fact. Unknown keys are refused. A kind with no layout is not
+covered. The rules and checks: [Building a template](docs/docs/build/template-format.md).
+
+The kit checks, compiles and draws this format with eBill's own code (`@ebilladdress/templates`, generated from eBill's template engine, its code unchanged: its
+schema and static checks, fact catalogue, samples, engine and font tool), so what passes locally passes at push.
+
+#### The early formats 1 and 2
+
+Removed before launch, kept here until then. `ebill app init --template --format 1|2` still writes one.
+
 How a document looks, never what it says. eBill draws every document from it on the reader's device. No key can change an amount, a date,
 who a document is from or to, payment details or the verified badge; no key hides a signed field, names anything to fetch, or runs.
 Unknown keys are refused.
@@ -357,7 +376,7 @@ contrast, and at most 16 KB.
   is plain text up to 300 characters; `footer.signature.slots` lists at least one of `signature.drawn`, `signature.typed`,
   `signature.name` and `signature.title`, each once, and `footer.signature.align` places them.
 
-`ebill app init --template` writes format 1's invoice starter; `--format 2` writes the same as format 2, and `--kind payslip` or
+`ebill app init --template --format 1` writes format 1's invoice starter; `--format 2` writes the same as format 2, and `--kind payslip` or
 `--kind letter` writes that kind's starter (both format 2). Examples: [`examples/format-2-templates`](examples/format-2-templates).
 
 ### What the CLI cannot check

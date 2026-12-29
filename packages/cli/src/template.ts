@@ -11,6 +11,7 @@
 // and a letter template (template-kinds.ts). A template is for one of the three: which, by its kinds.
 import { z } from "zod";
 import type { Failure } from "./manifest.ts";
+import { isTemplateFormat, validateTemplateFormat } from "./template-format/validate.ts";
 import { letterCrossChecks, letterTemplateSchema, payslipCrossChecks, payslipTemplateSchema } from "./template-kinds.ts";
 import {
   TEMPLATE_FILE,
@@ -117,8 +118,11 @@ function checked(raw: unknown): Failure[] {
   return [...sectionFailures(data.sections, REQUIRED_SECTIONS, data.text), ...contrastFailures(data.page)];
 }
 
-/** What is wrong with `raw` as a template.json; none when it is one eBill draws. */
+/** What is wrong with `raw` as a template.json, in the template format or an early format; none when it is one eBill draws. */
 export function validateTemplate(raw: unknown): Failure[] {
+  // The template format, compiled from a design by `ebill app compile`: its own checks. The early formats 1
+  // and 2 below are removed before launch.
+  if (isTemplateFormat(raw)) return validateTemplateFormat(raw);
   if (new TextEncoder().encode(JSON.stringify(raw ?? null)).length > MAX_TEMPLATE_BYTES) {
     return [{ check: "template-size", path: TEMPLATE_FILE, reason: `must be at most ${String(MAX_TEMPLATE_BYTES)} bytes as JSON` }];
   }

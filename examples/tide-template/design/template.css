@@ -1,0 +1,246 @@
+/* Tide: a rail of the brand colour down the page's left edge, a serif title, a striped table. Its fonts, two faces of
+   eBill's catalogue added with "ebill app fonts", are in fonts/. */
+@import url("fonts/fonts.css");
+
+:root {
+  --primary: #1d5c63;
+  --secondary: #f2c14e;
+  --ink: #18242b;
+  --muted: #56656d;
+  --rule: #d5dde0;
+  --tint: #eef4f4;
+  --paper: #ffffff;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  position: relative;
+  width: 794px;
+  padding: 48px 48px 72px 96px;
+  box-sizing: border-box;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Atkinson Hyperlegible Next", sans-serif;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40px;
+  background: linear-gradient(180deg, var(--primary), #2f8a93);
+}
+
+.diamond {
+  position: absolute;
+  top: 40px;
+  left: 54px;
+  width: 16px;
+  height: 16px;
+  background: var(--secondary);
+  transform: rotate(45deg);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+h1 {
+  margin: 0;
+  color: var(--primary);
+  font-family: "Lora", serif;
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 700;
+}
+
+.ref {
+  color: var(--muted);
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr 160px;
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.k {
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.strong {
+  font-weight: 700;
+}
+
+.ids {
+  display: flex;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.lines {
+  margin-top: 28px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 120px;
+  padding: 8px 10px;
+}
+
+.row:nth-child(even) {
+  background: var(--tint);
+}
+
+.row.top {
+  border-bottom: 2px solid var(--primary);
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.r {
+  text-align: right;
+}
+
+.sum {
+  display: flex;
+  flex-direction: column;
+  width: 280px;
+  margin: 20px 0 0 auto;
+}
+
+.sum .line {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.sum .due {
+  border-top: 2px solid var(--primary);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.note {
+  margin-top: 32px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--secondary);
+  background: var(--tint);
+}
+
+.note p,
+.note ul {
+  margin: 0;
+}
+
+.paid {
+  display: flex;
+  gap: 32px;
+  margin-top: 24px;
+  padding: 12px 14px;
+  border: 2px solid var(--primary);
+  border-radius: 6px;
+}
+
+.section {
+  margin-top: 24px;
+  color: var(--primary);
+  font-family: "Lora", serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.net {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding: 12px 14px;
+  background: var(--primary);
+  color: var(--paper);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ytd {
+  display: flex;
+  gap: 24px;
+  margin-top: 8px;
+}
+
+.letter-body {
+  margin-top: 28px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.letter-body h2 {
+  margin: 16px 0 6px;
+  color: var(--primary);
+  font-family: "Lora", serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.letter-body p,
+.letter-body ul {
+  margin: 0 0 10px;
+}
+
+.letter-body em {
+  font-style: normal;
+}
+
+.sign {
+  margin-top: 12px;
+  width: 180px;
+  height: 54px;
+}
+
+.accept {
+  margin-top: 24px;
+  padding: 12px 14px;
+  border: 1px dashed var(--primary);
+}
+
+.foot {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 48px 16px 96px;
+  border-top: 1px dotted var(--rule);
+  color: var(--muted);
+  font-size: 10px;
+}
