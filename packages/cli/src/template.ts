@@ -120,7 +120,7 @@ function checked(raw: unknown): Failure[] {
 
 /** What is wrong with `raw` as a template.json, in the template format or an early format; none when it is one eBill draws. */
 export function validateTemplate(raw: unknown): Failure[] {
-  // The template format (EBA-595), compiled from a design by `ebill app compile`: its own checks. The early formats 1
+  // The template format, compiled from a design by `ebill app compile`: its own checks. The early formats 1
   // and 2 below are removed before launch.
   if (isTemplateFormat(raw)) return validateTemplateFormat(raw);
   if (new TextEncoder().encode(JSON.stringify(raw ?? null)).length > MAX_TEMPLATE_BYTES) {

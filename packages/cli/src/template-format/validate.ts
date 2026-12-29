@@ -1,4 +1,4 @@
-// The template format's static checks (Confluence 24248323, section 8.1): eBill's own, from @ebilladdress/templates,
+// The template format's static checks: eBill's own, from @ebilladdress/templates,
 // with eBill's words, so that what passes here passes at push. `ebill app validate` prints each as `template-<check>`
 // (eBill's "size" as template-json-size: template-size is an early format's).
 import { checkTemplate, type TemplateCheck, type TemplateFailure } from "@ebilladdress/templates";

@@ -93,7 +93,7 @@ test("a template asks for nothing: scopes, webhooks or browser sync are refused,
   assert.deepEqual(validateAppManifest({ ...manifest, access: { scopes: [] }, webhooks: undefined }), []);
 });
 
-test("EBA-614: an integration may be sold by subscription; a template may not, as eBill refuses it", () => {
+test("an integration may be sold by subscription; a template may not, as eBill refuses it", () => {
   const manifest = {
     app: { client_id: "app_000000000000000000000000", handle: "kauri", kind: "template", version: "1.0.0" },
     auth: { redirect_urls: ["https://example.com/auth/callback"] },

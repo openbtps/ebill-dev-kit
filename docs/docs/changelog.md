@@ -24,7 +24,7 @@ the payloads it was written for.
   See [Subscriptions](build/subscriptions.md).
 - Unlist and retire an app from the developer portal ([Unlist and retire](publish/unlist-and-retire.md)). From a retired app's date its tokens,
   client id, secrets and webhooks stop, and its installations end; there is no delete, and its handle stays reserved.
-- **The template format** (EBA-595). Design a template in plain HTML and CSS with eBill's sample documents, no eBill
+- **The template format**. Design a template in plain HTML and CSS with eBill's sample documents, no eBill
   markers; the kit finds each fact by its value and compiles the design into `template.json`, the only file pushed.
   The kit checks, compiles and draws it with **eBill's own code**, the new package `@ebilladdress/templates` (generated
   from eBill's template engine: its code unchanged): the schema and static checks, the fact catalogue, the samples and stress documents for every

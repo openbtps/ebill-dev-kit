@@ -147,7 +147,7 @@ export const CHECKS = {
   "item-once": { where: "both", what: "A kind, a letterhead field or a signature slot is listed twice.", fix: "List each once." },
   "section-text": { where: "both", what: "`terms` or `footer` is listed with no text for it.", fix: "Add `text.terms` or `text.footer`, or drop the section." },
 
-  // template.json in the template format (EBA-595), compiled from a design by `ebill app compile`. The static checks are
+  // template.json in the template format, compiled from a design by `ebill app compile`. The static checks are
   // eBill's own (@ebilladdress/templates, the code eBill runs at push), each `template-<check>`, in eBill's words.
   "template-schema": {
     where: "both",
