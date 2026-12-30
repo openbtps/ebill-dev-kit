@@ -238,15 +238,17 @@ character drawn. Each failure names the node in `template.json` and the sample t
 `template-design` (something in the design cannot be carried) and `template-compiled` (`template.json` is not what your
 design compiles to: run `ebill app compile`).
 
-**Too long for a BoundView is a warning, never a refusal.** BoundView holds about 17 A4 pages and 1,000 pieces of text.
-For an invoice or a receipt, eBill compiles a deliberately long one and says at about how many line items your design
-stops fitting; for another kind, which sample was too long. Such a document is sent without its design, in the
+**Too long for a BoundView is a warning, never a refusal.** A BoundView is at most 40,000 px tall (about 35 A4 pages) and
+holds at most 5,000 pieces of text, 10,000 elements and 1.5 MiB of JSON: BoundView's own limits, which the kit reads
+from the BTPS SDK (`BTPS_FIELD_LIMITS.boundView`). For an invoice or a receipt, eBill compiles a deliberately long one
+(5,000 line items, more than any design holds) and says at about how many line items your design stops fitting, and
+which limit it passed first; for another kind, which sample was too long. The starter design holds about 780. Such a document is sent without its design, in the
 receiver's own view of its details, and its sender is told why. `validate` prints these as warnings, and so do
 `ebill app deploy` and `ebill app dev` when eBill keeps a push with warnings:
 
 ```text
 Warning: template.json:layouts.invoice  (too-long)
-    An invoice stops fitting this design at about 140 line items: a BoundView holds at most 1,000 pieces of text. A longer invoice is sent without this design, in the receiver's own view of its details, and its sender is told why.
+    An invoice stops fitting this design at about 780 line items: a BoundView holds at most 5,000 pieces of text. A longer invoice is sent without this design, in the receiver's own view of its details, and its sender is told why.
 ```
 
 **Words a template may say.** Plain words only: no `<` or `>`, no hidden or right-to-left characters, no run of 4 or

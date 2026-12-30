@@ -32,8 +32,10 @@ test("cleaning the copy again changes nothing", () => {
 
 test("a reference is taken out of a comment and the rest of it kept; code is never touched", () => {
   assert.equal(cleanText("The checks (Confluence 123, section 8.1): what runs."), "The checks: what runs.");
-  assert.equal(cleanText("Limits (founder, 2026-12-29: at most 2 MB) hold."), "Limits (at most 2 MB) hold.");
-  assert.equal(cleanText("Glyphs (slice 2; founder, 2026-12-29), cut."), "Glyphs, cut.");
+  assert.equal(cleanText("Limits (decided, 2026-12-29: at most 2 MB) hold."), "Limits (at most 2 MB) hold.");
+  assert.equal(cleanText("Glyphs (slice 2; decided, 2026-12-29), cut."), "Glyphs, cut.");
+  assert.equal(cleanText("Its JSON (eBill's: decided, 2026-12-29, at most 2 MB) holds."), "Its JSON (eBill's: at most 2 MB) holds.");
+  assert.equal(cleanText("Its bytes are eBill's (section 10: a logo is shown small), stricter."), "Its bytes are eBill's (a logo is shown small), stricter.");
   assert.equal(cleanText("EBA-222: an invoice's money (devices C3; moved from web/src/x.ts, which re-exports it)."), "An invoice's money.");
   assert.equal(cleanText('EBA-1 slice 8 (section 8.2: "every choice it offers"): each one, compiled.'), "Every choice it offers: each one, compiled.");
   assert.equal(cleanText("Exported as `@ebill-sass/domain-templates/customise`."), "Exported as `@ebilladdress/templates/customise`.");

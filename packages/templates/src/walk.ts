@@ -38,10 +38,10 @@ function childrenOf(node: Node): [Node, PropertyKey[]][] {
   return [];
 }
 
-// The most times a repeat that fills its parent draws: its parent is at most the widest page, 2000 px, long.
+// The most times a repeat that fills its parent draws: its parent is at most the widest page (LIMITS.pageWidth) long.
 function fillTimes(node: RepeatNode): number {
   const step = Math.abs((node.fill === "height" ? node.step?.y : node.step?.x) ?? 0);
-  return Math.min(LIMITS.repeatCount, Math.ceil(2000 / Math.max(step, 4)));
+  return Math.min(LIMITS.repeatCount, Math.ceil(LIMITS.pageWidth / Math.max(step, 4)));
 }
 
 /** Every node of a tree, depth first, each once. Iterative, so a deep tree cannot exhaust the stack. */

@@ -209,7 +209,7 @@ describe("the app's versions", () => {
       {
         check: "too-long",
         path: "template.json:layouts.invoice",
-        reason: "An invoice stops fitting this design at about 150 line items: a BoundView holds at most 1,000 pieces of text.",
+        reason: "An invoice stops fitting this design at about 780 line items: a BoundView holds at most 5,000 pieces of text.",
       },
     ];
     for (const argv of [
@@ -221,7 +221,7 @@ describe("the app's versions", () => {
       assert.equal(result.err, "");
       assert.match(
         result.out,
-        /1 warning from eBill's checks \(the push is kept\):\n\n {2}template\.json:layouts\.invoice {2}\(too-long\)\n {4}An invoice stops fitting this design at about 150 line items/,
+        /1 warning from eBill's checks \(the push is kept\):\n\n {2}template\.json:layouts\.invoice {2}\(too-long\)\n {4}An invoice stops fitting this design at about 780 line items/,
       );
     }
     ebillServer.warnings = [];

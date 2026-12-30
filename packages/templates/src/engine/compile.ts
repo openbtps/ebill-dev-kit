@@ -52,8 +52,11 @@ function emitAll(laid: Laid, theme: Theme, template: Template): { emitted: Emitt
   return { emitted: ordered(backdrop, { ...layers, decoration: merged(layers.decoration) }), background: solid };
 }
 
+/** `value`'s size as JSON, in bytes, as BoundView counts it. */
+export const jsonBytes = (value: unknown): number => new TextEncoder().encode(JSON.stringify(value)).length;
+
 function statsOf(view: BTPBoundView): CompileStats {
-  const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length;
+  const encode = jsonBytes;
   return {
     elements: view.elements.length,
     textElements: view.elements.filter((element) => element.type === "text" || element.type === "label").length,
@@ -142,17 +145,19 @@ export function compileView(template: Template, input: CompileInput): Compiled {
 /** Each failure once: a page region or page art drawn on several pages fails the same way on each. */
 const once = (failures: readonly CompileFailure[]) => [...new Map(failures.map((failure) => [JSON.stringify(failure), failure])).values()];
 
-/** BoundView's own budgets a long document runs out of: its elements, its text and its paths. */
+/** BoundView's own budgets a long document runs out of: its elements, its text, its paths and its size. */
 function tooLong(view: BTPBoundView): CompileFailure[] {
   const stats = {
     elements: view.elements.length,
     textElements: view.elements.filter((element) => element.type === "text" || element.type === "label").length,
     pathCharacters: view.elements.reduce((sum, element) => sum + (element.type === "path" ? element.d.length : 0), 0),
+    bytes: jsonBytes(view),
   };
   const over = [
     stats.elements > COMPILED.elements && `${String(stats.elements)} elements (at most ${String(COMPILED.elements)})`,
     stats.textElements > COMPILED.textElements && `${String(stats.textElements)} pieces of text (at most ${String(COMPILED.textElements)})`,
     stats.pathCharacters > COMPILED.pathCharacters && `${String(stats.pathCharacters)} characters of paths (at most ${String(COMPILED.pathCharacters)})`,
+    stats.bytes > COMPILED.bytes && `${String(stats.bytes)} bytes of JSON (at most ${String(COMPILED.bytes)})`,
   ].filter((part) => part !== false);
   return over.length === 0 ? [] : [{ check: "too-long", node: "(the BoundView)", reason: `it draws ${over.join(", ")}: it is too long for a BoundView` }];
 }

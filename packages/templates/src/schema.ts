@@ -3,7 +3,7 @@
 // whole template) is said by checks.ts.
 import { z } from "zod";
 import { fontDataSchema, imageDataSchema } from "./carried.ts";
-import { LIMITS, TEMPLATE_FORMAT } from "./limits.ts";
+import { COMPILED, LIMITS, TEMPLATE_FORMAT } from "./limits.ts";
 import { bordersSchema, borderSchema, COMPONENT_NAMES, length, radiusSchema, spacingSchema } from "./node-parts.ts";
 import { nodeSchema } from "./nodes.ts";
 import { colourSchema, paintSchema, roleSchema, solidHexSchema, textColourSchema } from "./paint.ts";
@@ -79,6 +79,9 @@ const layoutsSchema = z.strictObject({
 
 export const PAGE_SIZES = { a4: { width: 794, height: 1123 }, letter: { width: 816, height: 1056 } } as const;
 
+/** How many A4 pages BoundView's height holds, in words ("about 35 A4 pages"), from the number, never written out. */
+export const A4_PAGES = `about ${String(Math.floor(COMPILED.pageHeight / PAGE_SIZES.a4.height))} A4 pages`;
+
 const regionSchema = z.strictObject({
   area: z.enum(["header", "footer"]),
   on: z.enum(["every", "first", "rest", "last"]),
@@ -87,7 +90,10 @@ const regionSchema = z.strictObject({
 });
 
 const pageSchema = z.strictObject({
-  size: z.union([z.enum(["a4", "letter"]), z.strictObject({ width: z.number().min(200).max(2000), height: z.number().min(200).max(LIMITS.length) })]),
+  size: z.union([
+    z.enum(["a4", "letter"]),
+    z.strictObject({ width: z.number().min(200).max(LIMITS.pageWidth), height: z.number().min(200).max(LIMITS.length) }),
+  ]),
   margin: spacingSchema,
   background: paintSchema.optional(),
   regions: z.array(regionSchema).max(LIMITS.regions).optional(),

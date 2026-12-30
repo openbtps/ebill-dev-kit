@@ -4,8 +4,8 @@
 // tall BoundView, its breaks written for print. Page regions and page art are drawn for each page they are on (`every`,
 // `first`, `rest`, `last`; art pinned to `page`, `first-page`, `last-page` or once over the whole `document`), with
 // `{page}` and `{pages}` filled.
-import { LIMITS, COMPILED } from "../limits.ts";
-import { PAGE_SIZES, type PageRegion, type Template } from "../schema.ts";
+import { COMPILED } from "../limits.ts";
+import { A4_PAGES, PAGE_SIZES, type PageRegion, type Template } from "../schema.ts";
 import type { Box } from "./boxes.ts";
 import { buildNode } from "./build.ts";
 import type { BuildContext } from "./context.ts";
@@ -33,7 +33,7 @@ export function pageSize(template: Template): { width: number; height: number } 
 }
 
 /** The most pages the pager makes before it stops: past BoundView's height, a document is too long whatever follows. */
-const MOST_PAGES = Math.ceil(LIMITS.length / 200) + 1;
+const MOST_PAGES = Math.ceil(COMPILED.pageHeight / 200) + 1;
 
 const drawsOn = (on: PageRegion["on"], page: PageAt) =>
   on === "every" || (on === "first" && page.index === 0) || (on === "rest" && page.index > 0) || (on === "last" && page.index === page.count - 1);
@@ -108,7 +108,7 @@ function artOf(template: Template, ctx: BuildContext, pages: readonly Rect[], do
 const tooLong = (count: number, height: number): CompileFailure => ({
   check: "too-long",
   node: "page",
-  reason: `the document takes ${String(count)} pages, ${String(Math.ceil(count * height))} px; a BoundView is at most ${String(COMPILED.pageHeight)} px tall (about 17 A4 pages): it is too long for a BoundView`,
+  reason: `the document takes ${String(count)} pages, ${String(Math.ceil(count * height))} px; a BoundView is at most ${String(COMPILED.pageHeight)} px tall (${A4_PAGES}): it is too long for a BoundView`,
 });
 
 /** What paging found wrong: a piece no page holds, and the page number said in a flow that took more than one page. */

@@ -12,12 +12,14 @@ import { INTERNAL } from "./internal.ts";
 
 const WIDTH = 120;
 const DATE = String.raw`\d{4}-\d{2}-\d{2}`;
+// A note of who decided, and when: one word and a date.
+const DECIDED = String.raw`[A-Za-z]+, ${DATE}`;
 
 /** A part of a parenthesis that is a reference: dropped whole. */
 const REFERENCE_PART = [
   /^confluence \d+(, (sections?|page) [\d.]+((, | and )[\d.]+)*(, steps? \d+( to \d+)?)?)?$/i,
   /^(sections?|steps?) [\d.]+((, | and | to )[\d.]+)*$/i,
-  new RegExp(`^founder, ${DATE}$`, "i"),
+  new RegExp(`^${DECIDED}$`),
   /^slice \d+[a-z]?('s finding)?$/i,
   /^EBA-\d+( slice \d+)?$/,
   /^devices C\d+$/,
@@ -31,8 +33,10 @@ const REFERENCE_PART = [
 const PART_REWRITES: [RegExp, string][] = [
   [/^confluence \d+, (sections?|page) [\d.]+((, | and )[\d.]+)*(, steps? \d+( to \d+)?)?[,:] (?!steps? \d)/i, ""],
   [/^confluence \d+: /i, ""],
-  [new RegExp(`^founder, ${DATE}: `, "i"), ""],
-  [new RegExp(`:? founder, ${DATE}$`, "i"), ""],
+  [new RegExp(`^${DECIDED}: `), ""],
+  [new RegExp(`:? ${DECIDED}$`), ""],
+  [new RegExp(`: ${DECIDED}, `), ": "],
+  [/^sections? [\d.]+: /i, ""],
   [/^`scripts\/build-fonts\.mts`, and later the dev kit$/, "eBill's, and the dev kit's"],
   [/^packages\/domain\/documents, (typed-money\.ts)$/, "documents/$1"],
   [/, packages\/design-tokens\/fonts\/README\.md$/, ""],
@@ -81,7 +85,7 @@ export function cleanText(text: string): string {
   for (const [pattern, replacement] of REWRITES) out = out.replace(pattern, replacement);
   // Parentheses, innermost first, only those that hold a reference.
   out = out.replace(/ ?\(([^()]*)\)/g, (whole, inner: string) => {
-    const sectionsOnly = /^(sections?|steps?) [\d.]+((, | and | to )[\d.]+)*$/i.test(inner);
+    const sectionsOnly = /^(sections?|steps?) [\d.]+((, | and | to )[\d.]+)*(: |$)/i.test(inner);
     if (!INTERNAL.some((pattern) => pattern.test(inner)) && !/devices C\d|moved from/.test(inner) && !sectionsOnly) return whole;
     const kept = cleanParenthesis(inner);
     return kept === undefined ? "" : `${whole.startsWith(" ") ? " " : ""}(${kept})`;

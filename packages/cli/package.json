@@ -48,8 +48,8 @@
     "starter": "node --conditions=@ebilladdress/source scripts/compile-starter.mts"
   },
   "dependencies": {
-    "@btps/boundview": "1.2.0-rc.3.7",
-    "@btps/sdk": "1.2.0-rc.3.7",
+    "@btps/boundview": "1.2.0-rc.3.8",
+    "@btps/sdk": "1.2.0-rc.3.8",
     "@ebilladdress/app-sdk": "workspace:^",
     "@ebilladdress/templates": "workspace:^",
     "commander": "^15.0.0",
