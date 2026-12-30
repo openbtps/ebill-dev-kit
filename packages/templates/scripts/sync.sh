@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copies eBill's template format (ebill-sass packages/domain/templates, EBA-595) into this package, unchanged, so that the
+# Copies eBill's template format (ebill-sass packages/domain/templates) into this package, unchanged, so that the
 # CLI checks, compiles and draws a template with eBill's own code: what passes here passes at push.
 #
 #   packages/templates/scripts/sync.sh <ebill-sass checkout> [git ref, default feature/slice-eba-595]
