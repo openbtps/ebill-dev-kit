@@ -279,19 +279,21 @@ export function buildProgram(io: Io, setExit: (code: number) => void): Command {
     .description("Install the folder's app, checked but not reviewed, in your developer account, and sign its server in.")
     .option("--dir <dir>", "app folder", ".")
     .option("--port <port>", "port your local server listens on, for the tunnel eBill reaches it through", parsePort, 3000)
-    .action((options: { dir: string; port: number }) => dev(context, folder(options.dir), options.port));
+    .option("--wait", "for a template app, wait for eBill's checks of it (at most 5 minutes); exit non-zero if they fail")
+    .action((options: { dir: string; port: number; wait?: boolean }) => dev(context, folder(options.dir), options.port, options.wait === true));
 
   app
     .command("deploy")
     .description("Push the version in ebill.app.toml through eBill's checks. It waits for review, and is not released until you run release.")
     .option("--version <version>", "the version you mean to push: refused unless ebill.app.toml says the same", parseVersion)
     .option("--dir <dir>", "app folder", ".")
-    .action(async (options: { version?: string; dir: string }) => {
+    .option("--wait", "for a template app, wait for eBill's checks of it (at most 5 minutes); exit non-zero if they fail")
+    .action(async (options: { version?: string; dir: string; wait?: boolean }) => {
       if (!(await runValidation(folder(options.dir)))) {
         setExit(EXIT.failed);
         return;
       }
-      await deploy(context, folder(options.dir), options.version);
+      await deploy(context, folder(options.dir), options.version, options.wait === true);
     });
 
   app
@@ -316,7 +318,7 @@ export function buildProgram(io: Io, setExit: (code: number) => void): Command {
 
   app
     .command("status")
-    .description("Show the live version and what waits for review.")
+    .description("Show the live version, what eBill is checking or waits for review, and any checks that failed.")
     .option("--dir <dir>", "app folder", ".")
     .action((options: { dir: string }) => status(context, folder(options.dir)));
 

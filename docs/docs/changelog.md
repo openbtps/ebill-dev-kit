@@ -14,6 +14,12 @@ the payloads it was written for.
 
 ## Unreleased
 
+- **A template's push is checked in the background**: eBill answers a template app's `ebill app deploy` and `ebill app dev`
+  at once, as `checking`, and runs the stress checks after. The CLI prints "Submitted <app> <version>: checking" and how to
+  see the result. `--wait` on `deploy` and `dev` waits for it (every 3 seconds, at most 5 minutes) and exits non-zero when
+  the checks fail. `ebill app status` shows what is being checked, what waits for review with its warnings, and checks that
+  failed with each failure. `AppVersion` gains `warnings`, `failures` and `checkedFor`; a push's `state` may be `checking`.
+  See [Versions and review](concepts/versions-and-review.md#a-templates-checks-run-in-the-background).
 - **Font sets**: a template may offer a business up to 4 font sets to choose between (`theme.fontSets`, each a label, an
   optional line and the faces it changes). In `design/template.toml`, `[fontSets.<name>]` with `label`, `about` and
   `families = { "Design family" = "Set's family" }`; `ebill app compile` writes each set and carries its fonts.

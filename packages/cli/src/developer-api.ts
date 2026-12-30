@@ -31,9 +31,16 @@ export type Poll = { token: string; expiresIn: number } | { error: string };
 export interface AppVersion {
   id: string;
   version: string;
+  /** Also `checking` while eBill checks a template in the background, and `check_failed` when those checks failed. */
   state: string;
   submittedAt: string;
   reviewNote: string | null;
+  /** What eBill's checks said of a version it kept (a template too long for a BoundView past some length). */
+  warnings?: CheckFailure[];
+  /** Why a template's checks failed (`check_failed`), at most 100. */
+  failures?: CheckFailure[];
+  /** What a version checked in the background was pushed as: `review` (`ebill app deploy`) or `dev` (`ebill app dev`). */
+  checkedFor?: string | null;
 }
 
 export interface DeveloperApp {
@@ -52,7 +59,8 @@ export interface CheckFailure {
 }
 
 export interface Pushed {
-  state: "rejected" | "review_pending";
+  /** `checking`: a template app's version, kept while eBill checks its template in the background. */
+  state: "rejected" | "review_pending" | "checking";
   failures: CheckFailure[];
   /** What eBill's checks only say, and keep the push (a template too long for a BoundView past some length). */
   warnings?: CheckFailure[];
@@ -75,6 +83,14 @@ export type DevInstalled =
       version: AppVersion;
       sandbox: { organisationId: string; name: string };
       installation: { installationId: string; redirectUrl: string };
+    }
+  | {
+      /** A template app's: kept while eBill checks its template in the background, then made the dev version and installed. */
+      state: "checking";
+      failures: [];
+      warnings?: CheckFailure[];
+      version: AppVersion;
+      sandbox: { organisationId: string; name: string };
     };
 
 /** An app folder's files, as parsed: a template app's template.json too. */
