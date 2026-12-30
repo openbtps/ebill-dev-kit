@@ -3,7 +3,11 @@
 import { hostname } from "node:os";
 import { ApiUrlError, apiUrlOf, forgetCredentials, isLocalApi, readCredentials, saveCredentials, credentialsFile, type Place } from "./credentials.ts";
 import { DeveloperApi, DeveloperApiError, type AppFiles, type AppVersion, type CheckFailure, type DeveloperApp } from "./developer-api.ts";
+import { failedChecks, sayOutcome, waitForCheck } from "./checking.ts";
 import { APP_FILE, loadAppFiles } from "./manifest.ts";
+import { formatCheckFailures, plain } from "./printable.ts";
+
+export { formatCheckFailures, isControl, plain } from "./printable.ts";
 
 /** What a command needs from where it runs; everything but the network and the clock is the CLI's own. */
 export interface Context {
@@ -16,23 +20,12 @@ export interface Context {
   fail: () => void;
 }
 
-/** Text from eBill, printable: no control characters, so an answer can never drive the terminal. */
-export const isControl = (character: string): boolean => {
-  const code = character.codePointAt(0) ?? 0;
-  return code < 0x20 || (code >= 0x7f && code <= 0x9f);
-};
-export const plain = (text: string): string => Array.from(text, (character) => (isControl(character) ? " " : character)).join("");
-
 /** eBill's warnings on a push it kept: said, never failed on. */
 function sayWarnings(context: Context, warnings: readonly CheckFailure[] | undefined): void {
   if (!warnings || warnings.length === 0) return;
   context.stdout(
     `${String(warnings.length)} warning${warnings.length === 1 ? "" : "s"} from eBill's checks (the push is kept):\n\n${formatCheckFailures(warnings)}\n`,
   );
-}
-
-export function formatCheckFailures(failures: readonly CheckFailure[]): string {
-  return failures.map((failure) => `  ${plain(failure.path)}  (${plain(failure.check)})\n    ${plain(failure.reason)}\n`).join("");
 }
 
 function told(context: Context, error: unknown): void {
@@ -150,7 +143,20 @@ async function appIn(context: Context, api: DeveloperApi, dir: string): Promise<
   return { app: { ...app, handle: plain(app.handle), kind: plain(app.kind), versions }, ...files };
 }
 
-export async function deploy(context: Context, dir: string, version: string | undefined): Promise<void> {
+/**
+ * A template app's push, kept while eBill checks its template in the background: said, and with `wait`, waited for. `dev` is a dev
+ * push's developer account, where it is installed once it passes.
+ */
+async function checking(context: Context, api: DeveloperApi, pushed: { appId: string; handle: string; version: AppVersion; wait: boolean; dev?: string }) {
+  const label = `${pushed.handle} ${plain(pushed.version.version)}`;
+  const then = pushed.dev === undefined ? "" : `, then installs it in ${plain(pushed.dev)}, your developer account`;
+  context.stdout(`Submitted ${label}: checking. eBill checks its template in the background${then}; "ebill app status" shows the result.\n`);
+  if (!pushed.wait) return;
+  const outcome = await waitForCheck(context, api, { appId: pushed.appId, id: pushed.version.id, dev: pushed.dev !== undefined });
+  sayOutcome(context, pushed.handle, outcome);
+}
+
+export async function deploy(context: Context, dir: string, version: string | undefined, wait = false): Promise<void> {
   const api = await signedIn(context);
   if (!api) return;
   await talking(context, async () => {
@@ -168,6 +174,10 @@ export async function deploy(context: Context, dir: string, version: string | un
       context.fail();
       return;
     }
+    if (pushed.state === "checking" && pushed.version) {
+      await checking(context, api, { appId: found.app.id, handle: found.app.handle, version: pushed.version, wait });
+      return;
+    }
     sayWarnings(context, pushed.warnings);
     context.stdout(`Deployed ${found.app.handle} ${inFile}. It waits for eBill's review; "ebill app status" shows where it is.\n`);
   });
@@ -178,7 +188,7 @@ export async function deploy(context: Context, dir: string, version: string | un
  * version, installed in the organisation's developer account (the api's `sandbox`) in place of the one before. eBill reaches the app's server at the
  * https URLs in ebill.app.toml, so on a laptop those are a tunnel's (cloudflared, for one) to `port`.
  */
-export async function dev(context: Context, dir: string, port: number): Promise<void> {
+export async function dev(context: Context, dir: string, port: number, wait = false): Promise<void> {
   const api = await signedIn(context);
   if (!api) return;
   await talking(context, async () => {
@@ -188,6 +198,10 @@ export async function dev(context: Context, dir: string, port: number): Promise<
     if (installed.state === "rejected") {
       context.stderr(`eBill's checks refused ${found.app.handle}:\n\n${formatCheckFailures(installed.failures)}\nFix these and run "ebill app dev" again.\n`);
       context.fail();
+      return;
+    }
+    if (installed.state === "checking") {
+      await checking(context, api, { appId: found.app.id, handle: found.app.handle, version: installed.version, wait, dev: installed.sandbox.name });
       return;
     }
     sayWarnings(context, installed.warnings);
@@ -203,6 +217,8 @@ export async function dev(context: Context, dir: string, port: number): Promise<
 }
 
 const STATES: Record<string, string> = {
+  checking: "checking",
+  check_failed: "checks failed",
   dev: "dev, in your developer account",
   review_pending: "waiting for review",
   changes_requested: "changes requested",
@@ -212,8 +228,21 @@ const STATES: Record<string, string> = {
   retired: "retired",
 };
 
+const stateOf = (version: AppVersion): string => `${STATES[version.state] ?? version.state}${version.checkedFor === "dev" ? " (dev push)" : ""}`;
+
 const line = (version: AppVersion): string =>
-  `  ${plain(version.version).padEnd(12)} ${plain(STATES[version.state] ?? version.state).padEnd(24)} ${plain(version.submittedAt.slice(0, 10))}${version.reviewNote ? `\n    ${plain(version.reviewNote)}` : ""}\n`;
+  `  ${plain(version.version).padEnd(12)} ${plain(stateOf(version)).padEnd(24)} ${plain(version.submittedAt.slice(0, 10))}${version.reviewNote ? `\n    ${plain(version.reviewNote)}` : ""}\n`;
+
+/** A version and what eBill's checks said of it, indented under it: its warnings, or why they failed. */
+const said = (version: AppVersion): string[] => {
+  const problems = version.state === "check_failed" ? (version.failures ?? []) : (version.warnings ?? []);
+  const shown = formatCheckFailures(problems)
+    .trimEnd()
+    .split("\n")
+    .filter((text) => text !== "")
+    .map((text) => `  ${text}`);
+  return [line(version).trimEnd(), ...(version.state === "check_failed" || problems.length === 0 ? shown : ["    warnings:", ...shown])];
+};
 
 export async function versions(context: Context, dir: string): Promise<void> {
   const api = await signedIn(context);
@@ -263,11 +292,13 @@ export async function status(context: Context, dir: string): Promise<void> {
     const found = await appIn(context, api, dir);
     if (!found) return;
     const live = found.app.versions.find((one) => one.state === "released");
-    const open = found.app.versions.filter((one) => ["review_pending", "changes_requested", "approved"].includes(one.state));
+    const open = found.app.versions.filter((one) => ["checking", "review_pending", "changes_requested", "approved"].includes(one.state));
+    const failed = failedChecks(found.app.versions);
     const lines = [
       `${found.app.handle} (${found.app.kind})${found.app.delistedAt ? ", delisted" : ""}`,
       `  Live: ${live ? live.version : "no version released yet"}`,
-      ...(open.length === 0 ? ["  Nothing waiting."] : ["  Waiting:", ...open.map((one) => line(one).trimEnd())]),
+      ...(open.length === 0 ? ["  Nothing waiting."] : ["  Waiting:", ...open.flatMap(said)]),
+      ...(failed.length === 0 ? [] : ["  Checks failed (fix these and push again):", ...failed.flatMap(said)]),
     ];
     context.stdout(`${lines.join("\n")}\n`);
   });

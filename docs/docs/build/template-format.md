@@ -242,7 +242,7 @@ design compiles to: run `ebill app compile`).
 For an invoice or a receipt, eBill compiles a deliberately long one and says at about how many line items your design
 stops fitting; for another kind, which sample was too long. Such a document is sent without its design, in the
 receiver's own view of its details, and its sender is told why. `validate` prints these as warnings, and so do
-`ebill app deploy` and `ebill app dev` when eBill keeps a push with warnings:
+`ebill app status`, and `ebill app deploy --wait` and `ebill app dev --wait` once eBill's checks have passed with warnings:
 
 ```text
 Warning: template.json:layouts.invoice  (too-long)
@@ -320,7 +320,10 @@ ebill app validate
 ebill app deploy
 ```
 
-`deploy` pushes `ebill.app.toml`, `listing.toml` and `template.json`, never `design/`. eBill checks it again, its
+`deploy` pushes `ebill.app.toml`, `listing.toml` and `template.json`, never `design/`. It answers at once, "Submitted ...:
+checking": eBill checks the template again in the background (see
+[Versions and review](../concepts/versions-and-review.md#a-templates-checks-run-in-the-background)); `ebill app status` shows the
+result, and `ebill app deploy --wait` waits for it. Its
 release review checks your shapes for lettering, figures, logos and stamps drawn as shapes (refused), and once
 released, businesses install it from the Marketplace. A template is **free or a one-time price**
 (`[pricing] model = "free"` or `"one_time"`); never a subscription.

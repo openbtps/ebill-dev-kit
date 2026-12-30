@@ -13,12 +13,21 @@ const CLIENT_ID = "app_abcdefghijklmnopqrstuvwx";
 const TOKEN = `ebdt_${"t".repeat(43)}`;
 let root: string;
 
+interface Problem {
+  check: string;
+  path: string;
+  reason: string;
+}
+
 interface Version {
   id: string;
   version: string;
   state: string;
   submittedAt: string;
   reviewNote: string | null;
+  warnings?: Problem[];
+  failures?: Problem[];
+  checkedFor?: string | null;
 }
 
 /** The stand-in: one login that is approved after `polls` polls (or refused), and one app. */
@@ -32,6 +41,26 @@ class FakeEbill {
   warnings: { check: string; path: string; reason: string }[] = [];
   seen: string[] = [];
   versions: Version[] = [];
+  /** A template app's push: kept as checking, and decided after `checkAfter` more reads of the apps. */
+  checks: "pass" | "fail" | undefined;
+  checkAfter = 2;
+  failures: Problem[] = [{ check: "template-compile", path: "template.json:layouts.invoice", reason: "does not compile with the long invoice" }];
+
+  /** A version being checked, decided once its reads have run out: as eBill's worker writes it. */
+  private decide(): void {
+    for (const one of this.versions.filter((version) => version.state === "checking")) {
+      if (this.checkAfter-- > 0) continue;
+      if (this.checks === "fail") Object.assign(one, { state: "check_failed", failures: this.failures });
+      else Object.assign(one, { state: one.checkedFor === "dev" ? "dev" : "review_pending", warnings: this.warnings });
+    }
+  }
+
+  private checking(sent: string, checkedFor: "review" | "dev"): Version {
+    const version = (JSON.parse(sent) as { manifest: { app: { version: string } } }).manifest.app.version;
+    const made = { id: `v-${version}-${checkedFor}`, version, state: "checking", submittedAt: "2027-01-01T00:00:00Z", reviewNote: null, checkedFor };
+    this.versions.unshift(made);
+    return made;
+  }
 
   readonly fetch = (input: string | URL | Request, init: RequestInit = {}): Promise<Response> => Promise.resolve(this.answer(input, init));
 
@@ -63,13 +92,16 @@ class FakeEbill {
     }
     if (headers?.authorization !== `Bearer ${TOKEN}`)
       return json(401, { error: "unauthorized", message: "The developer token is missing.", reference: "AB12-CD34" });
-    if (url.pathname === "/developer/v1/apps")
+    if (url.pathname === "/developer/v1/apps") {
+      this.decide();
       return json(200, {
         data: [{ id: "app-1", handle: "acme-subscriptions", kind: "integration", clientId: CLIENT_ID, delistedAt: null, versions: this.versions }],
       });
+    }
     if (url.pathname === "/developer/v1/apps/app-1/versions") {
       if (this.rejectPush)
         return json(200, { state: "rejected", failures: [{ check: "image-size", path: "listing.toml:icon_url", reason: "is 100×100; must be 512×512" }] });
+      if (this.checks) return json(200, { state: "checking", failures: [], warnings: [], version: this.checking(sent, "review") });
       const version = (JSON.parse(sent) as { manifest: { app: { version: string } } }).manifest.app.version;
       const made = { id: `v-${version}`, version, state: "review_pending", submittedAt: "2027-01-01T00:00:00Z", reviewNote: null };
       this.versions.unshift(made);
@@ -77,6 +109,14 @@ class FakeEbill {
     }
     if (url.pathname === "/developer/v1/apps/app-1/dev") {
       if (!this.sandbox) return json(409, { error: "no_sandbox", message: "Make your sandbox in eBill's developer portal, then run `ebill app dev` again." });
+      if (this.checks)
+        return json(200, {
+          state: "checking",
+          failures: [],
+          warnings: [],
+          version: this.checking(sent, "dev"),
+          sandbox: { organisationId: "sandbox-1", name: "developer.acme$ebilladdress.com" },
+        });
       const version = (JSON.parse(sent) as { manifest: { app: { version: string } } }).manifest.app.version;
       return json(200, {
         state: "dev",
@@ -272,5 +312,87 @@ describe("the app's versions", () => {
     assert.equal(result.code, EXIT.failed);
     assert.match(result.err, /unauthorized, reference AB12-CD34/);
     assert.match(result.err, /Run "ebill login" to sign in again/);
+  });
+});
+
+describe("a template's push, checked by eBill in the background", () => {
+  test("deploy says it was submitted and is being checked, and asks nothing more without --wait", async () => {
+    ebillServer.checks = "pass";
+    const deployed = await ebill({ EBILL_TOKEN: TOKEN }, "app", "deploy", "--dir", "acme");
+    assert.equal(deployed.code, EXIT.ok, deployed.err);
+    assert.match(
+      deployed.out,
+      /Submitted acme-subscriptions 1\.0\.0: checking\. eBill checks its template in the background; "ebill app status" shows the result\./,
+    );
+    assert.deepEqual(
+      ebillServer.seen.filter((one) => one === "GET /developer/v1/apps"),
+      ["GET /developer/v1/apps"],
+      "only the read that found the app",
+    );
+  });
+
+  test("deploy --wait waits for the result: passed, it waits for review with its warnings", async () => {
+    ebillServer.checks = "pass";
+    ebillServer.warnings = [{ check: "too-long", path: "template.json:layouts.invoice", reason: "An invoice stops fitting at about 40 line items." }];
+    const deployed = await ebill({ EBILL_TOKEN: TOKEN }, "app", "deploy", "--dir", "acme", "--wait");
+    assert.equal(deployed.code, EXIT.ok, deployed.err);
+    assert.match(deployed.out, /Waiting for eBill's checks\.\.\./);
+    assert.match(deployed.out, /1 warning from eBill's checks \(the push is kept\):\n\n {2}template\.json:layouts\.invoice {2}\(too-long\)/);
+    assert.match(deployed.out, /acme-subscriptions 1\.0\.0 passed eBill's checks\. It waits for eBill's review/);
+  });
+
+  test("deploy --wait exits non-zero when the checks fail, with each failure", async () => {
+    ebillServer.checks = "fail";
+    const deployed = await ebill({ EBILL_TOKEN: TOKEN }, "app", "deploy", "--dir", "acme", "--wait");
+    assert.equal(deployed.code, EXIT.failed);
+    assert.match(
+      deployed.err,
+      /eBill's checks refused acme-subscriptions 1\.0\.0:\n\n {2}template\.json:layouts\.invoice {2}\(template-compile\)\n {4}does not compile/,
+    );
+  });
+
+  test("dev says where it installs once it passes; with --wait, it is the dev version", async () => {
+    ebillServer.checks = "pass";
+    const pushed = await ebill({ EBILL_TOKEN: TOKEN }, "app", "dev", "--dir", "acme");
+    assert.equal(pushed.code, EXIT.ok, pushed.err);
+    assert.match(
+      pushed.out,
+      /Submitted acme-subscriptions 1\.0\.0: checking\. eBill checks its template in the background, then installs it in developer\.acme\$ebilladdress\.com/,
+    );
+    ebillServer.versions = [];
+    const waited = await ebill({ EBILL_TOKEN: TOKEN }, "app", "dev", "--dir", "acme", "--wait");
+    assert.equal(waited.code, EXIT.ok, waited.err);
+    assert.match(waited.out, /passed eBill's checks: it is your dev version, installed in your developer account\./);
+  });
+
+  test("--wait gives up after 5 minutes of checking, non-zero, and says how to see the result", async () => {
+    ebillServer.checks = "pass";
+    ebillServer.checkAfter = Number.POSITIVE_INFINITY;
+    const deployed = await ebill({ EBILL_TOKEN: TOKEN }, "app", "deploy", "--dir", "acme", "--wait");
+    assert.equal(deployed.code, EXIT.failed);
+    assert.match(deployed.err, /still checking acme-subscriptions after 5 minutes/);
+    assert.equal(ebillServer.seen.filter((one) => one === "GET /developer/v1/apps").length, 101, "one read to find the app, then one every 3 seconds");
+  });
+
+  test("status shows what is being checked, what waits for review with its warnings, and checks that failed with each failure", async () => {
+    const warned = [{ check: "too-long", path: "template.json:layouts.receipt", reason: "A receipt stops fitting at about 60 line items." }];
+    const failed = [{ check: "template-compile", path: "template.json:layouts.invoice", reason: "does not compile" }];
+    ebillServer.versions = [
+      { id: "v4", version: "1.3.0", state: "checking", submittedAt: "2027-01-04T00:00:00Z", reviewNote: null, checkedFor: "review" },
+      { id: "v3", version: "1.2.0", state: "check_failed", submittedAt: "2027-01-03T00:00:00Z", reviewNote: null, failures: failed, checkedFor: "review" },
+      { id: "v2", version: "1.1.0", state: "review_pending", submittedAt: "2027-01-02T00:00:00Z", reviewNote: null, warnings: warned, checkedFor: "review" },
+      { id: "v1", version: "1.1.0", state: "check_failed", submittedAt: "2027-01-01T00:00:00Z", reviewNote: null, failures: failed, checkedFor: "review" },
+    ];
+    const shown = await ebill({ EBILL_TOKEN: TOKEN }, "app", "status", "--dir", "acme");
+    assert.equal(shown.code, EXIT.ok, shown.err);
+    assert.match(
+      shown.out,
+      /Waiting:\n {2}1\.3\.0 +checking +2027-01-04\n {2}1\.1\.0 +waiting for review +2027-01-02\n {4}warnings:\n {4}template\.json:layouts\.receipt/,
+    );
+    assert.match(
+      shown.out,
+      /Checks failed \(fix these and push again\):\n {2}1\.2\.0 +checks failed +2027-01-03\n {4}template\.json:layouts\.invoice {2}\(template-compile\)\n {6}does not compile/,
+    );
+    assert.equal(/checks failed +2027-01-01/.exec(shown.out), null, "a failure pushed again since is not shown");
   });
 });

@@ -24,6 +24,30 @@ eBillAddress runs the same checks as `ebill app validate`, the version going up 
 eBillAddress keeps its own copy of each image and shows only that, never your link. A push that fails a check is refused, stores
 nothing, and says what failed in the same `{ check, path, reason }` shape `ebill app validate --json` prints.
 
+### A template's checks run in the background
+
+A template app's push answers at once. eBillAddress runs the quick checks while you wait (your files, the manifest and listing,
+the template's own rules, and the links and images above), and keeps the version as **`checking`**. Then it compiles every design,
+kind, sample and font set and checks each as a receiver does, in the background: the same stress checks `ebill app validate`
+runs on your computer. `ebill app deploy` and `ebill app dev` say so:
+
+```text
+Submitted harbour 1.2.0: checking. eBill checks its template in the background; "ebill app status" shows the result.
+```
+
+What comes of it is the version's state:
+
+- passed: it waits for review (`review_pending`), with any [length warnings](../build/template-format.md); a dev push becomes your
+  dev version and is installed in your developer account;
+- failed: `check_failed`, with each failure. Fix them and push the **same version** again: a failed version is no version the next
+  must go above. If eBillAddress could not run the checks at all, the one failure says so (`checks-not-run`): push it again.
+
+`ebill app status` shows what is being checked, what waits for review with its warnings, and the checks that failed with each
+failure; the developer portal's **Versions** tab shows the same, as it happens. When the checks of a version pushed for review
+fail, your organisation's owners and admins also get an email. To wait in the terminal (in CI, say), add `--wait`:
+`ebill app deploy --wait` asks every few seconds, for at most 5 minutes, prints the result, and exits non-zero if the checks
+failed (or were still running at the end). One dev push of an app is checked at a time.
+
 ### The Submit for review page
 
 The portal's page shows four checks before its button:
@@ -67,6 +91,8 @@ A template version can also be `retired` by eBillAddress: documents drawn with i
 
 | State               | Meaning                                                                |
 | ------------------- | ---------------------------------------------------------------------- |
+| `checking`          | a template's push, its checks running in the background                |
+| `check_failed`      | a template's checks failed: fix them and push the same version again   |
 | `review_pending`    | passed the checks, waiting for review                                  |
 | `changes_requested` | review sent it back, with a reason                                     |
 | `approved`          | ready to release                                                       |
