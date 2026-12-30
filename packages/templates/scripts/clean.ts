@@ -33,6 +33,8 @@ const PART_REWRITES: [RegExp, string][] = [
   [/^confluence \d+: /i, ""],
   [new RegExp(`^founder, ${DATE}: `, "i"), ""],
   [new RegExp(`:? founder, ${DATE}$`, "i"), ""],
+  [new RegExp(`: founder, ${DATE}, `, "i"), ": "],
+  [/^sections? [\d.]+: /i, ""],
   [/^`scripts\/build-fonts\.mts`, and later the dev kit$/, "eBill's, and the dev kit's"],
   [/^packages\/domain\/documents, (typed-money\.ts)$/, "documents/$1"],
   [/, packages\/design-tokens\/fonts\/README\.md$/, ""],
@@ -81,7 +83,7 @@ export function cleanText(text: string): string {
   for (const [pattern, replacement] of REWRITES) out = out.replace(pattern, replacement);
   // Parentheses, innermost first, only those that hold a reference.
   out = out.replace(/ ?\(([^()]*)\)/g, (whole, inner: string) => {
-    const sectionsOnly = /^(sections?|steps?) [\d.]+((, | and | to )[\d.]+)*$/i.test(inner);
+    const sectionsOnly = /^(sections?|steps?) [\d.]+((, | and | to )[\d.]+)*(: |$)/i.test(inner);
     if (!INTERNAL.some((pattern) => pattern.test(inner)) && !/devices C\d|moved from/.test(inner) && !sectionsOnly) return whole;
     const kept = cleanParenthesis(inner);
     return kept === undefined ? "" : `${whole.startsWith(" ") ? " " : ""}(${kept})`;

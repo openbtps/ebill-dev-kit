@@ -33,10 +33,10 @@ const BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$
 /** An image as BoundView carries one: RGBA pixels, deflated (zlib), in base64. */
 export const imageDataSchema = z
   .strictObject({
-    width: z.int().min(1).max(1024),
-    height: z.int().min(1).max(1024),
+    width: z.int().min(1).max(LIMITS.imageSide),
+    height: z.int().min(1).max(LIMITS.imageSide),
     encoding: z.literal("rgba8-deflate"),
-    data: z.string().min(1).max(LIMITS.imagePixels).regex(BASE64, { message: "must be base64" }),
+    data: z.string().min(1).max(LIMITS.imageData).regex(BASE64, { message: "must be base64" }),
   })
   .refine((image) => image.width * image.height <= LIMITS.imagePixels, { message: `an image has at most ${String(LIMITS.imagePixels)} pixels` });
 

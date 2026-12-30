@@ -3,19 +3,18 @@
 // layout for, compiled with each of its sample and stress documents and checked as the receiver checks it. Any failure
 // refuses the push.
 //
-// Length never does. A document too long for a BoundView (its 1,000 pieces of text, 2,000 elements, 20,000 px:
-// COMPILED, as BoundView sets them) is sent without its design and its sender told why, so the push is kept with a
-// warning instead: for an invoice or a receipt, about how many line items the design holds, found by compiling a
-// deliberately long one (LONG_LINES lines) shorter and shorter until it fits; for another kind, which sample was too
-// long.
+// Length never does. A document too long for a BoundView (past its pieces of text, elements, height or size: COMPILED,
+// BoundView's own numbers) is sent without its design and its sender told why, so the push is kept with a warning
+// instead: for an invoice or a receipt, about how many line items the design holds, found by compiling ever longer
+// bills (to LONG_LINES lines) until one does not fit, then halving; for another kind, which sample was too long.
 import { checkTemplate, parseTemplate } from "./checks.ts";
 import { withEachFontSet } from "./customise.ts";
-import { compileTemplate, compileView, type Compiled } from "./engine/compile.ts";
+import { compileTemplate, compileView, jsonBytes, type Compiled } from "./engine/compile.ts";
 import type { CompileFailure } from "./engine/failures.ts";
 import { KINDS, type Kind } from "./facts.ts";
 import { COMPILED } from "./limits.ts";
 import { fullSampleOf, longBill, SAMPLES, type AnySample } from "./samples/index.ts";
-import type { Template } from "./schema.ts";
+import { A4_PAGES, type Template } from "./schema.ts";
 
 /** What the suite says of a template: where (`layouts.invoice…`), which check, and why, in the developer's words. */
 export interface StressProblem {
@@ -30,8 +29,11 @@ export interface StressResult {
   warnings: StressProblem[];
 }
 
-/** The deliberately long invoice and receipt: past BoundView's limits in any design that draws a line as one row. */
-export const LONG_LINES = 400;
+/**
+ * The deliberately long invoice and receipt: past BoundView's limits in any design that draws a line as one row, as a
+ * row draws at least one piece of text and the bill draws more besides. Read from BoundView's number, so it follows it.
+ */
+export const LONG_LINES = COMPILED.textElements;
 
 const number = (value: number): string => value.toLocaleString("en-AU");
 
@@ -42,10 +44,11 @@ export function limitPassed(compiled: Pick<Compiled, "view" | "failures">): stri
   if (!compiled.failures.some((failure) => failure.check === "too-long")) return undefined;
   const { view } = compiled;
   // Paged past the height before any element was written.
-  if (!view) return `a BoundView is at most ${number(COMPILED.pageHeight)} px tall, about 17 A4 pages`;
+  if (!view) return `a BoundView is at most ${number(COMPILED.pageHeight)} px tall, ${A4_PAGES}`;
   const texts = view.elements.filter((element) => element.type === "text" || element.type === "label").length;
   if (texts > COMPILED.textElements) return `a BoundView holds at most ${number(COMPILED.textElements)} pieces of text`;
   if (view.elements.length > COMPILED.elements) return `a BoundView holds at most ${number(COMPILED.elements)} elements`;
+  if (jsonBytes(view) > COMPILED.bytes) return `a BoundView is at most ${number(COMPILED.bytes)} bytes as JSON`;
   return `a BoundView holds at most ${number(COMPILED.pathCharacters)} characters of shapes`;
 }
 
@@ -54,15 +57,23 @@ const about = (lines: number): string => number(lines >= 20 ? Math.floor(lines /
 
 const SENT_WITHOUT = "is sent without this design, in the receiver's own view of its details, and its sender is told why.";
 
+/** The first length tried: a long bill's compile costs by its lines, so the search climbs to the limit from below. */
+const FIRST_TRY = 50;
+
 /**
  * The most lines of the long bill that fit `template`, and the limit one more passes; undefined when all LONG_LINES fit.
- * A binary search over compiles without the receiver's checks, which length does not need.
+ * Doubling from FIRST_TRY until a bill does not fit, then a binary search between the last two, over compiles without
+ * the receiver's checks, which length does not need: no compile is much longer than the design holds.
  */
 export function linesThatFit(template: Template, kind: "invoice" | "receipt"): { fits: number; limit: string } | undefined {
   const passed = (lines: number): string | undefined => limitPassed(compileView(template, longBill(kind, lines)));
-  let limit = passed(LONG_LINES);
-  if (limit === undefined) return undefined;
-  let [fits, over] = [0, LONG_LINES];
+  let [fits, over] = [0, Math.min(FIRST_TRY, LONG_LINES)];
+  let limit = passed(over);
+  while (limit === undefined) {
+    if (over >= LONG_LINES) return undefined;
+    [fits, over] = [over, Math.min(over * 2, LONG_LINES)];
+    limit = passed(over);
+  }
   while (over - fits > 1) {
     const middle = Math.floor((fits + over) / 2);
     const at = passed(middle);
