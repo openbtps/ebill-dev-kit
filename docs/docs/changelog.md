@@ -14,6 +14,16 @@ the payloads it was written for.
 
 ## Unreleased
 
+- **BTPS SDK 1.2.0-rc.3.8**: the CLI and `@ebilladdress/templates` use `@btps/sdk` and `@btps/boundview` 1.2.0-rc.3.8,
+  whose BoundView holds more: 5,000 pieces of text (was 1,000), 10,000 elements (was 2,000), 1.5 MiB of JSON (was
+  384 KiB) and 40,000 px of height and position (was 20,000, about 35 A4 pages). Paths, images and fonts are unchanged.
+  A design now stops fitting much later: the starter holds about 780 line items, where it held about 150. A template is
+  said to be sent without its design only when the long stress document passes one of these limits.
+- `@ebilladdress/templates` follows eBill's template engine, which reads every one of BoundView's limits from the SDK's
+  `BTPS_FIELD_LIMITS.boundView` instead of copying them: `LIMITS` gains `imageSide`, `imageData` and `pageWidth`, and
+  `COMPILED` gains `bytes`; a compile too big as JSON says so; the long bill is as many lines as BoundView's pieces of
+  text (`LONG_LINES`), and the "about N A4 pages" is worked out from the height. A test fails if one of those numbers is
+  written out in the package. `ebill app validate`'s check descriptions take theirs from the same place.
 - **Font sets**: a template may offer a business up to 4 font sets to choose between (`theme.fontSets`, each a label, an
   optional line and the faces it changes). In `design/template.toml`, `[fontSets.<name>]` with `label`, `about` and
   `families = { "Design family" = "Set's family" }`; `ebill app compile` writes each set and carries its fonts.

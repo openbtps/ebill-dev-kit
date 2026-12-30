@@ -1,6 +1,12 @@
 // Every check an app's files go through, by the name a failure carries (`{ check, path, reason }`): what it means and
 // how to fix it. `ebill app validate` runs the "cli" and "both" ones; eBill runs "both" and its own ("ebill") when you
 // deploy. The developer docs' checks page is generated from this. checks.test.ts holds it to the names the code uses.
+// The template limits are read from eBill's template engine, which reads BoundView's own from the BTPS SDK: never typed here.
+import { LIMITS } from "@ebilladdress/templates";
+
+/** A limit as the fixes say it: "30,000". */
+const n = (value: number): string => value.toLocaleString("en-AU");
+
 export type CheckWhere = "cli" | "both" | "ebill";
 
 export interface CheckInfo {
@@ -165,7 +171,7 @@ export const CHECKS = {
   },
   "template-fonts": {
     where: "both",
-    what: "Fonts: a face the theme names that the template does not carry, more than 8 fonts, or a font whose digits cannot be read.",
+    what: `Fonts: a face the theme names that the template does not carry, more than ${n(LIMITS.faces)} fonts, or a font whose digits cannot be read.`,
     fix: "Draw each face from a font file of your design (`ebill app fonts` adds eBill's catalogue's); money, dates and numbers need legible digits.",
   },
   "template-facts": {
@@ -191,7 +197,7 @@ export const CHECKS = {
   "template-limits": {
     where: "both",
     what: "Limits: too many gradient stops, shapes, path characters, pieces of words, colours or styles.",
-    fix: "At most 8 gradient stops; 500 shapes, 30,000 path characters and 150 pieces of words per page; 20,000 characters a path.",
+    fix: `At most ${n(LIMITS.stops)} gradient stops; ${n(LIMITS.decorationElements)} shapes, ${n(LIMITS.decorationPath)} path characters and ${n(LIMITS.wordPieces)} pieces of words per page; ${n(LIMITS.path)} characters a path.`,
   },
   "template-design": {
     where: "cli",
